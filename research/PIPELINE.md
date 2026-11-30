@@ -16,6 +16,8 @@ Wrapper dùng Python của QGIS 4.2.3 để có GDAL, numpy, scipy và pandas. C
 
 ## 1. Bổ sung và duyệt tọa độ
 
+**Cập nhật raw ngày 30/11/2026:** đã có [bộ mở rộng 503 hàng](data/raw/README.md), gồm374 gốc +129 bổ sung. Bảng interim374 dưới đây vẫn giữ nguyên. Khi bắt đầu định vị bản mở rộng, chỉ định `--input data/raw/sat-lo-nui-tay-bac-expanded-2026-11-30.json` và một đường dẫn `--output` mới; pipeline chưa tự đổi mặc định sang bộ mới. Các hàng mới cũng cần duyệt nguồn/quá trình/vị trí, chưa đủ dùng cho model.
+
 Đã có `data/interim/inventory_coordinate_template.csv`: đủ **374 bản ghi**, giữ mô tả và nguồn, tọa độ trống, trạng thái chưa xác minh. Tạo một bản mới bằng:
 
 ```powershell

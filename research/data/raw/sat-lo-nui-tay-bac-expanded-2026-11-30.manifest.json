@@ -1,0 +1,84 @@
+{
+  "collection_date": "2026-11-30",
+  "original_records": 374,
+  "collected_candidates": 134,
+  "added_retained": 129,
+  "total_records": 503,
+  "coordinate_records": 0,
+  "eligible_for_model": 0,
+  "province_counts": {
+    "Lai Châu": 124,
+    "Điện Biên": 123,
+    "Sơn La": 160,
+    "Yên Bái theo địa giới cũ": 96
+  },
+  "added_province_counts": {
+    "Điện Biên": 43,
+    "Lai Châu": 33,
+    "Sơn La": 22,
+    "Yên Bái theo địa giới cũ": 31
+  },
+  "added_spatial_precision_counts": {
+    "road_chainage": 106,
+    "road_segment": 6,
+    "village": 13,
+    "named_site": 4
+  },
+  "unique_new_source_urls": 64,
+  "source_verification_counts": {
+    "opened_page": 95,
+    "indexed_text": 35
+  },
+  "source_time_scope": "2016–2026; two new reports precede old 23/11/2016 cutoff; slow landslide history may begin earlier",
+  "original_preserved": true,
+  "not_reaudited": "Original374 inherited, not all source URLs rechecked.",
+  "exclusions": [
+    {
+      "record_id": "supp-db-021",
+      "dia_diem": "Km7+650 quốc lộ 4H, tỉnh Điện Biên",
+      "collection_status": "merged",
+      "merged_into": "supp-db-020",
+      "dedup_note": "Gộp về đoạnKm7+650–7+800 để không cộng riêng vị trí gần nhau trước khi định vị."
+    },
+    {
+      "record_id": "supp-lc-006",
+      "dia_diem": "Km46 quốc lộ 12, Lai Châu",
+      "collection_status": "merged",
+      "merged_into": "supp-lc-030",
+      "dedup_note": "Mốc Km46 được báo làm tròn, có thể cùng vị trí Km46+700: gộp bảo thủ, không cộng vào tổng mở rộng."
+    },
+    {
+      "record_id": "supp-lc-018",
+      "dia_diem": "Km34+500 đường tỉnh 132, bản Căng Ký, xã Tung Qua Lìn, huyện Phong Thổ",
+      "collection_status": "merged",
+      "merged_into": "supp-lc-017",
+      "dedup_note": "Hai mốc34+400 và34+500 liền kề100m: gộp bảo thủ thành một đơn vị trước định vị."
+    },
+    {
+      "record_id": "supp-yb-012",
+      "dia_diem": "Đường tỉnh 175B gần ngã ba vào Làng Sang, huyện Mù Cang Chải",
+      "collection_status": "possible_overlap",
+      "related_record_id": "supp-yb-010;supp-yb-011",
+      "dedup_note": "Ngã ba Làng Sang trên ĐT175B có thể trùng mốc16+750/17+900 trong cùng nguồn. Chưa đủ căn cứ tách, không cộng tổng mở rộng."
+    },
+    {
+      "record_id": "supp-yb-019",
+      "dia_diem": "Km289+100 quốc lộ 32, xã La Pán Tẩn, huyện Mù Cang Chải",
+      "collection_status": "possible_overlap",
+      "related_record_id": "inventory-0364",
+      "dedup_note": "Mốc289+100/200 cùng vụ2022; có thể nằm trong hành lang Ngã Ba Kim–Mù Cang Chải đã ghi rộng ở STT364. Giữ để hỗ trợ định vị, không cộng tổng mở rộng."
+    }
+  ],
+  "input_sha256": {
+    "sat-lo-nui-tay-bac-2016-2026.json": "b39ab72b837fa64fbe1a89f101821415cfc5ab94f1311d986a4e1e69f116d82f",
+    "additions/2026-11-30-dien-bien.json": "98a0457354162e5342e5483d229f58dbc7e3a05c2f6c0388aa202b2aa9e8e2e5",
+    "additions/2026-11-30-lai-chau.json": "9480d23217e0a8e90f158856784de948f78b0666a74880fc4af8bdea67da5f2b",
+    "additions/2026-11-30-son-la.json": "a14d2d54f414ca39783ef62460735bba4c7740bba0bcc5e34e49b96505930139",
+    "additions/2026-11-30-yen-bai.json": "0162b02ca43080c40dbb5f4998be27990b3a11bfbe53deff3f86791f2f3fa851"
+  },
+  "output_sha256": {
+    "sat-lo-nui-tay-bac-expanded-2026-11-30.json": "8ba8cde9556c579b2e84afda860aea4d6fb4147cca73e3cfa2219c160c350990",
+    "sat-lo-nui-tay-bac-expanded-2026-11-30.jsonl": "9a94830f33feff7dd9f8eda598fb59c666f3ef54fd1b6759b31679ba5222a27a",
+    "sat-lo-nui-tay-bac-expanded-2026-11-30.md": "18813d2222535afb0acfee365170a19e7a7372014741c1702587cc45231e2f72"
+  }
+}

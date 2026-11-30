@@ -1,0 +1,745 @@
+[
+  {
+    "record_id": "supp-lc-001",
+    "tinh": "Lai Châu",
+    "thoi_gian": "02–04/07/2017",
+    "dia_diem": "Km85+350 quốc lộ 4D, huyện Tam Đường",
+    "dien_bien": "Đất đá taluy dương sạt chặn đường.",
+    "nguon": [
+      {
+        "ten": "Cổng TTĐT Tam Đường / Bình Lư",
+        "url": "https://ttvhbinhlu.laichau.gov.vn/Tin-tuc-Su-kien/Mua-lon-keo-dai-gay-sat-lo-lon-tren-quoc-lo-4D-1158.html",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2017-07-05",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Chưa có địa điểm tương ứng trong bộ gốc; kiểm tra trùng ô sau định vị.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-lc-002",
+    "tinh": "Lai Châu",
+    "thoi_gian": "02–04/07/2017",
+    "dia_diem": "Km67+950 quốc lộ 4D, huyện Tam Đường",
+    "dien_bien": "Đất đá taluy dương sạt chặn đường.",
+    "nguon": [
+      {
+        "ten": "Cổng TTĐT Tam Đường / Bình Lư",
+        "url": "https://ttvhbinhlu.laichau.gov.vn/Tin-tuc-Su-kien/Mua-lon-keo-dai-gay-sat-lo-lon-tren-quoc-lo-4D-1158.html",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2017-07-05",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Chưa có địa điểm tương ứng trong bộ gốc; kiểm tra trùng ô sau định vị.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-lc-003",
+    "tinh": "Lai Châu",
+    "thoi_gian": "29/06–03/07/2017",
+    "dia_diem": "Km64+800 quốc lộ 4D, Lai Châu",
+    "dien_bien": "Sạt lở đất đá ảnh hưởng giao thông.",
+    "nguon": [
+      {
+        "ten": "VOV",
+        "url": "https://amp.vov.vn/tin-24h/lai-chau-thiet-hai-lon-ve-giao-thong-do-mua-lu-642497.vov",
+        "verification_method": "indexed_text",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2017-07-03",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Chưa có địa điểm tương ứng trong bộ gốc; kiểm tra trùng ô sau định vị.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-lc-004",
+    "tinh": "Lai Châu",
+    "thoi_gian": "23/07/2017 theo nội dung bài; giờ đăng và giờ sự kiện không nhất quán",
+    "dia_diem": "Km334+200 quốc lộ 4H, xã Nậm Ban, huyện Nậm Nhùn",
+    "dien_bien": "Sạt lở đất đá ảnh hưởng giao thông.",
+    "nguon": [
+      {
+        "ten": "Báo Nhân Dân",
+        "url": "https://nhandan.vn/sat-lo-lon-tren-quoc-lo-4h-khien-giao-thong-bi-chia-cat-post298947.html",
+        "verification_method": "indexed_text",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2017-07-23",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Chưa có địa điểm tương ứng trong bộ gốc; kiểm tra trùng ô sau định vị.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-lc-005",
+    "tinh": "Lai Châu",
+    "thoi_gian": "Đợt mưa 09–11/07/2019",
+    "dia_diem": "Km81+250 quốc lộ 4D, xã Sơn Bình, huyện Tam Đường",
+    "dien_bien": "Sạt lở đất đá ảnh hưởng giao thông.",
+    "nguon": [
+      {
+        "ten": "Cổng TTĐT Lai Châu",
+        "url": "https://laichau.gov.vn/danh-muc/hoat-dong-trong-tinh/tin-cac-so-ban-nganh/lai-chau-thong-tuyen-sau-sat-lo-tren-quoc-lo-4d.html",
+        "verification_method": "indexed_text",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2019-07-11",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Chưa có địa điểm tương ứng trong bộ gốc; kiểm tra trùng ô sau định vị.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-lc-006",
+    "tinh": "Lai Châu",
+    "thoi_gian": "11/07/2019",
+    "dia_diem": "Km46 quốc lộ 12, Lai Châu",
+    "dien_bien": "Sạt lở đất đá ảnh hưởng giao thông.",
+    "nguon": [
+      {
+        "ten": "Báo VnExpress",
+        "url": "https://vnexpress.net/nhieu-tuyen-duong-o-lai-chau-ach-tac-vi-sat-lo-3951018.html",
+        "verification_method": "indexed_text",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2019-07-11",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Mốc Km46 được báo làm tròn, có thể cùng vị trí Km46+700: gộp bảo thủ, không cộng vào tổng mở rộng.",
+    "collection_status": "merged",
+    "merged_into": "supp-lc-030"
+  },
+  {
+    "record_id": "supp-lc-007",
+    "tinh": "Lai Châu",
+    "thoi_gian": "Đêm 11 đến 12/07/2020",
+    "dia_diem": "Km312+390 quốc lộ 4H, xã Hua Bum, huyện Mường Tè",
+    "dien_bien": "Sạt lở đất đá ảnh hưởng giao thông.",
+    "nguon": [
+      {
+        "ten": "Báo Dân trí",
+        "url": "https://dantri.com.vn/thoi-su/mua-lon-lam-dat-da-sat-lo-gay-ach-tac-nhieu-tuyen-quoc-lo-20200712184003333.htm",
+        "verification_method": "indexed_text",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2020-07-12",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Chưa có địa điểm tương ứng trong bộ gốc; kiểm tra trùng ô sau định vị.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-lc-008",
+    "tinh": "Lai Châu",
+    "thoi_gian": "Đêm 11 đến 12/07/2020",
+    "dia_diem": "Km19+100 đường tỉnh 136, xã Bình Lư, huyện Tam Đường",
+    "dien_bien": "Sạt lở đất đá ảnh hưởng giao thông.",
+    "nguon": [
+      {
+        "ten": "Báo Dân trí",
+        "url": "https://dantri.com.vn/thoi-su/mua-lon-lam-dat-da-sat-lo-gay-ach-tac-nhieu-tuyen-quoc-lo-20200712184003333.htm",
+        "verification_method": "indexed_text",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2020-07-12",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Chưa có địa điểm tương ứng trong bộ gốc; kiểm tra trùng ô sau định vị.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-lc-009",
+    "tinh": "Lai Châu",
+    "thoi_gian": "Đêm 16 đến sáng 17/08/2020",
+    "dia_diem": "Km221+400 quốc lộ 4H, Lai Châu",
+    "dien_bien": "Cung trượt taluy dương gây tắc đường.",
+    "nguon": [
+      {
+        "ten": "Báo Giao thông / Xây dựng",
+        "url": "https://baoxaydung.vn/sat-lo-gay-un-tac-giao-thong-cuc-bo-tai-nhieu-tuyen-duong-o-lai-chau-192476142.htm",
+        "verification_method": "indexed_text",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2020-08-17",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Chưa có địa điểm tương ứng trong bộ gốc; kiểm tra trùng ô sau định vị.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-lc-010",
+    "tinh": "Lai Châu",
+    "thoi_gian": "Đêm 16 đến sáng 17/08/2020",
+    "dia_diem": "Km57+150 quốc lộ 12, xã Xà Dề Phìn, huyện Sìn Hồ",
+    "dien_bien": "Sạt lở đất đá ảnh hưởng giao thông.",
+    "nguon": [
+      {
+        "ten": "Báo Giao thông / Xây dựng",
+        "url": "https://baoxaydung.vn/sat-lo-gay-un-tac-giao-thong-cuc-bo-tai-nhieu-tuyen-duong-o-lai-chau-192476142.htm",
+        "verification_method": "indexed_text",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2020-08-17",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Chưa có địa điểm tương ứng trong bộ gốc; kiểm tra trùng ô sau định vị.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-lc-011",
+    "tinh": "Lai Châu",
+    "thoi_gian": "Đêm 16 đến sáng 17/08/2020",
+    "dia_diem": "Km101+900 đường tỉnh 127, Lai Châu",
+    "dien_bien": "Sạt lở đất đá ảnh hưởng giao thông.",
+    "nguon": [
+      {
+        "ten": "Báo Giao thông / Xây dựng",
+        "url": "https://baoxaydung.vn/sat-lo-gay-un-tac-giao-thong-cuc-bo-tai-nhieu-tuyen-duong-o-lai-chau-192476142.htm",
+        "verification_method": "indexed_text",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2020-08-17",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Chưa có địa điểm tương ứng trong bộ gốc; kiểm tra trùng ô sau định vị.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-lc-012",
+    "tinh": "Lai Châu",
+    "thoi_gian": "Rạng sáng 27/06/2020",
+    "dia_diem": "Km70+240 đường tỉnh 133, huyện Sìn Hồ",
+    "dien_bien": "Sạt lở đất đá ảnh hưởng giao thông.",
+    "nguon": [
+      {
+        "ten": "TTXVN / Dân tộc và Miền núi",
+        "url": "https://dantocmiennui.baotintuc.vn/lai-chau-sat-nui-chia-cat-nhieu-tuyen-duong-giao-thong-post1338310.html",
+        "verification_method": "indexed_text",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2020-06-27",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Chưa có địa điểm tương ứng trong bộ gốc; kiểm tra trùng ô sau định vị.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-lc-013",
+    "tinh": "Lai Châu",
+    "thoi_gian": "Ghi nhận đến 30/05/2022",
+    "dia_diem": "Km3+150 đường Nậm Khao – Tà Tổng – Mường Nhé, xã Nậm Khao, huyện Mường Tè",
+    "dien_bien": "Sạt taluy dương gây tắc đường.",
+    "nguon": [
+      {
+        "ten": "TTXVN / Báo Tin tức",
+        "url": "https://baotintuc.vn/nhieu-tuyen-giao-thong-o-lai-chau-bi-sat-lo-do-mua-lon-post618476.html",
+        "verification_method": "indexed_text",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2022-05-30",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Đối chiếu địa điểm/mốc trong bộ374: chưa có; cần kiểm tra ô GIS sau định vị.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-lc-014",
+    "tinh": "Lai Châu",
+    "thoi_gian": "Ghi nhận đến 30/05/2022",
+    "dia_diem": "Km32+890 đường tỉnh 132, bản Căng Ký, xã Tung Qua Lìn, huyện Phong Thổ",
+    "dien_bien": "Taluy dương sạt, đất đá chặn đường.",
+    "nguon": [
+      {
+        "ten": "TTXVN / Báo Tin tức",
+        "url": "https://baotintuc.vn/nhieu-tuyen-giao-thong-o-lai-chau-bi-sat-lo-do-mua-lon-post618476.html",
+        "verification_method": "indexed_text",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2022-05-30",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Nguồn nêu riêng từng mốc; Km34+400/500 gần nhau, không mặc định hai ô250m độc lập.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-lc-015",
+    "tinh": "Lai Châu",
+    "thoi_gian": "Ghi nhận đến 30/05/2022",
+    "dia_diem": "Km33+380 đường tỉnh 132, bản Căng Ký, xã Tung Qua Lìn, huyện Phong Thổ",
+    "dien_bien": "Taluy dương sạt, đất đá chặn đường.",
+    "nguon": [
+      {
+        "ten": "TTXVN / Báo Tin tức",
+        "url": "https://baotintuc.vn/nhieu-tuyen-giao-thong-o-lai-chau-bi-sat-lo-do-mua-lon-post618476.html",
+        "verification_method": "indexed_text",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2022-05-30",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Nguồn nêu riêng từng mốc; Km34+400/500 gần nhau, không mặc định hai ô250m độc lập.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-lc-016",
+    "tinh": "Lai Châu",
+    "thoi_gian": "Ghi nhận đến 30/05/2022",
+    "dia_diem": "Km33+900 đường tỉnh 132, bản Căng Ký, xã Tung Qua Lìn, huyện Phong Thổ",
+    "dien_bien": "Taluy dương sạt, đất đá chặn đường.",
+    "nguon": [
+      {
+        "ten": "TTXVN / Báo Tin tức",
+        "url": "https://baotintuc.vn/nhieu-tuyen-giao-thong-o-lai-chau-bi-sat-lo-do-mua-lon-post618476.html",
+        "verification_method": "indexed_text",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2022-05-30",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Nguồn nêu riêng từng mốc; Km34+400/500 gần nhau, không mặc định hai ô250m độc lập.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-lc-017",
+    "tinh": "Lai Châu",
+    "thoi_gian": "Ghi nhận đến 30/05/2022",
+    "dia_diem": "Km34+400–Km34+500 đường tỉnh132, bản Căng Ký, xã Tung Qua Lìn, huyện Phong Thổ",
+    "dien_bien": "Taluy dương sạt, đất đá chặn đường.",
+    "nguon": [
+      {
+        "ten": "TTXVN / Báo Tin tức",
+        "url": "https://baotintuc.vn/nhieu-tuyen-giao-thong-o-lai-chau-bi-sat-lo-do-mua-lon-post618476.html",
+        "verification_method": "indexed_text",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2022-05-30",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Gộp hai lý trình cách100m, không giả định hai vết trượt/ô250m độc lập.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-lc-018",
+    "tinh": "Lai Châu",
+    "thoi_gian": "Ghi nhận đến 30/05/2022",
+    "dia_diem": "Km34+500 đường tỉnh 132, bản Căng Ký, xã Tung Qua Lìn, huyện Phong Thổ",
+    "dien_bien": "Taluy dương sạt, đất đá chặn đường.",
+    "nguon": [
+      {
+        "ten": "TTXVN / Báo Tin tức",
+        "url": "https://baotintuc.vn/nhieu-tuyen-giao-thong-o-lai-chau-bi-sat-lo-do-mua-lon-post618476.html",
+        "verification_method": "indexed_text",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2022-05-30",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Hai mốc34+400 và34+500 liền kề100m: gộp bảo thủ thành một đơn vị trước định vị.",
+    "collection_status": "merged",
+    "merged_into": "supp-lc-017"
+  },
+  {
+    "record_id": "supp-lc-019",
+    "tinh": "Lai Châu",
+    "thoi_gian": "14–15/08/2021",
+    "dia_diem": "Km20+600 đường tỉnh 136, bản Pa Be, xã Bình Lư, huyện Tam Đường",
+    "dien_bien": "Taluy sạt gây tắc đường.",
+    "nguon": [
+      {
+        "ten": "Báo Lai Châu",
+        "url": "https://baolaichau.vn/thoi-tiet-lai-chau/lai-chau-nhieu-diem-sat-lo-do-mua-lu",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2021-08-15",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Đối chiếu địa điểm/mốc trong bộ374: chưa có; cần kiểm tra ô GIS sau định vị.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-lc-020",
+    "tinh": "Lai Châu",
+    "thoi_gian": "14–15/08/2021",
+    "dia_diem": "Km19+550–Km19+600 đường Thu Lũm – U Ma Tu Khoòng, bản U Ma, xã Thu Lũm, huyện Mường Tè",
+    "dien_bien": "Taluy dương sạt trên đường.",
+    "nguon": [
+      {
+        "ten": "Báo Lai Châu",
+        "url": "https://baolaichau.vn/thoi-tiet-lai-chau/lai-chau-nhieu-diem-sat-lo-do-mua-lu",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2021-08-15",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Gộp hai mốc cách50m, không tăng mẫu cùng vết/ô lưới.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-lc-021",
+    "tinh": "Lai Châu",
+    "thoi_gian": "14–15/08/2021",
+    "dia_diem": "Km20+950 đường Thu Lũm – U Ma Tu Khoòng, bản U Ma, xã Thu Lũm, huyện Mường Tè",
+    "dien_bien": "Taluy dương sạt gây tắc.",
+    "nguon": [
+      {
+        "ten": "Báo Lai Châu",
+        "url": "https://baolaichau.vn/thoi-tiet-lai-chau/lai-chau-nhieu-diem-sat-lo-do-mua-lu",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2021-08-15",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Đối chiếu địa điểm/mốc trong bộ374: chưa có; cần kiểm tra ô GIS sau định vị.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-lc-022",
+    "tinh": "Lai Châu",
+    "thoi_gian": "Đêm15 đến sáng16/08/2021; bài cập nhật sau ngày đăng",
+    "dia_diem": "Km22+250 đường tỉnh 133, bản Hua Puông, xã Nậm Cần, huyện Tân Uyên",
+    "dien_bien": "Vai đường bị sạt hư hỏng.",
+    "nguon": [
+      {
+        "ten": "Báo Lai Châu",
+        "url": "https://baolaichau.vn/thoi-tiet-lai-chau/lai-chau-nhieu-diem-sat-lo-do-mua-lu",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2021-08-15",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Đối chiếu địa điểm/mốc trong bộ374: chưa có; cần kiểm tra ô GIS sau định vị.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-lc-023",
+    "tinh": "Lai Châu",
+    "thoi_gian": "Đêm15 đến sáng16/08/2021; bài cập nhật sau ngày đăng",
+    "dia_diem": "Km56+750 đường tỉnh 133, bản Nậm Coong, xã Nậm Cuổi, huyện Sìn Hồ",
+    "dien_bien": "Taluy dương sạt gây tắc.",
+    "nguon": [
+      {
+        "ten": "Báo Lai Châu",
+        "url": "https://baolaichau.vn/thoi-tiet-lai-chau/lai-chau-nhieu-diem-sat-lo-do-mua-lu",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2021-08-15",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Đối chiếu địa điểm/mốc trong bộ374: chưa có; cần kiểm tra ô GIS sau định vị.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-lc-024",
+    "tinh": "Lai Châu",
+    "thoi_gian": "Đêm15 đến sáng16/08/2021; bài cập nhật sau ngày đăng",
+    "dia_diem": "Km113+700 đường tỉnh 133, bản Séo Lèng1, xã Phìn Hồ, huyện Sìn Hồ",
+    "dien_bien": "Taluy dương sạt gây tắc.",
+    "nguon": [
+      {
+        "ten": "Báo Lai Châu",
+        "url": "https://baolaichau.vn/thoi-tiet-lai-chau/lai-chau-nhieu-diem-sat-lo-do-mua-lu",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2021-08-15",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Đối chiếu địa điểm/mốc trong bộ374: chưa có; cần kiểm tra ô GIS sau định vị.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-lc-025",
+    "tinh": "Lai Châu",
+    "thoi_gian": "24/08/2021",
+    "dia_diem": "Km236+700 quốc lộ 4H, Lai Châu",
+    "dien_bien": "Sạt lở làm gián đoạn giao thông.",
+    "nguon": [
+      {
+        "ten": "VOV",
+        "url": "https://amp.vov.vn/xa-hoi/tin-24h/nhieu-tuyen-giao-thong-o-lai-chau-bi-sat-lo-do-mua-lon-885142.vov",
+        "verification_method": "indexed_text",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2021-08-24",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Đối chiếu địa điểm/mốc trong bộ374: chưa có; cần kiểm tra ô GIS sau định vị.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-lc-026",
+    "tinh": "Lai Châu",
+    "thoi_gian": "24/08/2021",
+    "dia_diem": "Km321+650 quốc lộ 4H, Lai Châu",
+    "dien_bien": "Sạt lở làm gián đoạn giao thông.",
+    "nguon": [
+      {
+        "ten": "VOV",
+        "url": "https://amp.vov.vn/xa-hoi/tin-24h/nhieu-tuyen-giao-thong-o-lai-chau-bi-sat-lo-do-mua-lon-885142.vov",
+        "verification_method": "indexed_text",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2021-08-24",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Đối chiếu địa điểm/mốc trong bộ374: chưa có; cần kiểm tra ô GIS sau định vị.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-lc-027",
+    "tinh": "Lai Châu",
+    "thoi_gian": "Rạng sáng14/08/2023",
+    "dia_diem": "Km85+450 đường tỉnh127, bản Nậm Thú, xã Can Hồ, huyện Mường Tè",
+    "dien_bien": "Khối sạt taluy dương vùi đường.",
+    "nguon": [
+      {
+        "ten": "VOV",
+        "url": "https://vov.vn/xa-hoi/sat-lo-duong-127-chia-cat-huyen-muong-te-voi-nam-nhun-o-lai-chau-post1039156.vov",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2023-08-14",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Nguồn nói đất từ đây tràn xuống Km86; không tách điểm tác động Km86 thành vết trượt mới.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-lc-028",
+    "tinh": "Lai Châu",
+    "thoi_gian": "17/06/2025",
+    "dia_diem": "Km6+950 đường tỉnh131, Thèn Sin – Sin Suối Hồ, huyện Phong Thổ",
+    "dien_bien": "Sạt taluy âm mất một phần mặt đường.",
+    "nguon": [
+      {
+        "ten": "Báo Lai Châu",
+        "url": "https://baolaichau.vn/du-bao-thoi-tiet/sat-lo-ta-luy-am-gay-mat-duong-tai-km6950-tuyen-duong-tinh-131-phong-tho-800092",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2025-06-17",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Đối chiếu địa điểm/mốc trong bộ374: chưa có; cần kiểm tra ô GIS sau định vị.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-lc-029",
+    "tinh": "Lai Châu",
+    "thoi_gian": "Khoảng17 giờ30 ngày13/12/2017",
+    "dia_diem": "Km5 đường liên xã Nậm Chà – Nậm Nhùn, xã Nậm Chà, huyện Nậm Nhùn",
+    "dien_bien": "Đất đá sạt hất ôtô và máy xúc xuống vực.",
+    "nguon": [
+      {
+        "ten": "TTXVN / Báo Tin tức",
+        "url": "https://baotintuc.vn/vu-o-to-va-may-xuc-lao-xuong-vuc-sau-o-lai-chau-tim-thay-mot-thi-the-cong-nhan-post1242651.html",
+        "verification_method": "indexed_text",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2017-12-14",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Đối chiếu địa điểm/mốc bộ374: chưa có; cần định vị để xác định ô và vị trí khởi phát.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-lc-030",
+    "tinh": "Lai Châu",
+    "thoi_gian": "03–04/08/2018; có ghi nhận làm tròn Km46 ngày11/07/2019 cần đối chiếu",
+    "dia_diem": "Km46+700 quốc lộ12, Lai Châu",
+    "dien_bien": "Ghi nhận sạt lớn gây tắc.",
+    "nguon": [
+      {
+        "ten": "VTV / Đài PTTH Lai Châu",
+        "url": "https://vtv.vn/trong-nuoc/lai-chau-de-phong-nguy-co-sat-lo-rat-cao-20180805175547059.htm",
+        "verification_method": "indexed_text",
+        "checked_date": "2026-11-30"
+      },
+      {
+        "ten": "Báo VnExpress",
+        "url": "https://vnexpress.net/nhieu-tuyen-duong-o-lai-chau-ach-tac-vi-sat-lo-3951018.html",
+        "verification_method": "indexed_text",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2018-08-05",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Gộp ghi nhận làm tròn Km46 năm2019 để tránh đếm thêm địa điểm chưa đủ căn cứ tách.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-lc-031",
+    "tinh": "Lai Châu",
+    "thoi_gian": "03–04/08/2018",
+    "dia_diem": "Km49+500 quốc lộ12, Lai Châu",
+    "dien_bien": "Ghi nhận sạt lớn gây tắc.",
+    "nguon": [
+      {
+        "ten": "VTV / Đài PTTH Lai Châu",
+        "url": "https://vtv.vn/trong-nuoc/lai-chau-de-phong-nguy-co-sat-lo-rat-cao-20180805175547059.htm",
+        "verification_method": "indexed_text",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2018-08-05",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Đối chiếu địa điểm/mốc bộ374: chưa có; cần định vị để xác định ô và vị trí khởi phát.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-lc-032",
+    "tinh": "Lai Châu",
+    "thoi_gian": "03–04/08/2018",
+    "dia_diem": "Km56+300 quốc lộ12, Lai Châu",
+    "dien_bien": "Ghi nhận sạt lớn gây tắc.",
+    "nguon": [
+      {
+        "ten": "VTV / Đài PTTH Lai Châu",
+        "url": "https://vtv.vn/trong-nuoc/lai-chau-de-phong-nguy-co-sat-lo-rat-cao-20180805175547059.htm",
+        "verification_method": "indexed_text",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2018-08-05",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Đối chiếu địa điểm/mốc bộ374: chưa có; cần định vị để xác định ô và vị trí khởi phát.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-lc-033",
+    "tinh": "Lai Châu",
+    "thoi_gian": "01–03/09/2018",
+    "dia_diem": "Km13+300 quốc lộ12, Lai Châu",
+    "dien_bien": "Đường sạt sụt, còn ách tắc.",
+    "nguon": [
+      {
+        "ten": "Cổng TTĐT Tỉnh ủy Lai Châu",
+        "url": "https://laichau.dcs.vn/hoat-dong-tinh-uy/mua-lon-gay-sat-lo-dat-da-gay-thiet-hai-nghiem-trong-mot-so-noi-tren-dia-ban-tinh-3010.html",
+        "verification_method": "indexed_text",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2018-09-03",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Đối chiếu địa điểm/mốc bộ374: chưa có; cần định vị để xác định ô và vị trí khởi phát.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-lc-034",
+    "tinh": "Lai Châu",
+    "thoi_gian": "01–03/09/2018",
+    "dia_diem": "Km22+600–Km22+650 quốc lộ12, Lai Châu",
+    "dien_bien": "Đường sạt sụt, còn ách tắc.",
+    "nguon": [
+      {
+        "ten": "Cổng TTĐT Tỉnh ủy Lai Châu",
+        "url": "https://laichau.dcs.vn/hoat-dong-tinh-uy/mua-lon-gay-sat-lo-dat-da-gay-thiet-hai-nghiem-trong-mot-so-noi-tren-dia-ban-tinh-3010.html",
+        "verification_method": "indexed_text",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2018-09-03",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Gộp hai lý trình cách50m, không giả định hai ô250m độc lập.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-lc-035",
+    "tinh": "Lai Châu",
+    "thoi_gian": "Đợt mưa cuối06/2018, ghi nhận30/06",
+    "dia_diem": "Km75 quốc lộ4D, Lai Châu",
+    "dien_bien": "Ảnh nguồn: san gạt đất đá sạt trên đường.",
+    "nguon": [
+      {
+        "ten": "TTXVN / VietnamPlus",
+        "url": "https://www.vietnamplus.vn/lai-chau-no-luc-thong-duong-tinh-lo-thon-ban-bi-chia-cat-do-mua-lu-post511023.vnp",
+        "verification_method": "indexed_text",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2018-06-30",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Đối chiếu địa điểm/mốc bộ374: chưa có; cần định vị để xác định ô và vị trí khởi phát.",
+    "collection_status": "retained"
+  }
+]

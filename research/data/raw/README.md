@@ -1,6 +1,42 @@
 # Dữ liệu nguồn
 
-Giữ nguyên nội dung các tệp đầu vào. Việc làm sạch, định vị và thêm nhãn thực hiện trên bản dẫn xuất ở `../interim/`.
+Giữ nguyên nội dung các tệp đầu vào. Bổ sung nguồn theo đợt thu thập và tạo bản mở rộng riêng; việc định vị, xác minh vị trí và thêm nhãn model thực hiện trên bản dẫn xuất ở `../interim/`.
+
+## Bộ mở rộng hiện tại — 503 bản ghi raw
+
+Ngày 30/11/2026 đã thu thập **134 ứng viên mới**, gộp/giữ ngoài 5 trường hợp có thể trùng, giữ **129 hàng bổ sung**. Kết hợp với 374 hàng gốc thành **503 bản ghi địa điểm theo mô tả**. Chưa có tọa độ, chưa phải 503 vết sạt hoặc mẫu huấn luyện độc lập đã xác minh.
+
+| Tệp | Công dụng |
+|---|---|
+| [sat-lo-nui-tay-bac-expanded-2026-11-30.json](sat-lo-nui-tay-bac-expanded-2026-11-30.json) | **Bộ raw mở rộng để làm việc tiếp**, 503 bản ghi |
+| [Bản JSONL](sat-lo-nui-tay-bac-expanded-2026-11-30.jsonl) | Cùng 503 bản ghi, mỗi dòng một đối tượng |
+| [Bảng đọc và tra nguồn](sat-lo-nui-tay-bac-expanded-2026-11-30.md) | Địa điểm, thời gian, ghi nhận và nguồn của từng hàng |
+| [Manifest](sat-lo-nui-tay-bac-expanded-2026-11-30.manifest.json) | Số lượng, đầu vào/đầu ra và SHA256, danh sách gộp/giữ ngoài |
+| [additions/](additions/README.md) | 134 ứng viên theo tỉnh, trạng thái giữ/gộp/chờ đối chiếu |
+
+| Tỉnh theo phạm vi GIS | Gốc | Bổ sung giữ lại | Tổng raw |
+|---|---:|---:|---:|
+| Lai Châu | 91 | 33 | 124 |
+| Điện Biên | 80 | 43 | 123 |
+| Sơn La | 138 | 22 | 160 |
+| Yên Bái theo địa giới cũ | 65 | 31 | 96 |
+| **Tổng** | **374** | **129** | **503** |
+
+Phần bổ sung dẫn **64 URL nguồn khác nhau**; 106 hàng có lý trình đường, 6 hàng ở cấp tuyến/đoạn dài, 13 hàng cấp thôn/bản và 4 vị trí có tên. Một số lý trình gần nhau vẫn có thể cùng vết trượt/ô GIS; tiếp tục kiểm tra khi định vị. Các hàng chỉ cấp tuyến/bản chưa được dùng tâm hành chính làm tọa độ.
+
+Các nguồn có cờ `opened_page` hoặc `indexed_text`; nhóm sau cần mở kiểm chứng lại trước khi duyệt nhãn. Nhiều hàng dùng chung báo cáo, không coi mỗi URL hay ngày xảy ra là mẫu độc lập. Không đưa danh sách cảnh báo hoặc biến số điểm thống kê gộp thành tọa độ giả. Bộ 374 chỉ được kế thừa, **chưa kiểm toán lại toàn bộ nguồn** trong đợt này. Xem [nhật ký và giới hạn](../../../docs/research/2026-11-30-inventory-expansion.md).
+
+Bộ mở rộng dùng khung năm **2016–2026**, có thêm hai ghi nhận tháng 8 và 9/2016 trước mốc tra cứu 23/11/2016 của bộ cũ; lịch sử một khối trượt có thể được nguồn hồi cứu sớm hơn. Thời gian không rõ ngày được giữ dạng khoảng/hiện trạng, không gán ngày đăng thành ngày xảy ra.
+
+`record_id` của 374 hàng đầu giữ dạng `inventory-0001`…`inventory-0374`, tương ứng bảng interim cũ; hàng mới dùng `supp-<tỉnh>-<số>`. Có thêm `source_batch`, trạng thái nguồn, cờ `location_quality=unresolved`, `eligible_for_primary_model=false`. **Không cộng bản gốc và bản mở rộng**, vì bản mở rộng đã chứa toàn bộ 374 hàng cũ.
+
+Pipeline hiện vẫn mặc định trỏ bộ 374; khi bắt đầu làm tọa độ cho bộ mở rộng, chỉ định đầu vào và tạo bảng interim mới từ `research/`:
+
+```powershell
+.\run.ps1 prepare-inventory --input data/raw/sat-lo-nui-tay-bac-expanded-2026-11-30.json --output data/interim/inventory_expanded_v1.csv
+```
+
+Lệnh hiện tại tạo ID inventory theo thứ tự dòng và lưu `source_stt`; bảng raw mở rộng giữ ID thu thập gốc để đối chiếu. Chưa chạy tạo interim mới hay ghi đè bảng 374 ở bước thu thập này.
 
 ## Bộ 374 địa điểm sạt lở
 
