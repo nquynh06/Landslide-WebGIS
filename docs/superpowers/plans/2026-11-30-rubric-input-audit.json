@@ -1,0 +1,1019 @@
+{
+  "date_local": "2026-11-30",
+  "method": "Read-only GDAL inspection; AOI rasterized from existing study-area polygons using pixel-center rule; counts are diagnostic, not an approved final analysis mask.",
+  "tool_versions": {
+    "gdal": "GDAL 3.13.3 \"Iowa City\", released 2026/08/13",
+    "python": "3.12.15",
+    "numpy": "2.4.6"
+  },
+  "reference_grid": {
+    "file": "QGIS\\ie402\\dem_4provinces_utm48_250m.tif",
+    "crs": "EPSG:32648",
+    "size": [
+      1233,
+      1004
+    ],
+    "geotransform": [
+      202053.5372,
+      250.0,
+      0.0,
+      2526140.8162,
+      0.0,
+      -250.0
+    ],
+    "extent": [
+      202053.5372,
+      2275140.8162,
+      510303.5372,
+      2526140.8162
+    ],
+    "aoi_center_pixels": 633743,
+    "aoi_area_km2_on_grid": 39608.9375,
+    "province_features": {
+      "Son La": 11,
+      "Dien Bien": 10,
+      "Yen Bai": 9,
+      "Lai Chau": 8
+    }
+  },
+  "rasters": [
+    {
+      "path": "QGIS\\ie402\\dem_4provinces_utm48_250m.tif",
+      "sha256": "b431c67b2b243b91025f4868dc07abfefbbad2f9fa852214007872385f361f75",
+      "bytes": 4958130,
+      "crs": "EPSG:32648",
+      "size": [
+        1233,
+        1004
+      ],
+      "geotransform": [
+        202053.5372,
+        250.0,
+        0.0,
+        2526140.8162,
+        0.0,
+        -250.0
+      ],
+      "matches_reference_grid": true,
+      "data_type": "Float32",
+      "nodata": -9999.0,
+      "unit": "",
+      "scale": null,
+      "offset": null,
+      "valid_pixels": 637591,
+      "missing_inside_aoi": 0,
+      "valid_outside_aoi": 3848,
+      "min": 20.18272590637207,
+      "max": 3039.507080078125,
+      "percentiles": {
+        "p1": 53.21363830566406,
+        "p5": 157.2844696044922,
+        "p25": 544.5743408203125,
+        "p50": 813.0693359375,
+        "p75": 1114.4439086914062,
+        "p95": 1700.0779418945312,
+        "p99": 2222.5390624999973
+      },
+      "metadata": {
+        "AREA_OR_POINT": "Area"
+      }
+    },
+    {
+      "path": "QGIS\\ie402\\distance_rivers_250m_corrected.tif",
+      "sha256": "43956d43591202cd74399b89d984bc92b079e56f252522738f8fbb897febf919",
+      "bytes": 4958130,
+      "crs": "EPSG:32648",
+      "size": [
+        1233,
+        1004
+      ],
+      "geotransform": [
+        202053.5372,
+        250.0,
+        0.0,
+        2526140.8162,
+        0.0,
+        -250.0
+      ],
+      "matches_reference_grid": true,
+      "data_type": "Float32",
+      "nodata": -9999.0,
+      "unit": "",
+      "scale": null,
+      "offset": null,
+      "valid_pixels": 633743,
+      "missing_inside_aoi": 0,
+      "valid_outside_aoi": 0,
+      "min": 23.388126373291016,
+      "max": 18734.19140625,
+      "percentiles": {
+        "p1": 60.63775634765625,
+        "p5": 170.3581298828125,
+        "p25": 1024.9445190429688,
+        "p50": 2441.762939453125,
+        "p75": 4704.39599609375,
+        "p95": 9400.87587890625,
+        "p99": 12938.405898437468
+      },
+      "metadata": {
+        "AREA_OR_POINT": "Area"
+      }
+    },
+    {
+      "path": "QGIS\\ie402\\distance_roads_250m_corrected.tif",
+      "sha256": "f1577390740fb0da2d39f2d0073c10aefd59a28fa44d28c4f84fbf8732bd2d29",
+      "bytes": 4958130,
+      "crs": "EPSG:32648",
+      "size": [
+        1233,
+        1004
+      ],
+      "geotransform": [
+        202053.5372,
+        250.0,
+        0.0,
+        2526140.8162,
+        0.0,
+        -250.0
+      ],
+      "matches_reference_grid": true,
+      "data_type": "Float32",
+      "nodata": -9999.0,
+      "unit": "",
+      "scale": null,
+      "offset": null,
+      "valid_pixels": 633743,
+      "missing_inside_aoi": 0,
+      "valid_outside_aoi": 0,
+      "min": 5.927293300628662,
+      "max": 14636.7666015625,
+      "percentiles": {
+        "p1": 27.201860008239745,
+        "p5": 44.8917179107666,
+        "p25": 158.84275817871094,
+        "p50": 511.4364013671875,
+        "p75": 1296.93798828125,
+        "p95": 3326.5212158203135,
+        "p99": 5457.824189453121
+      },
+      "metadata": {
+        "AREA_OR_POINT": "Area"
+      }
+    },
+    {
+      "path": "QGIS\\ie402\\GLiM_4provinces_utm48_250m.tif",
+      "sha256": "e5e25f1efb4cb733cbbbf23ee343883d222e6486e15f5d536aeb03a8a9b7f319",
+      "bytes": 4958130,
+      "crs": "EPSG:32648",
+      "size": [
+        1233,
+        1004
+      ],
+      "geotransform": [
+        202053.5372,
+        250.0,
+        0.0,
+        2526140.8162,
+        0.0,
+        -250.0
+      ],
+      "matches_reference_grid": true,
+      "data_type": "Int32",
+      "nodata": -9999.0,
+      "unit": "",
+      "scale": null,
+      "offset": null,
+      "valid_pixels": 633743,
+      "missing_inside_aoi": 0,
+      "valid_outside_aoi": 0,
+      "min": 1.0,
+      "max": 20.0,
+      "percentiles": {
+        "p1": 1.0,
+        "p5": 1.0,
+        "p25": 4.0,
+        "p50": 6.0,
+        "p75": 10.0,
+        "p95": 13.0,
+        "p99": 14.0
+      },
+      "metadata": {
+        "AREA_OR_POINT": "Area"
+      },
+      "categories_all_valid_pixels": {
+        "1": 59822,
+        "2": 983,
+        "3": 12,
+        "4": 174634,
+        "5": 38680,
+        "6": 63580,
+        "7": 38053,
+        "8": 42516,
+        "9": 54018,
+        "10": 49473,
+        "11": 49494,
+        "12": 20905,
+        "13": 27926,
+        "14": 12453,
+        "15": 19,
+        "16": 592,
+        "17": 14,
+        "18": 144,
+        "19": 118,
+        "20": 307
+      }
+    },
+    {
+      "path": "QGIS\\ie402\\slope_4provinces_utm48_250m.tif",
+      "sha256": "d3edfed26100028fd92eec86cd6f8413351895dad6ec1876ddbf7af277016d4c",
+      "bytes": 4958130,
+      "crs": "EPSG:32648",
+      "size": [
+        1233,
+        1004
+      ],
+      "geotransform": [
+        202053.5372,
+        250.0,
+        0.0,
+        2526140.8162,
+        0.0,
+        -250.0
+      ],
+      "matches_reference_grid": true,
+      "data_type": "Float32",
+      "nodata": -9999.0,
+      "unit": "",
+      "scale": null,
+      "offset": null,
+      "valid_pixels": 630035,
+      "missing_inside_aoi": 3718,
+      "valid_outside_aoi": 10,
+      "min": 0.0,
+      "max": 55.83477020263672,
+      "percentiles": {
+        "p1": 0.6031196808815003,
+        "p5": 2.126960301399231,
+        "p25": 7.6853413581848145,
+        "p50": 13.204115867614746,
+        "p75": 18.782236099243164,
+        "p95": 26.904107475280757,
+        "p99": 33.123444442749026
+      },
+      "metadata": {
+        "AREA_OR_POINT": "Area"
+      }
+    },
+    {
+      "path": "QGIS\\ie402\\SoilGrids_bdod_15-30cm_utm48_250m.tif",
+      "sha256": "d8a5631fcb6591102dbdfea2c774c4b239d5c0181f40f4fe5a97bc742cb82fb1",
+      "bytes": 4958130,
+      "crs": "EPSG:32648",
+      "size": [
+        1233,
+        1004
+      ],
+      "geotransform": [
+        202053.5372,
+        250.0,
+        0.0,
+        2526140.8162,
+        0.0,
+        -250.0
+      ],
+      "matches_reference_grid": true,
+      "data_type": "Float32",
+      "nodata": -9999.0,
+      "unit": "",
+      "scale": null,
+      "offset": null,
+      "valid_pixels": 623470,
+      "missing_inside_aoi": 10967,
+      "valid_outside_aoi": 694,
+      "min": 92.88859558105469,
+      "max": 141.0,
+      "percentiles": {
+        "p1": 103.74324493408203,
+        "p5": 109.77910346984864,
+        "p25": 119.47076225280762,
+        "p50": 123.04534912109375,
+        "p75": 126.35690879821777,
+        "p95": 131.8145812988281,
+        "p99": 134.81390899658203
+      },
+      "metadata": {
+        "AREA_OR_POINT": "Area"
+      }
+    },
+    {
+      "path": "QGIS\\ie402\\SoilGrids_cfvo_15-30cm_utm48_250m.tif",
+      "sha256": "6011b28610f69616e364583c6593b8e1c9ae1f55bf786982506b6377987c2647",
+      "bytes": 4958130,
+      "crs": "EPSG:32648",
+      "size": [
+        1233,
+        1004
+      ],
+      "geotransform": [
+        202053.5372,
+        250.0,
+        0.0,
+        2526140.8162,
+        0.0,
+        -250.0
+      ],
+      "matches_reference_grid": true,
+      "data_type": "Float32",
+      "nodata": -9999.0,
+      "unit": "",
+      "scale": null,
+      "offset": null,
+      "valid_pixels": 623474,
+      "missing_inside_aoi": 10963,
+      "valid_outside_aoi": 694,
+      "min": 8.0,
+      "max": 297.02667236328125,
+      "percentiles": {
+        "p1": 43.68091033935547,
+        "p5": 69.57764701843261,
+        "p25": 104.58930778503418,
+        "p50": 124.66909790039062,
+        "p75": 143.19593048095703,
+        "p95": 171.49514236450193,
+        "p99": 197.53324020385742
+      },
+      "metadata": {
+        "AREA_OR_POINT": "Area"
+      }
+    },
+    {
+      "path": "QGIS\\ie402\\SoilGrids_clay_15-30cm_utm48_250m_v3.tif",
+      "sha256": "c01d802b7edee2e486084a244ce937415290099601ec8d491b238789c1ecde83",
+      "bytes": 4958130,
+      "crs": "EPSG:32648",
+      "size": [
+        1233,
+        1004
+      ],
+      "geotransform": [
+        202053.5372,
+        250.0,
+        0.0,
+        2526140.8162,
+        0.0,
+        -250.0
+      ],
+      "matches_reference_grid": true,
+      "data_type": "Float32",
+      "nodata": -9999.0,
+      "unit": "",
+      "scale": null,
+      "offset": null,
+      "valid_pixels": 623474,
+      "missing_inside_aoi": 10963,
+      "valid_outside_aoi": 694,
+      "min": 175.40670776367188,
+      "max": 507.9576110839844,
+      "percentiles": {
+        "p1": 229.84148513793946,
+        "p5": 248.31336822509766,
+        "p25": 278.4976348876953,
+        "p50": 301.0601501464844,
+        "p75": 323.69213104248047,
+        "p95": 362.8861801147461,
+        "p99": 395.562624206543
+      },
+      "metadata": {
+        "AREA_OR_POINT": "Area"
+      }
+    },
+    {
+      "path": "QGIS\\ie402\\SoilGrids_sand_15-30cm_utm48_250m.tif",
+      "sha256": "778abeaf4bb0467aca9c7c2b917fd08f3e287892244706191f69f9ca4ff1624e",
+      "bytes": 4958130,
+      "crs": "EPSG:32648",
+      "size": [
+        1233,
+        1004
+      ],
+      "geotransform": [
+        202053.5372,
+        250.0,
+        0.0,
+        2526140.8162,
+        0.0,
+        -250.0
+      ],
+      "matches_reference_grid": true,
+      "data_type": "Float32",
+      "nodata": -9999.0,
+      "unit": "",
+      "scale": null,
+      "offset": null,
+      "valid_pixels": 623474,
+      "missing_inside_aoi": 10963,
+      "valid_outside_aoi": 694,
+      "min": 173.26947021484375,
+      "max": 392.28173828125,
+      "percentiles": {
+        "p1": 197.47025588989257,
+        "p5": 206.84523086547853,
+        "p25": 223.86825942993164,
+        "p50": 239.18334197998047,
+        "p75": 256.0528869628906,
+        "p95": 282.3418716430664,
+        "p99": 308.6900442504883
+      },
+      "metadata": {
+        "AREA_OR_POINT": "Area"
+      }
+    },
+    {
+      "path": "QGIS\\ie402\\SoilGrids_silt_15-30cm_utm48_250m.tif",
+      "sha256": "91430b202b9a265fd873d343e43344f6ba23cb440800c922b46c71d4728545b8",
+      "bytes": 4958130,
+      "crs": "EPSG:32648",
+      "size": [
+        1233,
+        1004
+      ],
+      "geotransform": [
+        202053.5372,
+        250.0,
+        0.0,
+        2526140.8162,
+        0.0,
+        -250.0
+      ],
+      "matches_reference_grid": true,
+      "data_type": "Float32",
+      "nodata": -9999.0,
+      "unit": "",
+      "scale": null,
+      "offset": null,
+      "valid_pixels": 623474,
+      "missing_inside_aoi": 10963,
+      "valid_outside_aoi": 694,
+      "min": 176.26705932617188,
+      "max": 456.8559875488281,
+      "percentiles": {
+        "p1": 238.00089416503906,
+        "p5": 263.07273254394534,
+        "p25": 293.3830795288086,
+        "p50": 313.98748779296875,
+        "p75": 334.58001708984375,
+        "p95": 361.7124969482422,
+        "p99": 383.00441375732424
+      },
+      "metadata": {
+        "AREA_OR_POINT": "Area"
+      }
+    },
+    {
+      "path": "QGIS\\ie402\\SoilGrids_soc_15-30cm_utm48_250m.tif",
+      "sha256": "f7d4bab6284ecae5f0c7340725e6bc5cc79deb4c062ab814dc274f325395bea4",
+      "bytes": 4958130,
+      "crs": "EPSG:32648",
+      "size": [
+        1233,
+        1004
+      ],
+      "geotransform": [
+        202053.5372,
+        250.0,
+        0.0,
+        2526140.8162,
+        0.0,
+        -250.0
+      ],
+      "matches_reference_grid": true,
+      "data_type": "Float32",
+      "nodata": -9999.0,
+      "unit": "",
+      "scale": null,
+      "offset": null,
+      "valid_pixels": 623470,
+      "missing_inside_aoi": 10967,
+      "valid_outside_aoi": 694,
+      "min": 64.5365219116211,
+      "max": 304.8058166503906,
+      "percentiles": {
+        "p1": 84.91866706848144,
+        "p5": 90.01306838989258,
+        "p25": 100.65882301330566,
+        "p50": 110.50269317626953,
+        "p75": 121.85711669921875,
+        "p95": 145.6233299255371,
+        "p99": 174.37715698242164
+      },
+      "metadata": {
+        "AREA_OR_POINT": "Area"
+      }
+    },
+    {
+      "path": "QGIS\\ie402\\worldcover_4provinces_utm48_250m.tif",
+      "sha256": "2cd2470d13f6d506c905947f38abcfe83d732de90ea4fa8458d9d5c2a1a9f88c",
+      "bytes": 1239312,
+      "crs": "EPSG:32648",
+      "size": [
+        1233,
+        1004
+      ],
+      "geotransform": [
+        202053.5372,
+        250.0,
+        0.0,
+        2526140.8162,
+        0.0,
+        -250.0
+      ],
+      "matches_reference_grid": true,
+      "data_type": "Byte",
+      "nodata": 0.0,
+      "unit": "",
+      "scale": null,
+      "offset": null,
+      "valid_pixels": 633744,
+      "missing_inside_aoi": 22,
+      "valid_outside_aoi": 23,
+      "min": 10.0,
+      "max": 90.0,
+      "percentiles": {
+        "p1": 10.0,
+        "p5": 10.0,
+        "p25": 10.0,
+        "p50": 10.0,
+        "p75": 30.0,
+        "p95": 40.0,
+        "p99": 80.0
+      },
+      "metadata": {
+        "AREA_OR_POINT": "Area"
+      },
+      "categories_all_valid_pixels": {
+        "10": 442938,
+        "30": 145574,
+        "40": 32563,
+        "50": 3508,
+        "60": 972,
+        "80": 8188,
+        "90": 1
+      }
+    }
+  ],
+  "soil_pearson_diagnostic": {
+    "variables": [
+      "SoilGrids_bdod_15-30cm_utm48_250m",
+      "SoilGrids_cfvo_15-30cm_utm48_250m",
+      "SoilGrids_clay_15-30cm_utm48_250m_v3",
+      "SoilGrids_sand_15-30cm_utm48_250m",
+      "SoilGrids_silt_15-30cm_utm48_250m",
+      "SoilGrids_soc_15-30cm_utm48_250m"
+    ],
+    "matrix": [
+      [
+        1.0,
+        -0.3195406287649105,
+        0.017171872028317273,
+        0.003690382686725316,
+        -0.1318378903457651,
+        -0.5776756927180967
+      ],
+      [
+        -0.3195406287649105,
+        1.0,
+        -0.029820585330614116,
+        0.03234869526028628,
+        0.08159407900261254,
+        0.2894665181450891
+      ],
+      [
+        0.017171872028317277,
+        -0.029820585330614116,
+        1.0,
+        -0.47634446271772074,
+        -0.3303536576865206,
+        0.052409210557260374
+      ],
+      [
+        0.003690382686725316,
+        0.03234869526028628,
+        -0.47634446271772074,
+        1.0,
+        -0.3557532351059401,
+        -0.01062301419678364
+      ],
+      [
+        -0.1318378903457651,
+        0.08159407900261254,
+        -0.33035365768652064,
+        -0.3557532351059401,
+        1.0,
+        0.10447919990980159
+      ],
+      [
+        -0.5776756927180967,
+        0.2894665181450891,
+        0.05240921055726038,
+        -0.010623014196783642,
+        0.10447919990980158,
+        0.9999999999999998
+      ]
+    ],
+    "interpretation": "Diagnostic only; spatial autocorrelation and compositional relationships must be considered before choosing factors."
+  },
+  "texture_sum_diagnostic": {
+    "percentiles_0_1_50_99_100": [
+      719.679443359375,
+      796.5699285888672,
+      856.4217529296875,
+      931.18869140625,
+      1006.5166015625
+    ],
+    "interpretation": "Median quantiles need not add to 1000 g/kg. Verify source quantile, units and processing before any normalization; this diagnostic alone does not establish an error."
+  },
+  "vectors": [
+    {
+      "path": "QGIS\\ie402\\district.geojson",
+      "sha256": "82ab9c0da0e881c80f3f89ec84b12e97d5bb290259ad05cd8c197b90397bd3c7",
+      "layer": "district",
+      "feature_count": 1561,
+      "crs": "EPSG:4326",
+      "fields": [
+        "OBJECTID",
+        "f_code",
+        "Province",
+        "District",
+        "Pop_2009",
+        "Code_re"
+      ],
+      "extent_xmin_xmax_ymin_ymax": [
+        102.14208323300005,
+        116.94732130900002,
+        6.95330603900004,
+        23.393902135000076
+      ],
+      "invalid_or_missing_geometry": 0,
+      "litho_id_to_Litho": {}
+    },
+    {
+      "path": "QGIS\\ie402\\GLiM_4provinces_utm48.gpkg",
+      "sha256": "a2e16196a9b7e4ddb82786984ba0299cde9a6374e633a5799e7231e9347565aa",
+      "layer": "GLiM_4provinces_utm48",
+      "feature_count": 100,
+      "crs": "EPSG:32648",
+      "fields": [
+        "OBJECTID",
+        "IDENTITY_",
+        "Litho",
+        "xx",
+        "Shape_Length",
+        "Shape_Area",
+        "area_km2",
+        "area_check",
+        "area_m2_check",
+        "litho_id",
+        "litho_test"
+      ],
+      "extent_xmin_xmax_ymin_ymax": [
+        205754.4375,
+        510133.40625,
+        2275102.25,
+        2524293.0
+      ],
+      "invalid_or_missing_geometry": 0,
+      "litho_id_to_Litho": {
+        "1": "smmxcl",
+        "2": "sssscl",
+        "3": "ssmxbs",
+        "4": "smmxmt",
+        "5": "smmx__",
+        "6": "scpu__",
+        "7": "scmxmt",
+        "8": "pa____",
+        "9": "smmxvr",
+        "10": "vb____",
+        "11": "pb____",
+        "12": "scmx__",
+        "13": "mt____",
+        "14": "sumxcl",
+        "15": "scsh__",
+        "16": "smsh__",
+        "17": "ssmxcl",
+        "18": "sspyvr",
+        "19": "scpuvr",
+        "20": "ssmx__"
+      }
+    },
+    {
+      "path": "QGIS\\ie402\\study_area_4_provinces.geojson",
+      "sha256": "a0166abbf8cf43e860d8a4620dd090aa88e167ebffb2a3f504a34d1f8e88ea37",
+      "layer": "study_area_4_provinces",
+      "feature_count": 38,
+      "crs": "EPSG:4326",
+      "fields": [
+        "OBJECTID",
+        "f_code",
+        "Province",
+        "District",
+        "Pop_2009",
+        "Code_re"
+      ],
+      "extent_xmin_xmax_ymin_ymax": [
+        102.14208323300005,
+        105.09804391600005,
+        20.574708270000087,
+        22.817432760000088
+      ],
+      "invalid_or_missing_geometry": 0,
+      "litho_id_to_Litho": {}
+    }
+  ],
+  "qgis_project": {
+    "path": "QGIS\\tesst2.qgz",
+    "sha256": "55a6d488b44fcb6ea15cec72b4d054f703bb4112cd2dab3e4125f5e86e351442",
+    "saved_qgis_version": "3.44.15-Solothurn",
+    "project_crs": "EPSG:4326",
+    "layer_count": 48,
+    "sources_resolve_count": 0,
+    "layers": [
+      {
+        "name": "GLiM_4provinces",
+        "datasource": "./GLiM_4provinces.gpkg",
+        "source_exists_relative_to_project": false
+      },
+      {
+        "name": "GLiM_4provinces_utm48_250m",
+        "datasource": "./GLiM_4provinces_utm48_250m.tif",
+        "source_exists_relative_to_project": false
+      },
+      {
+        "name": "GLiM_4provinces_utm48",
+        "datasource": "./GLiM_4provinces_utm48.gpkg",
+        "source_exists_relative_to_project": false
+      },
+      {
+        "name": "SoilGrids_bdod_15-30cm_raw",
+        "datasource": "SoilGrids_bdod_15-30cm_raw.tif",
+        "source_exists_relative_to_project": false
+      },
+      {
+        "name": "SoilGrids_bdod_15-30cm_utm48_250m",
+        "datasource": "./SoilGrids_bdod_15-30cm_utm48_250m.tif",
+        "source_exists_relative_to_project": false
+      },
+      {
+        "name": "SoilGrids_cfvo_15-30cm_raw",
+        "datasource": "SoilGrids_cfvo_15-30cm_raw.tif",
+        "source_exists_relative_to_project": false
+      },
+      {
+        "name": "SoilGrids_cfvo_15-30cm_utm48_250m",
+        "datasource": "./SoilGrids_cfvo_15-30cm_utm48_250m.tif",
+        "source_exists_relative_to_project": false
+      },
+      {
+        "name": "SoilGrids_clay_15-30cm_raw",
+        "datasource": "SoilGrids_clay_15-30cm_raw.tif",
+        "source_exists_relative_to_project": false
+      },
+      {
+        "name": "SoilGrids_clay_15-30cm_utm48_250m_v3",
+        "datasource": "./SoilGrids_clay_15-30cm_utm48_250m_v3.tif",
+        "source_exists_relative_to_project": false
+      },
+      {
+        "name": "SoilGrids_sand_15-30cm_raw",
+        "datasource": "SoilGrids_sand_15-30cm_raw.tif",
+        "source_exists_relative_to_project": false
+      },
+      {
+        "name": "SoilGrids_sand_15-30cm_utm48_250m",
+        "datasource": "./SoilGrids_sand_15-30cm_utm48_250m.tif",
+        "source_exists_relative_to_project": false
+      },
+      {
+        "name": "SoilGrids_silt_15-30cm_raw",
+        "datasource": "SoilGrids_silt_15-30cm_raw.tif",
+        "source_exists_relative_to_project": false
+      },
+      {
+        "name": "SoilGrids_silt_15-30cm_utm48_250m",
+        "datasource": "./SoilGrids_silt_15-30cm_utm48_250m.tif",
+        "source_exists_relative_to_project": false
+      },
+      {
+        "name": "SoilGrids_soc_15-30cm_clip",
+        "datasource": "./SoilGrids_soc_15-30cm_clip.tif",
+        "source_exists_relative_to_project": false
+      },
+      {
+        "name": "SoilGrids_soc_15-30cm_utm48_250m",
+        "datasource": "./SoilGrids_soc_15-30cm_utm48_250m.tif",
+        "source_exists_relative_to_project": false
+      },
+      {
+        "name": "dem_4provinces",
+        "datasource": "./dem_4provinces.tif",
+        "source_exists_relative_to_project": false
+      },
+      {
+        "name": "dem_4provinces_utm48_250m",
+        "datasource": "./dem_4provinces_utm48_250m.tif",
+        "source_exists_relative_to_project": false
+      },
+      {
+        "name": "dem_4provinces_utm48",
+        "datasource": "./dem_4provinces_utm48.tif",
+        "source_exists_relative_to_project": false
+      },
+      {
+        "name": "distance_rivers_250m_corrected",
+        "datasource": "./distance_rivers_250m_corrected.tif",
+        "source_exists_relative_to_project": false
+      },
+      {
+        "name": "distance_roads_250m_corrected",
+        "datasource": "./distance_roads_250m_corrected.tif",
+        "source_exists_relative_to_project": false
+      },
+      {
+        "name": "district",
+        "datasource": "../../district.geojson",
+        "source_exists_relative_to_project": false
+      },
+      {
+        "name": "vietnam — gis_osm_roads_free",
+        "datasource": "./vietnam-261121-free.gpkg/vietnam.gpkg|layername=gis_osm_roads_free",
+        "source_exists_relative_to_project": false
+      },
+      {
+        "name": "vietnam — gis_osm_waterways_free",
+        "datasource": "./vietnam-261121-free.gpkg/vietnam.gpkg|layername=gis_osm_waterways_free",
+        "source_exists_relative_to_project": false
+      },
+      {
+        "name": "n20e102",
+        "datasource": "./dem/n20e102.hgt",
+        "source_exists_relative_to_project": false
+      },
+      {
+        "name": "n20e103",
+        "datasource": "./dem/n20e103.hgt",
+        "source_exists_relative_to_project": false
+      },
+      {
+        "name": "n20e104",
+        "datasource": "./dem/n20e104.hgt",
+        "source_exists_relative_to_project": false
+      },
+      {
+        "name": "n20e105",
+        "datasource": "./dem/n20e105.hgt",
+        "source_exists_relative_to_project": false
+      },
+      {
+        "name": "n21e102",
+        "datasource": "./dem/n21e102.hgt",
+        "source_exists_relative_to_project": false
+      },
+      {
+        "name": "n21e103",
+        "datasource": "./dem/n21e103.hgt",
+        "source_exists_relative_to_project": false
+      },
+      {
+        "name": "n21e104",
+        "datasource": "./dem/n21e104.hgt",
+        "source_exists_relative_to_project": false
+      },
+      {
+        "name": "n21e105",
+        "datasource": "./dem/n21e105.hgt",
+        "source_exists_relative_to_project": false
+      },
+      {
+        "name": "n22e102",
+        "datasource": "./dem/n22e102.hgt",
+        "source_exists_relative_to_project": false
+      },
+      {
+        "name": "n22e103",
+        "datasource": "./dem/n22e103.hgt",
+        "source_exists_relative_to_project": false
+      },
+      {
+        "name": "n22e104",
+        "datasource": "./dem/n22e104.hgt",
+        "source_exists_relative_to_project": false
+      },
+      {
+        "name": "n22e105",
+        "datasource": "./dem/n22e105.hgt",
+        "source_exists_relative_to_project": false
+      },
+      {
+        "name": "n23e102",
+        "datasource": "./dem/n23e102.hgt",
+        "source_exists_relative_to_project": false
+      },
+      {
+        "name": "rivers_4provinces",
+        "datasource": "./rivers_4provinces.gpkg",
+        "source_exists_relative_to_project": false
+      },
+      {
+        "name": "rivers_4provinces_utm48",
+        "datasource": "./rivers_4provinces_utm48.gpkg",
+        "source_exists_relative_to_project": false
+      },
+      {
+        "name": "rivers_raster_utm48_fixed",
+        "datasource": "./rivers_raster_utm48_fixed.tif",
+        "source_exists_relative_to_project": false
+      },
+      {
+        "name": "roads_4provinces",
+        "datasource": "./roads_4provinces.gpkg",
+        "source_exists_relative_to_project": false
+      },
+      {
+        "name": "roads_4provinces_utm48",
+        "datasource": "./roads_4provinces_utm48.gpkg",
+        "source_exists_relative_to_project": false
+      },
+      {
+        "name": "roads_raster_utm48_fixed",
+        "datasource": "./roads_raster_utm48_fixed.tif",
+        "source_exists_relative_to_project": false
+      },
+      {
+        "name": "slope_4provinces_utm48_250m",
+        "datasource": "./slope_4provinces_utm48_250m.tif",
+        "source_exists_relative_to_project": false
+      },
+      {
+        "name": "study_area_4_provinces",
+        "datasource": "./study_area_4_provinces.geojson",
+        "source_exists_relative_to_project": false
+      },
+      {
+        "name": "study_area_4_provinces",
+        "datasource": "./study_area_4_provinces.geojson",
+        "source_exists_relative_to_project": false
+      },
+      {
+        "name": "roads_vietnam",
+        "datasource": "roads_vietnam.gpkg|layername=vietnam__gis_osm_roads_free",
+        "source_exists_relative_to_project": false
+      },
+      {
+        "name": "worldcover_4provinces_merged_nodata",
+        "datasource": "./worldcover_4provinces_merged_nodata.tif",
+        "source_exists_relative_to_project": false
+      },
+      {
+        "name": "worldcover_4provinces_utm48_250m",
+        "datasource": "./worldcover_4provinces_utm48_250m.tif",
+        "source_exists_relative_to_project": false
+      }
+    ]
+  },
+  "historical_locations": {
+    "rows": 374,
+    "fields": [
+      "stt",
+      "tinh",
+      "thoi_gian",
+      "dia_diem",
+      "dien_bien",
+      "nguon"
+    ],
+    "has_coordinates_in_schema": false,
+    "note": "Location descriptions from public sources; not yet a geocoded, independently verified landslide inventory."
+  },
+  "rainfall_candidate": {
+    "path": "mua_tay_bac_20261122_1900_ICT.tif",
+    "crs": "EPSG:4326",
+    "size": [
+      225,
+      135
+    ],
+    "geotransform": [
+      101.5,
+      0.02,
+      0.0,
+      22.9,
+      0.0,
+      -0.02
+    ],
+    "unit": "mm/h",
+    "nodata": -9999.0,
+    "note": "Separate dynamic-warning input candidate, outside this static-rubric delivery."
+  },
+  "common_valid_all_12": {
+    "pixels_inside_aoi": 619828,
+    "missing_any_inside_aoi": 13915,
+    "coverage_percent": 97.80431499835107
+  }
+}

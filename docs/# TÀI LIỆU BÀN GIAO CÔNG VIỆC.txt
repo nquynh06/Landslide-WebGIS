@@ -1,0 +1,497 @@
+# TÀI LIỆU BÀN GIAO CÔNG VIỆC
+# XÂY DỰNG RUBRIC ĐÁNH GIÁ MỨC ĐỘ NHẠY CẢM SẠT LỞ ĐẤT
+**Dự án:** Landslide-WebGIS – Hệ thống WebGIS phân vùng nguy cơ sạt lở miền núi phía Bắc Việt Nam
+
+---
+
+## 1. Tổng quan nhiệm vụ
+
+### 1.1. Bối cảnh dự án
+
+Dự án Landslide-WebGIS hướng đến xây dựng hệ thống WebGIS phục vụ đánh giá và trực quan hóa mức độ nhạy cảm sạt lở đất tại khu vực miền núi phía Bắc Việt Nam.
+
+Khu vực nghiên cứu bao gồm 4 tỉnh trước sắp xếp địa giới hành chính:
+
+- Lai Châu
+- Điện Biên
+- Sơn La
+- Yên Bái
+
+Phương pháp phân tích dự kiến sử dụng là **Rule-based Rubric kết hợp Weighted Overlay**. Đây là phương pháp đánh giá dựa trên các tiêu chí phân loại, thang điểm và trọng số được xây dựng từ tài liệu khoa học, kiến thức chuyên ngành và đặc điểm khu vực nghiên cứu.
+
+Dữ liệu không được sử dụng trực tiếp để dự báo bằng Machine Learning. Thay vào đó, mỗi yếu tố đầu vào sẽ được phân loại thành các nhóm có mức độ nhạy cảm khác nhau, sau đó quy đổi thành điểm số để phục vụ tổng hợp.
+
+### 1.2. Mục tiêu của phần Rubric
+
+Xây dựng bộ tiêu chí đánh giá mức độ ảnh hưởng của từng yếu tố tự nhiên và nhân sinh đến khả năng phát sinh sạt lở đất.
+
+Cụ thể:
+
+1. Xác định các yếu tố đầu vào phù hợp.
+2. Xác định tiêu chí phân lớp cho từng yếu tố.
+3. Xác định mức độ nhạy cảm của từng lớp.
+4. Xây dựng thang điểm thống nhất.
+5. Xác định cơ sở khoa học cho từng tiêu chí và điểm số.
+6. Đề xuất trọng số cho từng yếu tố và giải thích cơ sở lựa chọn.
+7. Chuẩn hóa kết quả thành các raster điểm có cùng hệ tọa độ, độ phân giải và phạm vi không gian.
+
+### 1.3. Phạm vi công việc
+
+Người phụ trách phần Rubric cần thực hiện:
+
+- Nghiên cứu tài liệu khoa học liên quan đến các yếu tố ảnh hưởng đến sạt lở đất.
+- Phân tích đặc điểm dữ liệu hiện có.
+- Xây dựng bảng phân loại và chấm điểm.
+- Đề xuất trọng số cho các yếu tố.
+- Thực hiện Reclassification trong QGIS.
+- Xuất các raster điểm để phục vụ Weighted Overlay.
+- Viết tài liệu giải thích phương pháp và kết quả.
+
+Không thuộc phạm vi chính của nhiệm vụ này:
+
+- Thu thập và xử lý lại toàn bộ dữ liệu nguồn.
+- Xây dựng giao diện WebGIS.
+- Phát triển API.
+- Xây dựng mô hình Machine Learning.
+- Triển khai hệ thống lên máy chủ.
+
+---
+
+## 2. Tổng quan dữ liệu hiện có trong QGIS
+
+### 2.1. Quy chuẩn dữ liệu không gian
+
+Các raster đầu vào chính đã được chuẩn hóa theo cùng một lưới không gian.
+
+| Thuộc tính | Giá trị |
+|---|---|
+| Hệ tọa độ | EPSG:32648 – WGS 84 / UTM zone 48N |
+| Đơn vị | Mét |
+| Kích thước pixel | 250 × 250 m |
+| Raster Width | 1233 |
+| Raster Height | 1004 |
+| Extent Xmin | 202053.5372 |
+| Extent Xmax | 510303.5372 |
+| Extent Ymin | 2275140.8162 |
+| Extent Ymax | 2526140.8162 |
+| NoData thông dụng | -9999 |
+
+**Yêu cầu:** Các raster điểm được tạo ra trong phần Rubric phải giữ đúng hệ tọa độ, extent, kích thước và vị trí pixel của lưới phân tích hiện tại.
+
+Không tự ý thay đổi độ phân giải hoặc extent vì sẽ ảnh hưởng đến khả năng thực hiện Weighted Overlay.
+
+### 2.2. Nhóm dữ liệu DEM và địa hình
+
+| Tên file trong QGIS | Mục đích sử dụng |
+|---|---|
+| `dem_4provinces_utm48_250m` | DEM độ phân giải 250m, thể hiện độ cao địa hình. Đây là raster đầu vào chính để nghiên cứu phân lớp độ cao. |
+| `slope_4provinces_utm48_250m` | Raster độ dốc được tính từ DEM 250m, đơn vị độ. Đây là yếu tố quan trọng để đánh giá ảnh hưởng của độ dốc đến sạt lở. |
+
+**Yêu cầu sử dụng:**
+
+- Sử dụng DEM 250m làm dữ liệu đầu vào.
+- Sử dụng Slope 250m để xây dựng tiêu chí phân lớp độ dốc.
+- Không sử dụng DEM ở độ phân giải hoặc hệ tọa độ cũ nếu đã có bản chuẩn hóa 250m.
+
+Các file DEM cũ như `dem_4provinces_utm48`, `dem_4provinces`, `dem_merge`, `dem_raw` là dữ liệu nguồn hoặc trung gian, không phải đầu vào chính của Rubric.
+
+### 2.3. Nhóm dữ liệu địa chất – Lithology
+
+| Tên file trong QGIS | Mục đích sử dụng |
+|---|---|
+| `GLiM_4provinces_utm48_250m` | Raster mã thạch học trên lưới 250m, dùng làm đầu vào phân loại thạch học. |
+| `GLiM_4provinces_utm48` | Dữ liệu vector polygon thạch học, chứa trường Litho và litho_id, dùng để tra cứu và đối chiếu loại thạch học. |
+| `GLiM_4provinces` | Dữ liệu vector nguồn trước khi chuyển hệ tọa độ, chỉ giữ để truy xuất khi cần. |
+
+**Thông tin quan trọng:**
+
+Dữ liệu GLiM có trường `Litho` chứa mã thạch học, ví dụ:
+
+- `smmxcl`
+- `smmxmt`
+- `scpu__`
+- `pa____`
+- `ssmx__`
+
+Trường `litho_id` được tạo để mã hóa các loại thạch học thành các số nguyên từ 1 đến 20.
+
+Lưu ý: `litho_id` chỉ là mã định danh loại thạch học, không phải điểm nguy cơ sạt lở.
+
+**Nhiệm vụ của người xây dựng Rubric:**
+
+1. Tra cứu ý nghĩa địa chất của từng mã Litho.
+2. Xác định đặc điểm phong hóa, độ bền, cấu trúc và khả năng ảnh hưởng đến ổn định sườn dốc.
+3. Phân nhóm các loại thạch học có đặc tính tương đồng nếu có cơ sở.
+4. Xây dựng tiêu chí và điểm số cho từng nhóm.
+5. Ghi rõ nguồn tài liệu hỗ trợ việc phân loại.
+
+Không được mặc định loại đá nào có mã lớn hơn thì có nguy cơ sạt lở cao hơn.
+
+### 2.4. Nhóm dữ liệu Landcover – Lớp phủ bề mặt
+
+| Tên file trong QGIS | Mục đích sử dụng |
+|---|---|
+| `worldcover_4provinces_utm48_250m` | Raster lớp phủ bề mặt đất theo ESA WorldCover, đã chuẩn hóa về lưới 250m. Đây là file đầu vào chính. |
+
+Các lớp WorldCover có những mã phổ biến:
+
+| Mã | Loại lớp phủ |
+|---|---|
+| 10 | Tree cover |
+| 20 | Shrubland |
+| 30 | Grassland |
+| 40 | Cropland |
+| 50 | Built-up |
+| 60 | Bare / sparse vegetation |
+| 70 | Snow and ice |
+| 80 | Permanent water bodies |
+| 90 | Herbaceous wetland |
+| 95 | Mangroves |
+| 100 | Moss and lichen |
+
+**Nhiệm vụ Rubric:**
+
+- Xác định mức độ ảnh hưởng của từng loại lớp phủ đến ổn định mái dốc.
+- Xem xét vai trò của thảm thực vật, rễ cây, hoạt động canh tác và xây dựng.
+- Xây dựng nhóm phân loại và điểm tương ứng có căn cứ.
+
+Không được đơn giản kết luận mọi khu vực có cây đều an toàn hoặc mọi khu vực đất trống đều có nguy cơ cao.
+
+Các file `worldcover_N18E102_clip`, `worldcover_N18E105_clip`, `worldcover_N21E102_clip`, `worldcover_N21E105_clip` và `worldcover_4provinces_merged_nodata` là dữ liệu tile hoặc trung gian. Không cần dùng khi đã có raster 250m hoàn chỉnh.
+
+### 2.5. Nhóm dữ liệu SoilGrids – Đặc tính đất
+
+Các raster SoilGrids được lấy tại độ sâu 15–30 cm, sử dụng lớp dự báo trung vị Q0.5 và chuẩn hóa về độ phân giải 250m.
+
+| Tên file trong QGIS | Thuộc tính | Mục đích nghiên cứu |
+|---|---|---|
+| `SoilGrids_clay_15-30cm_utm48_250m_v3` | Clay | Hàm lượng sét, liên quan đến tính dẻo, khả năng giữ nước và tính chất cơ lý của đất. |
+| `SoilGrids_sand_15-30cm_utm48_250m` | Sand | Hàm lượng cát, liên quan đến thành phần cơ giới và khả năng thoát nước. |
+| `SoilGrids_silt_15-30cm_utm48_250m` | Silt | Hàm lượng bụi, liên quan đến tính chất cơ học và khả năng xói mòn. |
+| `SoilGrids_soc_15-30cm_utm48_250m` | SOC | Carbon hữu cơ trong đất, liên quan đến cấu trúc và tính chất đất. |
+| `SoilGrids_bdod_15-30cm_utm48_250m` | BDOD | Dung trọng đất, phản ánh mức độ chặt của đất. |
+| `SoilGrids_cfvo_15-30cm_utm48_250m` | CFVO | Hàm lượng mảnh thô trong đất, có thể ảnh hưởng đến khả năng thấm và tính chất vật liệu đất. |
+
+**Nhiệm vụ Rubric:**
+
+1. Nghiên cứu mối quan hệ giữa các thuộc tính đất và ổn định mái dốc.
+2. Xác định thuộc tính nào thực sự phù hợp để đưa vào mô hình.
+3. Xây dựng ngưỡng phân lớp cho từng thuộc tính được lựa chọn.
+4. Xác định hướng tác động của từng lớp đến mức độ nhạy cảm.
+5. Giải thích cơ sở khoa học và nguồn tham khảo.
+
+**Lưu ý quan trọng về tương quan dữ liệu:**
+
+Clay, Sand và Silt là các thành phần của thành phần cơ giới đất, có quan hệ ràng buộc với nhau. Không nên mặc định sử dụng cả ba như ba yếu tố độc lập trong Weighted Overlay.
+
+Cần đánh giá tương quan và tránh tính trùng lặp ảnh hưởng của cùng một đặc tính đất.
+
+Ngoài ra, cần kiểm tra metadata và scale factor của SoilGrids trước khi diễn giải các giá trị raster. Không tự ý coi giá trị pixel là phần trăm nếu chưa xác nhận đơn vị.
+
+Độ sâu 15–30 cm là độ sâu dữ liệu được lựa chọn cho dự án, không đồng nghĩa với độ sâu mặt trượt thực tế.
+
+Các file `*_clip` là dữ liệu sau khi cắt nhưng trước khi chuẩn hóa hoàn chỉnh. Các file `*_raw` là dữ liệu nguồn. Không cần sử dụng các bản trung gian nếu raster 250m cuối cùng đã được kiểm tra đạt yêu cầu.
+
+### 2.6. Nhóm dữ liệu khoảng cách đến đường và sông
+
+#### Khoảng cách đến đường
+
+| Tên file | Mục đích |
+|---|---|
+| `distance_roads_250m_corrected` | Khoảng cách Euclidean từ mỗi pixel đến hệ thống đường, trên lưới 250m. Đây là raster đầu vào chính. |
+| `roads_4provinces_utm48` | Vector đường đã chuyển EPSG:32648, dùng để kiểm tra dữ liệu nguồn. |
+| `roads_raster_utm48_fixed` | Raster đường đã xử lý NoData, là dữ liệu trung gian phục vụ tính khoảng cách. |
+
+#### Khoảng cách đến sông
+
+| Tên file | Mục đích |
+|---|---|
+| `distance_rivers_250m_corrected` | Khoảng cách Euclidean từ mỗi pixel đến hệ thống sông/suối, trên lưới 250m. Đây là raster đầu vào chính. |
+| `rivers_4provinces_utm48` | Vector đường thủy đã chuyển EPSG:32648, dùng để kiểm tra dữ liệu nguồn. |
+| `rivers_raster_utm48_fixed` | Raster đường thủy đã xử lý NoData, là dữ liệu trung gian phục vụ tính khoảng cách. |
+
+**Nhiệm vụ Rubric:**
+
+- Nghiên cứu ảnh hưởng của hoạt động mở đường, đào cắt mái dốc và thay đổi thoát nước đến sạt lở.
+- Nghiên cứu vai trò của sông/suối trong xói lở chân dốc và thay đổi điều kiện thủy văn.
+- Xác định các khoảng cách phân lớp phù hợp.
+- Xây dựng điểm số theo từng khoảng cách và có tài liệu giải thích.
+
+Lưu ý:
+
+- Hai raster khoảng cách sử dụng khoảng cách Euclidean, không phải khoảng cách theo mạng lưới giao thông hoặc dòng chảy.
+- Lớp waterways của OSM có thể bao gồm suối, kênh và các loại đường thủy khác, không chỉ sông lớn.
+- Không được tự đặt các ngưỡng khoảng cách nếu chưa có tài liệu hoặc cơ sở thực nghiệm.
+
+Các file `distance_roads_250m`, `distance_roads`, `distance_rivers_250m`, `distance_rivers` là phiên bản trung gian hoặc cũ. Không sử dụng thay cho các file `_corrected`.
+
+### 2.7. Nhóm ranh giới nghiên cứu
+
+| Tên file | Mục đích |
+|---|---|
+| `study_area_4_provinces` | Ranh giới khu vực nghiên cứu, phục vụ cắt dữ liệu và xác định phạm vi phân tích. |
+| `district` | Ranh giới hành chính cấp huyện, phục vụ thống kê và hiển thị kết quả theo đơn vị hành chính. |
+
+Không phải là yếu tố chấm điểm trong Rubric. Đây là dữ liệu hỗ trợ phân tích, trình bày và tổng hợp kết quả.
+
+---
+
+## 3. Danh sách file cần sử dụng chính thức
+
+Để tránh nhầm lẫn giữa các phiên bản, người phụ trách Rubric nên ưu tiên sử dụng các file sau:
+
+| STT | File | Vai trò |
+|---|---|---|
+| 1 | `dem_4provinces_utm48_250m` | Độ cao địa hình |
+| 2 | `slope_4provinces_utm48_250m` | Độ dốc |
+| 3 | `GLiM_4provinces_utm48_250m` | Thạch học |
+| 4 | `GLiM_4provinces_utm48` | Tra cứu mã thạch học |
+| 5 | `worldcover_4provinces_utm48_250m` | Lớp phủ bề mặt |
+| 6 | `SoilGrids_clay_15-30cm_utm48_250m_v3` | Hàm lượng sét |
+| 7 | `SoilGrids_sand_15-30cm_utm48_250m` | Hàm lượng cát |
+| 8 | `SoilGrids_silt_15-30cm_utm48_250m` | Hàm lượng bụi |
+| 9 | `SoilGrids_soc_15-30cm_utm48_250m` | Carbon hữu cơ |
+| 10 | `SoilGrids_bdod_15-30cm_utm48_250m` | Dung trọng đất |
+| 11 | `SoilGrids_cfvo_15-30cm_utm48_250m` | Mảnh thô |
+| 12 | `distance_roads_250m_corrected` | Khoảng cách đến đường |
+| 13 | `distance_rivers_250m_corrected` | Khoảng cách đến sông/suối |
+| 14 | `study_area_4_provinces` | Ranh giới nghiên cứu |
+| 15 | `district` | Ranh giới hành chính hỗ trợ |
+
+Danh sách trên là tập dữ liệu đầu vào và dữ liệu tham khảo để xây dựng Rubric. Không bắt buộc phải sử dụng tất cả các biến SoilGrids trong mô hình cuối cùng.
+
+---
+
+## 4. Các nhiệm vụ chi tiết cần thực hiện
+
+### Nhiệm vụ 1: Nghiên cứu cơ sở khoa học
+
+Tìm kiếm các tài liệu nghiên cứu liên quan đến đánh giá nhạy cảm sạt lở đất, đặc biệt là các nghiên cứu ở khu vực miền núi, khí hậu nhiệt đới gió mùa và điều kiện địa chất tương đồng.
+
+Các nội dung cần nghiên cứu:
+
+- Các yếu tố ảnh hưởng đến sạt lở đất.
+- Mối quan hệ giữa từng yếu tố và khả năng phát sinh sạt lở.
+- Các phương pháp phân lớp dữ liệu.
+- Các thang điểm được sử dụng trong nghiên cứu trước.
+- Phương pháp xác định trọng số.
+- Các phương pháp kiểm định và đánh giá độ nhạy.
+
+Nguồn tham khảo ưu tiên:
+
+- Bài báo khoa học đã bình duyệt.
+- Báo cáo của cơ quan địa chất, khí tượng và phòng chống thiên tai.
+- Tài liệu kỹ thuật từ các tổ chức khoa học.
+- Tài liệu metadata chính thức của các bộ dữ liệu.
+
+Không sao chép nguyên bảng điểm từ một nghiên cứu khác nếu điều kiện địa chất và địa hình không tương đồng với khu vực nghiên cứu.
+
+### Nhiệm vụ 2: Xác định danh sách yếu tố đưa vào Rubric
+
+Đánh giá từng yếu tố theo các tiêu chí:
+
+- Có cơ sở khoa học liên quan đến sạt lở đất.
+- Dữ liệu có chất lượng và phạm vi phù hợp.
+- Có thể xây dựng tiêu chí phân lớp rõ ràng.
+- Có thể giải thích hướng tác động.
+- Không trùng lặp quá nhiều thông tin với yếu tố khác.
+
+Đầu ra: Danh sách yếu tố được lựa chọn và lý do lựa chọn hoặc loại bỏ.
+
+### Nhiệm vụ 3: Xây dựng tiêu chí phân lớp
+
+Với từng yếu tố, cần xác định:
+
+- Tên yếu tố.
+- Đơn vị đo.
+- Giá trị dữ liệu hiện có.
+- Các khoảng hoặc nhóm phân lớp.
+- Số lượng lớp.
+- Ý nghĩa của từng lớp.
+- Hướng tác động đến mức độ nhạy cảm.
+
+Ví dụ cấu trúc cần xây dựng:
+
+| Yếu tố | Khoảng giá trị | Nhóm phân loại | Ý nghĩa |
+|---|---|---|---|
+| Slope | Ngưỡng được nghiên cứu xác định | Nhóm độ dốc | Mức độ ảnh hưởng của độ dốc |
+| DEM | Ngưỡng được nghiên cứu xác định | Nhóm độ cao | Đặc điểm địa hình |
+| Distance to Roads | Ngưỡng được nghiên cứu xác định | Nhóm khoảng cách | Ảnh hưởng của hoạt động mở đường |
+| Distance to Rivers | Ngưỡng được nghiên cứu xác định | Nhóm khoảng cách | Ảnh hưởng xói lở chân dốc |
+
+Các ngưỡng phải được xác định từ tài liệu khoa học, đặc điểm dữ liệu hoặc phân tích thực nghiệm. Không sử dụng các con số minh họa làm ngưỡng chính thức.
+
+### Nhiệm vụ 4: Xây dựng thang điểm
+
+Sau khi xác định lớp phân loại, xây dựng thang điểm thống nhất.
+
+Có thể nghiên cứu thang điểm 1–5, trong đó:
+
+- 1: Mức nhạy cảm thấp.
+- 2: Mức nhạy cảm tương đối thấp.
+- 3: Mức nhạy cảm trung bình.
+- 4: Mức nhạy cảm cao.
+- 5: Mức nhạy cảm rất cao.
+
+Đây là cấu trúc thang điểm dự kiến, cần được xác nhận trước khi áp dụng.
+
+Điểm số phải phản ánh mức độ nhạy cảm tương đối của từng lớp, không phải xác suất xảy ra sạt lở.
+
+Với yếu tố địa chất, cần xây dựng bảng quy đổi từ mã Litho sang nhóm đặc tính địa chất và điểm số.
+
+Với yếu tố dạng liên tục như Slope, DEM, SoilGrids và Distance, cần xây dựng các khoảng giá trị.
+
+### Nhiệm vụ 5: Xác định trọng số
+
+Sau khi hoàn thành Rubric cho từng yếu tố, xác định trọng số của các yếu tố được lựa chọn.
+
+Yêu cầu:
+
+- Có cơ sở khoa học hoặc phương pháp xác định rõ ràng.
+- Giải thích lý do chọn trọng số.
+- Nếu dùng AHP, cần có ma trận so sánh cặp, cách tính vector trọng số và kiểm tra Consistency Ratio (CR).
+- Nếu dùng chuyên gia, cần mô tả cách thu thập và tổng hợp ý kiến.
+- Nếu sử dụng phương pháp khác, cần giải thích rõ.
+
+Tổng trọng số phải bằng 1 hoặc 100%.
+
+Không tự chia trọng số bằng nhau chỉ để thuận tiện nếu chưa có cơ sở lựa chọn.
+
+### Nhiệm vụ 6: Thực hiện Reclassification trong QGIS
+
+Sau khi Rubric được thống nhất:
+
+1. Sử dụng raster đầu vào tương ứng.
+2. Thực hiện phân loại theo các ngưỡng đã xác định.
+3. Chuyển các lớp giá trị thành điểm số.
+4. Xuất raster điểm riêng cho từng yếu tố.
+5. Kiểm tra các raster đầu ra.
+
+Tên file đầu ra đề xuất:
+
+- `dem_score_250m.tif`
+- `slope_score_250m.tif`
+- `lithology_score_250m.tif`
+- `landcover_score_250m.tif`
+- `soil_score_250m.tif` hoặc các raster điểm riêng theo biến đất được lựa chọn.
+- `distance_roads_score_250m.tif`
+- `distance_rivers_score_250m.tif`
+
+Các raster phải có:
+
+- EPSG:32648.
+- Pixel size 250m.
+- Width 1233.
+- Height 1004.
+- Extent trùng lưới phân tích.
+- NoData được xử lý thống nhất.
+- Giá trị điểm đúng theo bảng Rubric.
+
+### Nhiệm vụ 7: Kiểm tra và bàn giao
+
+Kiểm tra:
+
+- Có pixel bị thiếu dữ liệu bất thường không.
+- Có giá trị nằm ngoài thang điểm không.
+- Các raster có khớp lưới không.
+- Các lớp phân loại có bị mất hoặc không có pixel không.
+- Có yếu tố nào bị tính trùng lặp không.
+- Các vùng NoData có được xử lý nhất quán không.
+
+---
+
+## 5. Sản phẩm cần bàn giao
+
+Người phụ trách Rubric cần bàn giao các sản phẩm sau:
+
+### 5.1. Tài liệu Rubric
+
+Một tài liệu DOCX hoặc PDF bao gồm:
+
+1. Giới thiệu phương pháp.
+2. Cơ sở khoa học của các yếu tố.
+3. Danh sách yếu tố được lựa chọn.
+4. Bảng phân lớp từng yếu tố.
+5. Bảng điểm từng lớp.
+6. Cơ sở giải thích điểm số.
+7. Phương pháp xác định trọng số.
+8. Bảng trọng số cuối cùng.
+9. Danh mục tài liệu tham khảo.
+
+### 5.2. Bảng Rubric tổng hợp
+
+File Excel đề xuất: `Landslide_Rubric.xlsx`
+
+Các sheet:
+
+- `Factor_Selection`: Danh sách yếu tố được chọn và lý do.
+- `DEM_Rubric`: Tiêu chí và điểm DEM.
+- `Slope_Rubric`: Tiêu chí và điểm Slope.
+- `Lithology_Rubric`: Mã Litho, nhóm địa chất và điểm.
+- `Landcover_Rubric`: Mã WorldCover và điểm.
+- `Soil_Rubric`: Các tiêu chí SoilGrids được chọn.
+- `Roads_Rubric`: Tiêu chí khoảng cách đường.
+- `Rivers_Rubric`: Tiêu chí khoảng cách sông.
+- `Weights`: Trọng số của từng yếu tố.
+- `References`: Nguồn tham khảo.
+
+Chỉ tạo sheet cho các yếu tố thực sự được chọn trong mô hình cuối cùng.
+
+### 5.3. Raster điểm
+
+Các raster điểm sau khi Reclassify, được lưu dưới dạng GeoTIFF.
+
+Tất cả raster phải đồng nhất với lưới 250m hiện có.
+
+### 5.4. Tài liệu hướng dẫn tái lập
+
+Ghi rõ:
+
+- Công cụ QGIS/GDAL đã sử dụng.
+- Tham số Reclassification.
+- Công thức hoặc biểu thức sử dụng.
+- Đường dẫn dữ liệu đầu vào.
+- Đường dẫn dữ liệu đầu ra.
+- Các bước thực hiện để có thể tái tạo kết quả.
+
+---
+
+## 6. Quy trình tiếp theo của dự án
+
+Sau khi người phụ trách Rubric bàn giao đầy đủ, nhóm sẽ tiếp tục:
+
+1. Kiểm tra và nghiệm thu bảng Rubric.
+2. Kiểm tra các raster điểm.
+3. Thực hiện Weighted Overlay theo trọng số đã thống nhất.
+4. Tạo chỉ số tổng hợp mức độ nhạy cảm sạt lở.
+5. Phân cấp kết quả thành các mức nhạy cảm.
+6. Đánh giá độ nhạy của mô hình và đối chiếu với dữ liệu sạt lở thực tế nếu có.
+7. Chuẩn bị dữ liệu cho PostGIS và WebGIS.
+
+Công thức tổng hợp dự kiến:
+
+**LSI = Σ (Wi × Si)**
+
+Trong đó:
+
+- LSI: Chỉ số nhạy cảm sạt lở tổng hợp.
+- Wi: Trọng số của yếu tố thứ i.
+- Si: Điểm số của yếu tố thứ i tại từng pixel.
+- Tổng các trọng số Wi bằng 1.
+
+Công thức này chỉ được áp dụng sau khi thống nhất Rubric, trọng số và cách xử lý NoData.
+
+---
+
+## 7. Những lưu ý bắt buộc
+
+1. Không tự ý thay đổi CRS hoặc độ phân giải raster đầu vào.
+2. Không sử dụng các file trung gian hoặc phiên bản cũ thay cho raster 250m đã chuẩn hóa.
+3. Không coi mã `litho_id` là điểm nguy cơ.
+4. Không mặc định sử dụng toàn bộ 6 biến SoilGrids.
+5. Không tự đặt ngưỡng và trọng số mà không có cơ sở.
+6. Không diễn giải điểm Rubric là xác suất xảy ra sạt lở.
+7. Phải ghi nguồn tài liệu cho các tiêu chí và trọng số.
+8. Phải lưu các file đầu ra và tài liệu để nhóm có thể tái lập quy trình.
+
+**Kết quả cuối cùng của nhiệm vụ:** Một bộ Rubric có cơ sở khoa học, bảng phân lớp và điểm số rõ ràng, trọng số được giải thích, cùng các raster điểm 250m sẵn sàng cho bước Weighted Overlay của dự án Landslide-WebGIS.
