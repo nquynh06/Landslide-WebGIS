@@ -1,0 +1,10 @@
+.deps/
+# Generated datasets and model outputs are versioned locally, not silently committed.
+data/interim/*.csv
+!data/interim/inventory_coordinate_template.csv
+data/processed/*.csv
+data/processed/*.json
+reports/*/
+reports/*.json
+!reports/gis_manifest.json
+!reports/README.md
