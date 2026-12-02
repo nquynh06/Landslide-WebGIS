@@ -43,3 +43,7 @@ Các CSV sinh mới và báo cáo đang được `.gitignore` loại khỏi Git 
 [Workflow hiện hành](../../../docs/ml_training_workflow.md) dùng một classifier với 47 feature GIS trong vòng **5000 m** cho cả mẫu dương, đối chứng và suy luận. Không có model B, không dùng bán kính nguồn như feature hoặc để thay đổi phạm vi trích. `uncertainty_m` giữ nguyên làm metadata và dùng giới hạn vị trí khi loại đối chứng; `analysis_radius_m=5000` trong CSV sạch phù hợp flow này.
 
 Dataset mới `fixed5km_v1` giữ 215 mẫu dương đủ coverage/phạm vi phân tập, thêm 215 đối chứng cùng bán kính 5000 m. CSV sạch 423 hàng không bị sửa; 190/18 vùng bị tách thêm do giao ranh/coverage được lưu trong dataset mới. Pilot bán kính riêng `region_radius_v1` giữ làm lịch sử, không dùng làm model 5 km.
+
+## Bước prepare theo ngưỡng mới
+
+CSV sạch này vẫn giữ nguyên 423 hàng. Khi bạn tự chạy CLI v2, code lọc trong bộ nhớ theo `0 < uncertainty_m < ANALYSIS_RADIUS_M`, không sửa inventory. Danh sách qua ngưỡng và hàng loại nằm trong output processed theo RunId mới. Mặc định 5000 sẽ không nhận hàng đúng 5000; đặt 3500 không nhận hàng đúng 3500. Xem [hướng dẫn tự chạy](../../PIPELINE.md).

@@ -1,4 +1,4 @@
-"""Prepare, train and predict fixed 5 km regions using the QGIS Python runtime."""
+"""Filter inventory by the configured radius, then prepare/train/predict regions."""
 import argparse
 import json
 from pathlib import Path
@@ -24,8 +24,9 @@ from landslide_research.regions import (
     REGION_FEATURES, allocation_grid, controls, extract_region, verify_footprints,
 )
 
-REGION_SCHEMA = 'regional-fixed5km-v1'
-ANALYSIS_RADIUS_M = 5000
+REGION_SCHEMA = 'regional-fixed-radius-v2'
+# Change this value only: source uncertainty must be strictly smaller than this radius.
+ANALYSIS_RADIUS_M = 3500
 
 
 def read_csv(path):
@@ -33,17 +34,54 @@ def read_csv(path):
                        dtype={'record_id': str, 'site_id': str, 'event_id': str})
 
 
+def analysis_radius(value):
+    try:
+        radius = float(value)
+    except (ValueError, TypeError):
+        raise ValueError('ANALYSIS_RADIUS_M must be a number in metres.') from None
+    if not np.isfinite(radius) or not 500 <= radius <= 5000:
+        raise ValueError('ANALYSIS_RADIUS_M must be finite and within 500–5000 m.')
+    return radius
+
+
+def select_inventory(raw, radius_m):
+    radius_m = analysis_radius(radius_m)
+    required = {'record_id', 'label', 'uncertainty_m'}
+    if not required.issubset(raw):
+        raise ValueError('Inventory needs record_id, label and uncertainty_m.')
+    if (raw.record_id.isna().any() or raw.record_id.astype(str).str.strip().eq('').any()
+            or not raw.record_id.is_unique
+            or not pd.to_numeric(raw.label, errors='coerce').eq(1).all()):
+        raise ValueError('Expected unique, nonempty inventory IDs and positive labels only.')
+    uncertainty = pd.to_numeric(raw.uncertainty_m, errors='coerce')
+    valid = np.isfinite(uncertainty) & uncertainty.gt(0)
+    accepted = valid & uncertainty.lt(radius_m)
+    selected = raw.loc[accepted].copy()
+    selected['analysis_radius_m'] = radius_m
+    excluded = raw.loc[~accepted].copy()
+    excluded['analysis_radius_m'] = radius_m
+    excluded['exclusion_stage'] = 'source_uncertainty'
+    excluded['region_status'] = np.where(valid.loc[~accepted],
+        'uncertainty_at_or_above_analysis_radius', 'invalid_source_uncertainty')
+    return selected, excluded
+
+
 def prepare(args):
+    radius_m = analysis_radius(ANALYSIS_RADIUS_M)
+    source = read_csv(args.input)
+    raw, source_excluded = select_inventory(source, radius_m)
+    print(f'Source filter: 0 < uncertainty_m < {radius_m:g} m; '
+          f'kept {len(raw)}/{len(source)}, excluded {len(source_excluded)}.', flush=True)
+    if raw.empty:
+        raise ValueError('No inventory rows satisfy the source uncertainty filter; no output written.')
+    if not 0 < args.coverage <= 1:
+        raise ValueError('--coverage must be in (0, 1].')
     config_path = ROOT / 'configs/default.json'
     config = json.loads(config_path.read_text(encoding='utf-8-sig'))
     gis = GIS(config_path.parent / config['gis_dir'], config['aoi'])
-    raw = read_csv(args.input)
+    # All known events remain exclusions, even when the training source filter removes them.
     known = read_csv(args.known_inventory)
-    radius = pd.to_numeric(raw.uncertainty_m, errors='raise')
-    if not raw.record_id.is_unique or not raw.label.eq(1).all() or not (radius.gt(0) & radius.le(5000)).all():
-        raise ValueError('Expected unique positive inventory with source uncertainty in (0, 5000] m.')
-    # Source uncertainty remains metadata; every feature footprint is fixed at 5 km.
-    raw['analysis_radius_m'] = ANALYSIS_RADIUS_M
+    selected_inventory = raw.copy()
     xy = np.array([gis.to_grid.TransformPoint(float(r.longitude), float(r.latitude))[:2]
                    for r in raw.itertuples()])
     raw['x'], raw['y'] = xy[:, 0], xy[:, 1]
@@ -57,6 +95,7 @@ def prepare(args):
             'analysis_radius_m', 'label', 'label_source', 'site_id', 'event_id', 'split', 'block_id']
     sampled = pd.DataFrame([extract_region(gis, row, args.coverage, allocation)
                             for row in raw[keep].to_dict('records')])
+    sampled['exclusion_stage'] = np.where(sampled.region_status.eq('ok'), '', 'regional_gis')
     positives = sampled.loc[sampled.region_status == 'ok'].copy()
     if set(positives.split) != set(SPLITS):
         raise ValueError(f'Regional pruning left an empty split: {positives.split.value_counts().to_dict()}')
@@ -71,18 +110,22 @@ def prepare(args):
     args.output.mkdir(parents=True)
     path = args.output / 'dataset.csv'
     dataset.to_csv(path, encoding='utf-8-sig', index=False)
-    sampled.loc[sampled.region_status != 'ok'].to_csv(args.output / 'excluded_positives.csv',
-                                                      encoding='utf-8-sig', index=False)
+    selected_inventory.to_csv(args.output / 'selected_inventory.csv', encoding='utf-8-sig', index=False)
+    excluded = pd.concat([source_excluded, sampled.loc[sampled.region_status != 'ok']], ignore_index=True)
+    excluded.to_csv(args.output / 'excluded_positives.csv', encoding='utf-8-sig', index=False)
     manifest = dict(
         schema=REGION_SCHEMA, seed=config['seed'], min_coverage=args.coverage,
-        analysis_radius_m=ANALYSIS_RADIUS_M, radius_policy='fixed_5000m', input_features=REGION_FEATURES,
+        analysis_radius_m=radius_m, radius_policy='fixed_configured_radius', input_features=REGION_FEATURES,
+        source_uncertainty_filter=dict(min_exclusive_m=0, max_exclusive_m=radius_m, operator='lt'),
         input_path=str(args.input.resolve()), input_sha256=file_hash(args.input),
         known_inventory_path=str(args.known_inventory.resolve()),
         known_inventory_sha256=file_hash(args.known_inventory), known_exclusion_rows=len(known),
-        dataset_sha256=file_hash(path), input_positives=len(raw),
-        positive_statuses=sampled.region_status.value_counts().to_dict(),
+        dataset_sha256=file_hash(path), input_positives=len(source),
+        after_uncertainty_filter=len(raw), source_filter_excluded=len(source_excluded),
+        positive_statuses=pd.concat([source_excluded.region_status, sampled.region_status]).value_counts().to_dict(),
+        gis_positive_statuses=sampled.region_status.value_counts().to_dict(),
         regions=regions, summary=split_summary(dataset), cross_split_shared_aoi_cells=overlaps,
-        control_attempts=attempts, controls_radius_source='fixed 5000 m for both classes',
+        control_attempts=attempts, controls_radius_source=f'fixed {radius_m:g} m for both classes',
         radius_by_split_label=dataset.groupby(['split', 'label']).analysis_radius_m.agg(
             ['count', 'min', 'median', 'max']).reset_index().to_dict('records'),
         gis=gis.fingerprint(), percentile_method='linear', cell_rule='centre in circle',
@@ -109,16 +152,23 @@ def train(args):
     manifest = json.loads((args.dataset / 'manifest.json').read_text(encoding='utf-8'))
     if manifest['schema'] != REGION_SCHEMA or file_hash(dataset_path) != manifest['dataset_sha256']:
         raise ValueError('Frozen regional dataset schema/checksum mismatch.')
+    radius_m = analysis_radius(manifest['analysis_radius_m'])
     frame = read_csv(dataset_path)
-    if (manifest.get('analysis_radius_m') != ANALYSIS_RADIUS_M
-            or manifest.get('input_features') != REGION_FEATURES
-            or not pd.to_numeric(frame.analysis_radius_m, errors='coerce').eq(ANALYSIS_RADIUS_M).all()):
-        raise ValueError('Expected fixed 5000 m regions and the 47-feature schema.')
+    if (manifest.get('input_features') != REGION_FEATURES
+            or not pd.to_numeric(frame.analysis_radius_m, errors='coerce').eq(radius_m).all()):
+        raise ValueError(f'Expected fixed {radius_m:g} m regions and the 47-feature schema.')
+    filter_spec = manifest.get('source_uncertainty_filter', {})
+    if filter_spec != dict(min_exclusive_m=0, max_exclusive_m=radius_m, operator='lt'):
+        raise ValueError('Dataset does not record the strict source uncertainty filter.')
+    positive_uncertainty = pd.to_numeric(frame.loc[frame.label.eq(1), 'uncertainty_m'], errors='coerce')
+    if not (np.isfinite(positive_uncertainty) & positive_uncertainty.gt(0) & positive_uncertainty.lt(radius_m)).all():
+        raise ValueError('Positive rows do not satisfy the recorded source uncertainty filter.')
     check_splits(frame)
     for split in SPLITS:
         if set(frame.loc[frame.split == split, 'label']) != {0, 1}:
             raise ValueError(f'{split} must contain both classes.')
     args.output.mkdir(parents=True)
+    args.reports.mkdir(parents=True)
     estimators = {
         'dummy': lambda: DummyClassifier(strategy='prior'),
         'lr': lambda: LogisticRegression(C=1, max_iter=2000, random_state=manifest['seed']),
@@ -133,8 +183,9 @@ def train(args):
         print(key, 'validation AP', round(report['average_precision'], 4), flush=True)
     selected = max(fitted, key=lambda k: validation[k]['average_precision'])
     # Persist selection before reading held-out features or computing any test scores.
-    write_json(args.output / 'validation.json', dict(selected=selected, candidates=validation,
-        selection='validation average_precision; insertion order breaks ties; fixed 5 km regions'))
+    write_json(args.reports / 'validation.json', dict(selected=selected, candidates=validation,
+        analysis_radius_m=radius_m,
+        selection='validation average_precision; insertion order breaks ties; fixed configured radius'))
     for key, info in fitted.items():
         joblib.dump(dict(**info, schema=REGION_SCHEMA, name=key, sklearn_version=sklearn.__version__,
                          provenance=manifest), args.output / f'{key}.joblib')
@@ -149,13 +200,13 @@ def train(args):
         pred = test[['record_id', 'label', 'analysis_radius_m', 'longitude', 'latitude']].copy()
         pred['candidate'], pred['score'] = key, scores
         predictions.append(pred)
-    write_json(args.output / 'test.json', dict(selected_before_test=selected, candidates=test_reports,
-        scope=manifest['scope'], dataset_sha256=manifest['dataset_sha256']))
-    pd.concat(predictions, ignore_index=True).to_csv(args.output / 'test_predictions.csv',
+    write_json(args.reports / 'test.json', dict(selected_before_test=selected, candidates=test_reports,
+        analysis_radius_m=radius_m, scope=manifest['scope'], dataset_sha256=manifest['dataset_sha256']))
+    pd.concat(predictions, ignore_index=True).to_csv(args.reports / 'test_predictions.csv',
                                                     encoding='utf-8-sig', index=False)
     write_json(args.output / 'feature_schema.json', dict(schema=REGION_SCHEMA,
         selected=selected, input_features=fitted[selected]['features'],
-        radius_policy='fixed_5000m', analysis_radius_m=ANALYSIS_RADIUS_M,
+        radius_policy='fixed_configured_radius', analysis_radius_m=radius_m,
         min_coverage=manifest['min_coverage'], gis=manifest['gis']))
     print('Selected before test:', selected, flush=True)
     print(json.dumps({k: v['metrics'] for k, v in test_reports.items()}), flush=True)
@@ -165,10 +216,10 @@ def predict(args):
     # Only load joblib artifacts produced by this project or otherwise trusted.
     bundle = joblib.load(args.model)
     if (bundle.get('schema') != REGION_SCHEMA or bundle.get('sklearn_version') != sklearn.__version__
-            or bundle.get('features') != REGION_FEATURES
-            or bundle.get('provenance', {}).get('analysis_radius_m') != ANALYSIS_RADIUS_M):
+            or bundle.get('features') != REGION_FEATURES):
         raise ValueError('Regional bundle schema or scikit-learn version mismatch.')
     manifest = bundle['provenance']
+    radius_m = analysis_radius(manifest['analysis_radius_m'])
     config_path = ROOT / 'configs/default.json'
     config = json.loads(config_path.read_text(encoding='utf-8-sig'))
     gis = GIS(config_path.parent / config['gis_dir'], config['aoi'])
@@ -177,13 +228,13 @@ def predict(args):
     points = read_csv(args.input)
     required = {'record_id', 'longitude', 'latitude'}
     if not required.issubset(points) or not points.record_id.is_unique or points.record_id.eq('').any():
-        raise ValueError('Expected unique IDs, longitude and latitude; analysis radius is fixed at 5000 m.')
+        raise ValueError(f'Expected unique IDs, longitude and latitude; model radius is {radius_m:g} m.')
     rows = []
     for source in points.to_dict('records'):
         try:
-            if float(source.get('analysis_radius_m', ANALYSIS_RADIUS_M)) != ANALYSIS_RADIUS_M:
-                raise ValueError('Only a 5000 m analysis radius is supported.')
-            row = extract_region(gis, {**source, 'analysis_radius_m': ANALYSIS_RADIUS_M},
+            if float(source.get('analysis_radius_m', radius_m)) != radius_m:
+                raise ValueError(f'Only the model radius {radius_m:g} m is supported.')
+            row = extract_region(gis, {**source, 'analysis_radius_m': radius_m},
                                  manifest['min_coverage'])
         except (ValueError, TypeError, RuntimeError):
             row = {**source, 'region_status': 'invalid_coordinate_or_radius'}
@@ -210,6 +261,7 @@ def main():
     fit = subs.add_parser('train')
     fit.add_argument('--dataset', type=Path, required=True)
     fit.add_argument('--output', type=Path, required=True)
+    fit.add_argument('--reports', type=Path, required=True)
     pred = subs.add_parser('predict')
     pred.add_argument('--input', type=Path, required=True)
     pred.add_argument('--model', type=Path, required=True)
@@ -217,6 +269,11 @@ def main():
     args = parser.parse_args()
     if args.output.exists():
         raise FileExistsError(f'Output already exists: {args.output}; choose a new version.')
+    if args.command == 'train':
+        if args.reports.resolve() == args.output.resolve():
+            raise ValueError('--reports must be different from the model --output directory.')
+        if args.reports.exists():
+            raise FileExistsError(f'Reports already exist: {args.reports}; choose a new version.')
     if args.command == 'prepare':
         prepare(args)
     elif args.command == 'train':

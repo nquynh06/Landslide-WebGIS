@@ -1,156 +1,183 @@
-# Hướng dẫn chạy pipeline
+# Tự chạy pipeline: lọc nguồn → xử lý GIS → train → suy luận
 
-## CLI hiện hành: một model cho vùng cố định 5 km
+Tài liệu này hướng dẫn bạn tự chạy. Việc cập nhật code/tài liệu **không tạo dataset hoặc huấn luyện model mới**. Các thư mục `fixed5km_v1` và `region_radius_v1` đang có là artifact lịch sử; không ghi đè hoặc đổi tên để dùng như phiên bản mới.
 
-[Workflow](../docs/ml_training_workflow.md) hiện dùng một classifier, 47 thống kê GIS trong vòng **5000 m** cho cả hai nhãn và lúc suy luận. `uncertainty_m` không là feature; không có model B hoặc bước dự đoán bán kính. Schema mới `regional-fixed5km-v1` từ chối dataset/bundle bán kính riêng cũ.
+## 1. Một biến điều khiển lọc nguồn và bán kính GIS
 
-Dataset mới `data/processed/fixed5km_v1/` có 215 mẫu báo cáo và 215 đối chứng; mẫu dương bị loại thêm khi vùng 5 km giao ranh phân tập (190 hàng) hoặc coverage dưới 90% (18 hàng). Có 312/86/32 hàng train/valid/test và không chung ô AOI qua ranh tập. Artifact `region_radius_v1` vẫn giữ làm lịch sử, không dùng cho suy luận 5 km.
-
-Mở PowerShell trong `research/`; các thư mục v1 đã có, chọn phiên bản mới để tái tạo:
-
-```powershell
-$RegionalPython = 'C:\Program Files\QGIS 4.2.3\bin\python-qgis.bat'
-& $RegionalPython region_experiment.py prepare --output data/processed/fixed5km_v2
-& $RegionalPython region_experiment.py train --dataset data/processed/fixed5km_v2 --output models/fixed5km_v2
-& $RegionalPython region_experiment.py predict --input data/interim/query_points.csv --model models/fixed5km_v1/model.joblib --output reports/query_fixed5km.csv
-```
-
-CSV suy luận chỉ cần `record_id,longitude,latitude`; tự dùng 5000 m. Nếu có cột `analysis_radius_m`, giá trị phải là 5000, giá trị khác trả không hợp lệ thay vì âm thầm dùng model sai phạm vi. Trả `score`, `predicted_label`, `prediction_status`, `analysis_radius_m=5000`, feature và coverage. Ngoài AOI/thiếu GIS/đầu vào sai: điểm trống. Chỉ nạp joblib tự tạo/tin cậy; schema, feature, phiên bản sklearn và fingerprint GIS phải khớp.
-
-Prepare đọc inventory sạch và bảng làm việc đầy đủ 503 hàng ngoài repo để loại đối chứng; có thể chỉ định `--input`, `--known-inventory`, `--coverage` (mặc định 0.9). Lưu dataset/manifest/checksum, không ghi đè phiên bản cũ. Dùng GIS/block/seed/split từ `configs/default.json`; mẫu đối chứng 1:1 trong từng tập, cùng vùng 5 km. Train so Dummy/LR/RF, chọn bằng validation AP và ngưỡng F1, lưu lựa chọn trước khi chấm test. Các tập đã được dùng trong pilot bán kính riêng trước đó nên kết quả mới là thăm dò, không phải kiểm định ngoài hoàn toàn mới. Chưa tích hợp backend/WebGIS hoặc thử GBDT/MLP vùng.
-
-**Phần từ Môi trường trở xuống là CLI tại điểm cũ** qua `run.ps1`, schema 37 chiều; không thay thế lệnh fixed5km ở trên. Các đoạn 374 hàng/tọa độ trống là trạng thái lịch sử. Không tự bật cờ duyệt tại điểm để chạy flow vùng.
-
-## Môi trường
-
-Mở PowerShell trong **`research/`**. Máy hiện tại đã cài; máy khác chạy `setup` một lần:
-
-```powershell
-.\run.ps1 setup
-.\run.ps1 test -q
-.\run.ps1 --help
-```
-
-Wrapper dùng Python của QGIS 4.2.3 để có GDAL, numpy, scipy và pandas. Các thư viện ML được khóa phiên bản trong `requirements-qgis.txt`, cài riêng vào `.deps/`, không đổi môi trường backend. Nếu QGIS ở chỗ khác, đặt `$env:LANDSLIDE_QGIS_PYTHON = '...\bin\python-qgis.bat'`. Python hệ thống hiện chưa có GDAL. Lệnh nền tương đương: `& 'C:\Program Files\QGIS 4.2.3\bin\python-qgis.bat' run.py ...`.
-
-`run.ps1` tính đường dẫn lệnh từ `research/`; `gis_dir` tính từ file config. Có thể dùng `run.ps1 --config configs/my_config.json <lệnh> ...`. Mọi lệnh từ chối ghi đè đầu ra đã có; dùng tên phiên bản mới.
-
-## 1. Bổ sung và duyệt tọa độ
-
-**Cập nhật raw ngày 30/11/2026:** đã có [bộ mở rộng 503 hàng](data/raw/README.md), gồm374 gốc +129 bổ sung. Bảng interim374 dưới đây vẫn giữ nguyên. Khi bắt đầu định vị bản mở rộng, chỉ định `--input data/raw/sat-lo-nui-tay-bac-expanded-2026-11-30.json` và một đường dẫn `--output` mới; pipeline chưa tự đổi mặc định sang bộ mới. Các hàng mới cũng cần duyệt nguồn/quá trình/vị trí, chưa đủ dùng cho model.
-
-Đã có `data/interim/inventory_coordinate_template.csv`: đủ **374 bản ghi**, giữ mô tả và nguồn, tọa độ trống, trạng thái chưa xác minh. Tạo một bản mới bằng:
-
-```powershell
-.\run.ps1 prepare-inventory --output data/interim/inventory_v2.csv
-```
-
-Làm việc trên bản sao, giữ nguyên `raw/`. Các trường cần duyệt:
-
-| Cột | Cách điền |
-|---|---|
-| `record_id` | Mã ổn định, duy nhất |
-| `longitude`, `latitude` | Kinh độ/vĩ độ EPSG:4326, số thập phân |
-| `location_quality` | Baseline đầu nhận `point_supported`; giữ gần đúng/chưa định vị riêng |
-| `uncertainty_m` | Sai số vị trí có căn cứ, mét; không tự điền 0 |
-| `site_id`, `event_id` | Cùng địa điểm/sự kiện phải dùng chung mã; phải rà soát trước khi cấp mã cho sự kiện độc lập |
-| `process_type`, `location_role` | Baseline nhận `landslide`, `initiation`; không tự coi tọa độ thiệt hại là nơi khởi phát |
-| `eligible_for_primary_model` | `true` sau khi kiểm tra bằng chứng, sai số và biến thiên raster trong vùng sai số |
-| `label`, `label_source` | Điểm đã xác minh có nhãn 1; cập nhật căn cứ nhãn, giữ nguồn và `review_notes` |
-
-Không tự lấy tâm xã. Nhiều báo cáo trong một ô 250 m phải gộp thành một mẫu; code báo lỗi nếu trùng ô. Xuất riêng điểm đủ dùng thành `data/interim/positives_reviewed.csv`. Pipeline không tự geocode/xác minh nguồn hoặc gộp sự kiện thay người nghiên cứu.
-
-## 2. Lấy thuộc tính GIS
-
-```powershell
-.\run.ps1 inspect-gis --output reports/gis_v2.json
-.\run.ps1 extract --input data/interim/positives_reviewed.csv --output data/processed/positive_features_v1.csv
-```
-
-Đầu ra giữ metadata và thêm **12 feature**, `x/y` theo mét, `cell_id`, `block_id`, `gis_status`. Đọc ô chứa tọa độ, không nội suy mã đá/lớp phủ. Hai khoảng cách dùng raster `_corrected`. Số 0 hợp lệ được giữ, NoData thành thiếu. Ngoài raster/AOI, tọa độ lỗi và dữ liệu thiếu có trạng thái riêng. CRS/kích thước/geotransform của 12 raster phải khớp.
-
-Ba vector được dùng đúng vai trò: AOI xác định vùng, `district.geojson` thêm `gis_province/gis_district`, GLiM GPKG tra `gis_lithology_name` và kiểm tra bảng mã. Metadata không trở thành feature nguy cơ bổ sung. Lưu SHA256 của **15 file**; không sửa project QGIS hoặc nguồn.
-
-Sáu biến đất giữ **giá trị đang lưu trong raster** vì band chưa khai báo đầy đủ đơn vị. Không tự đổi đơn vị hoặc ép clay+sand+silt=100%. Nếu xác minh rồi đổi thang, cần phiên bản schema/dataset/model mới. Chưa dùng mưa.
-
-## 3. Chia vùng rồi lấy mẫu đối chứng
-
-```powershell
-.\run.ps1 split --input data/processed/positive_features_v1.csv --output data/processed/positive_split_v1.csv
-.\run.ps1 sample-controls --input data/processed/positive_split_v1.csv --regions data/processed/positive_split_v1.csv.regions.json --output data/processed/dataset_v1.csv
-```
-
-Gộp block liên quan qua site/event, giữ nguyên nhóm trong một tập. Nhãn không tham gia phân vùng. Các block AOI chưa có điểm dương cũng được phân tập trước khi lấy đối chứng. Không đủ ba nhóm độc lập: báo lỗi, không chia ngẫu nhiên hàng thay thế.
-
-Đối chứng lấy đều theo ô đủ 12 biến trong **từng vùng đã khóa**, không lọc dốc thấp/rubric. Nhãn 0 có `label_source=pseudo_absence_uniform_cell`. Loại ô dương và khoảng cách `buffer_m + uncertainty_m` quanh mọi điểm dương đầu vào. Sự kiện chưa biết/chưa định vị vẫn có thể nằm trong đối chứng; nhãn 0 không đồng nghĩa an toàn chắc chắn. Các lớp phủ, kể cả nước, được giữ nếu đủ dữ liệu; đổi phạm vi phải áp dụng cùng quy tắc cho cả hai nhãn.
-
-Config mặc định: block **20 km**, tỉ lệ nhóm **60/20/20**, âm:dương **1:1**, buffer cộng thêm **500 m**, seed 42. Đây là tham số **khởi đầu khảo sát**, chưa xác nhận phù hợp vùng này. Cần rà soát trên development trước khi khóa nghiên cứu; không chọn bằng điểm test. Chưa có khoảng đệm tự động tách các tập; hai block khác nhau có thể sát nhau. `.summary.json` báo mẫu/nhãn/tỉnh/block và khoảng cách gần nhất giữa các tập. Tỉ lệ số hàng có thể khác tỉ lệ nhóm.
-
-Giữ CSV cùng `.gis.json`, `.regions.json`, `.summary.json` theo phiên bản. CSV có checksum; sửa sau khi lấy mẫu sẽ bị chặn lúc train.
-
-## 4. Train và chọn model bằng valid
-
-```powershell
-.\run.ps1 train --input data/processed/dataset_v1.csv --output models/run_v1
-```
-
-So sánh cùng dữ liệu: **Dummy, LR, RF, Gradient Boosting, MLP (32,16)**. Median/chuẩn hóa chỉ fit train. One-hot cố định 20 mã đá + 7 mã lớp phủ; cùng 10 biến số thành **37 thành phần**. Không BERT, SMOTE hoặc nhãn rubric.
-
-MLP dừng bằng valid bên ngoài; GBDT tắt chia valid ngẫu nhiên nội bộ. Chọn model bằng **valid average precision**, chọn ngưỡng theo **valid F1**; hòa giữ ứng viên đơn giản xuất hiện trước. Average precision tổng hợp đường precision–recall, không phải diện tích hình thang; phụ thuộc tỉ lệ đối chứng. Test không tham gia fit/chọn model/ngưỡng, chỉ lưu checksum để khóa. Không fit lại trên valid/test. Bản đầu chưa có grid search hoặc spatial cross-validation tự động.
-
-| Đầu ra trong `models/run_v1/` | Ý nghĩa |
-|---|---|
-| `model.joblib` | Model chọn + tiền xử lý + ngưỡng + quy tắc suy luận |
-| `candidates/*.joblib` | Cả năm ứng viên |
-| `validation.json` | Bảng so sánh, coverage valid, epoch MLP |
-| `feature_schema.json` | Thứ tự 37 thành phần, danh mục train, quy tắc thiếu, provenance và phiên bản |
-| `configuration.json` | Tham số thực tế |
-| `MODEL_CARD.md` | Phạm vi và giới hạn |
-
-Có thể đổi riêng `training` trong config hoặc thử `train ... --epochs 10`. Không thay quy tắc dữ liệu/lấy mẫu mà giữ dataset cũ. Train lỗi nếu một biến thiếu hoàn toàn hoặc hàng không đạt quy tắc. Valid/test gặp mã chưa học được giữ trạng thái và báo coverage.
-
-## 5. Đánh giá test sau khi chốt
-
-```powershell
-.\run.ps1 evaluate --input data/processed/dataset_v1.csv --model models/run_v1/model.joblib --output reports/test_run_v1
-```
-
-Chỉ đánh giá `split=test`, kiểm tra trùng development và checksum của nguyên tập test. Xuất `metrics.json`, `predictions.csv`: average precision, ROC-AUC, precision/recall/F1, confusion matrix `[[TN,FP],[FN,TP]]`, coverage và theo tỉnh khi có. AUC/AP là `null` nếu phần được chấm chỉ còn một lớp. Chỉ số tính trên phần test được chấm, phụ thuộc nhãn đối chứng; đọc cùng coverage. Không chọn lại model bằng điểm test.
-
-## 6. Suy luận tọa độ mới / dùng từ backend
-
-CSV tối thiểu: `record_id,longitude,latitude`.
-
-```powershell
-.\run.ps1 predict --input data/interim/query_points.csv --model models/run_v1/model.joblib --output reports/query_predictions.csv
-```
-
-Đầu ra: `score` 0–1, `predicted_label`, `prediction_status`, feature để kiểm tra. Ngoài AOI, thiếu danh mục, mã lỗi/chưa gặp train hoặc thiếu số nhiều hơn mức từng gặp ở train: **để trống điểm**, không trả 0. Bản đầu chưa có bộ phát hiện tổng quát giá trị số ngoài phân bố train.
-
-Backend có thể dùng cùng hàm trong môi trường GDAL/ML tương thích, thêm `research/src` vào đường dẫn import:
+Mở [region_experiment.py](region_experiment.py), sửa duy nhất biến:
 
 ```python
-from landslide_research.gis import GIS
-from landslide_research.model import load_bundle
-from landslide_research.cli import predict_coordinates
-
-bundle = load_bundle('.../models/run_v1/model.joblib')
-gis = GIS('.../QGIS/ie402')
-result = predict_coordinates(bundle, gis, points_dataframe)
+ANALYSIS_RADIUS_M = 3500  # ví dụ; file hiện mặc định vẫn là 5000
 ```
 
-Hàm kiểm tra fingerprint GIS trước suy luận. Chỉ nạp joblib mình tạo/tin cậy. Chưa thêm endpoint FastAPI hoặc triển khai model vào backend. Điểm là **nhạy cảm theo vị trí, chưa có mưa**, chưa phải xác suất sạt trong 24 giờ.
+Giá trị này có hai tác dụng khi chạy **prepare**:
 
-## Code nằm ở đâu và đã kiểm tra gì
+1. Chỉ giữ hàng có **`0 < uncertainty_m < ANALYSIS_RADIUS_M`**. Đây là nhỏ hơn nghiêm ngặt: 3500 loại cả hàng đúng 3500 m; 5000 loại cả hàng đúng 5000 m. Giá trị trống, không phải số, không hữu hạn hoặc không dương bị loại kèm lý do.
+2. Tổng hợp GIS trong vòng tròn có bán kính đúng giá trị đó cho mọi mẫu dương và đối chứng. Bán kính không được thêm thành feature; model vẫn có 47 thống kê GIS.
 
-| File trong `src/landslide_research/` | Vai trò |
+Không cần đổi tên `REGION_SCHEMA`; code mới dùng schema chung `regional-fixed-radius-v2` và lưu bán kính trong manifest/bundle. Phạm vi hỗ trợ hiện tại 500–5000 m, phải là số hữu hạn. `uncertainty_m` của nguồn được giữ nguyên, không ghi đè bằng bán kính GIS.
+
+Ví dụ với CSV sạch 423 hàng hiện có: đặt 3500 sẽ giữ **177 hàng trước bước GIS**, đặt 5000 sẽ giữ **341 hàng trước bước GIS**. Sau đó có thể giảm tiếp vì coverage/giao ranh; đây không phải số mẫu cuối cùng. Những con số này mô tả CSV hiện có, không phải một lần prepare mới đã chạy.
+
+**Train đọc bán kính từ manifest của dataset; predict đọc từ bundle model**, không dùng giá trị biến đang sửa trong file. Vì vậy bạn có thể đổi biến để chuẩn bị bộ khác mà không làm model đã lưu đọc GIS sai bán kính.
+
+## 2. Mở môi trường và đặt tên phiên bản đầu ra
+
+Mở PowerShell trong `research/`:
+
+```powershell
+Set-Location -LiteralPath 'D:\KHAI\mon hoc\năm 3\HK1 2025-2026\IE402 (thông tin địa lý 3 chiều)\Landslide-WebGIS\research'
+
+$RegionalPython = if ($env:LANDSLIDE_QGIS_PYTHON) {
+    $env:LANDSLIDE_QGIS_PYTHON
+} else {
+    'C:\Program Files\QGIS 4.2.3\bin\python-qgis.bat'
+}
+
+# Ví dụ này giả định bạn đã sửa ANALYSIS_RADIUS_M = 3500 ở bước 1.
+$RunId = 'r3000_v1'
+$DataDir = Join-Path 'data/processed' $RunId
+$ModelDir = Join-Path 'models' $RunId
+$ReportDir = Join-Path 'reports' $RunId
+```
+
+`$RunId` chỉ là tên phiên bản, **không đặt bán kính**. Dùng cùng tên cho ba thư mục để dễ đối chiếu; đổi thành `r3500_v2` khi chạy lại. Các lệnh từ chối ghi đè thư mục/file đã tồn tại. Không tạo trước `$DataDir`, `$ModelDir` hay `$ReportDir`; script tự tạo khi cần.
+
+Máy hiện tại đã có thư viện trong `.deps/`; không cần cài lại. Máy mới cần QGIS Python/GDAL và các thư viện theo `requirements-qgis.txt` (có thể dùng `run.ps1 setup`). Không dùng Python hệ thống nếu thiếu GDAL hoặc thư viện ML.
+
+## 3. Process data: lọc inventory và tổng hợp GIS
+
+Chạy **riêng bước prepare**, chưa train:
+
+```powershell
+& $RegionalPython region_experiment.py prepare `
+    --input data/interim/inventory_5km_cleaned.csv `
+    --coverage 0.9 `
+    --output $DataDir
+
+if ($LASTEXITCODE -ne 0) { throw 'Prepare lỗi; dừng và xem thông báo, chưa chạy train.' }
+```
+
+Prepare sẽ:
+
+1. Đọc CSV nguồn, lọc thực sự theo điều kiện bất định ở bước 1; in số hàng giữ/loại trước khi mở GIS.
+2. Chia nhóm không gian theo block/seed/tỷ lệ từ `configs/default.json`.
+3. Trích 47 thống kê từ 12 raster trong vùng bán kính đã chọn, trên phần giao AOI.
+4. Tách vùng giao ranh train/valid/test hoặc có coverage dưới 90% trong phần AOI.
+5. Lấy đối chứng 1:1 trong mỗi tập, cùng bán kính GIS; tránh vùng bất định của **toàn bộ nguồn đã biết**, không chỉ các hàng vừa qua ngưỡng lọc.
+6. Kiểm tra không có ô AOI dùng chung giữa các tập và xuất dataset/manifest.
+
+Mặc định bảng nguồn dùng loại đối chứng là `../outputs/20261201-resume/inventory_all503_geolocation_working.csv` tính từ repo, tức nằm ngoài repo, trong thư mục môn học. Tính từ `research/` là `../../outputs/20261201-resume/inventory_all503_geolocation_working.csv`. Nếu chuyển máy hoặc dùng bản khác, thêm:
+
+```powershell
+# Thêm tham số này vào chính lệnh prepare, dùng đường dẫn tới bảng có đủ vị trí/bất định.
+# --known-inventory 'D:\duong-dan\inventory_all503_geolocation_working.csv'
+```
+
+Không tự lọc bớt bảng `--known-inventory` theo ngưỡng train: các sự kiện bị loại khỏi mẫu dương vẫn cần được tránh khi lấy đối chứng. Không thay dữ liệu `raw/`, `interim/` khi chạy prepare.
+
+## 4. Kiểm tra kết quả process trước khi train
+
+```powershell
+$Manifest = Get-Content -LiteralPath (Join-Path $DataDir 'manifest.json') -Raw | ConvertFrom-Json
+$Manifest | Select-Object schema, analysis_radius_m, input_positives, after_uncertainty_filter, source_filter_excluded
+$Manifest.source_uncertainty_filter
+$Manifest.gis_positive_statuses
+$Manifest.summary.counts | Format-Table
+$Manifest.cross_split_shared_aoi_cells
+```
+
+Mở thêm `selected_inventory.csv` để kiểm tra các hàng qua ngưỡng nguồn, và `excluded_positives.csv` để xem lý do loại. File loại phân biệt:
+
+| `exclusion_stage` / `region_status` | Ý nghĩa |
 |---|---|
-| `schema.py` | Hợp đồng 12 feature, bảng mã, preprocessing 37 thành phần |
-| `gis.py` | GDAL, CRS, AOI, NoData, đọc raster/vector, fingerprint |
-| `data.py` | Inventory, chia vùng, đối chứng, kiểm tra nhóm, checksum |
-| `model.py` | Train, chọn model, lưu/nạp, đánh giá, suy luận |
-| `cli.py` | Các lệnh, duyệt dữ liệu, nối tọa độ → GIS → model |
+| `source_uncertainty` / `uncertainty_at_or_above_analysis_radius` | Bất định nguồn bằng hoặc lớn hơn ngưỡng |
+| `source_uncertainty` / `invalid_source_uncertainty` | Bất định trống, lỗi, không hữu hạn hoặc không dương |
+| `regional_gis` / `crosses_split_boundary` | Vùng GIS dùng sang phần phân cho tập khác |
+| `regional_gis` / `insufficient_coverage` | Không đủ ô GIS hợp lệ theo ngưỡng coverage |
+| `regional_gis` / `outside_aoi` hoặc `invalid_coordinate` | Tọa độ ngoài vùng hoặc lỗi |
 
-Test dùng raster/vector tạo trong thư mục tạm để kiểm tra trọn CLI, split/buffer, preprocessing, năm model, artifact và các trường hợp từ chối. Một test đối chiếu trực tiếp GDAL trên **12 raster thật** và metadata vector; tự skip khi máy khác thiếu QGIS ngoài repo. Model trong test là mô phỏng, không lưu làm model nghiên cứu.
+Nếu sau lọc không đủ ba tập, thiếu một lớp hoặc không lấy đủ đối chứng, script báo lỗi và không chia hàng ngẫu nhiên thay thế. Điều chỉnh protocol có chủ đích, dùng phiên bản mới; không sửa dataset đã khóa hoặc hạ tiêu chí chỉ để tăng số lượng. Sau khi đã nhìn kết quả test, không dùng test để chọn ngưỡng nguồn, coverage hoặc cách chia tốt hơn.
 
-`reports/gis_manifest.json` là kiểm tra nguồn GIS thật; `data/interim/inventory_coordinate_template.csv` là việc cần bổ sung. Còn cần định vị/duyệt inventory và khóa protocol trước khi training/evaluation thật.
+## 5. Train model và chấm test theo dataset đã khóa
+
+Chỉ chạy bước này khi bạn đã kiểm tra xong process:
+
+```powershell
+& $RegionalPython region_experiment.py train `
+    --dataset $DataDir `
+    --output $ModelDir `
+    --reports $ReportDir
+
+if ($LASTEXITCODE -ne 0) { throw 'Train lỗi; xem thông báo trước khi chạy bước tiếp theo.' }
+```
+
+- `--dataset`: thư mục có `dataset.csv` và `manifest.json` đã tạo ở bước 3.
+- `--output`: thư mục chỉ lưu model/bundle/schema.
+- `--reports`: thư mục riêng để lưu validation, test và dự đoán test; phải khác `--output` và chưa tồn tại.
+
+Lệnh kiểm tra schema, checksum, bán kính và điều kiện lọc đã lưu trong manifest; không lấy lại `ANALYSIS_RADIUS_M` hiện tại. Sau đó so Dummy, Logistic Regression, Random Forest; preprocessing chỉ fit train. Chọn model bằng validation AP, ngưỡng bằng validation F1, ghi lựa chọn rồi mới chấm tập test. Vì lệnh train đã chấm test sau khi khóa, **không cần một lệnh evaluate riêng**. AP không phải accuracy hoặc xác suất sạt thực tế; đọc cùng confusion matrix và kích thước mẫu.
+
+```powershell
+Get-Content -LiteralPath (Join-Path $ReportDir 'validation.json') -Raw
+Get-Content -LiteralPath (Join-Path $ReportDir 'test.json') -Raw
+```
+
+Các model/dataset cũ `regional-fixed5km-v1` và `regional-radius-v1` không đáp ứng hợp đồng lọc mới; CLI mới từ chối dùng chúng. Nếu muốn chạy quy tắc mới, cần bạn tự prepare/train ra phiên bản mới; không đổi tên schema trong artifact cũ để vượt kiểm tra.
+
+## 6. Thư mục output sau khi bạn tự chạy
+
+Các thư mục `r3500_v1` dưới đây là **ví dụ đầu ra dự kiến**, chưa được tạo trong lần sửa code này:
+
+```text
+research/
+├── data/processed/r3500_v1/
+│   ├── selected_inventory.csv       # Qua lọc nguồn, trước lọc GIS/chia tập
+│   ├── dataset.csv                  # Mẫu dương + đối chứng, 47 feature và split
+│   ├── excluded_positives.csv        # Tất cả hàng nguồn bị loại, kèm giai đoạn/lý do
+│   └── manifest.json                # Bán kính, quy tắc <, counts, checksum và GIS
+├── models/r3500_v1/
+│   ├── model.joblib                 # Model được chọn bằng validation
+│   ├── dummy.joblib
+│   ├── lr.joblib
+│   ├── rf.joblib
+│   └── feature_schema.json
+└── reports/r3500_v1/
+    ├── validation.json
+    ├── test.json
+    ├── test_predictions.csv
+    └── query_predictions.csv        # Chỉ xuất sau bước predict bên dưới
+```
+
+Đầu ra sinh tự động đang được ignore khỏi Git theo quy tắc hiện có. Khi chuyển máy, bàn giao đủ dataset/manifest, model/schema và reports cùng nguồn GIS có fingerprint khớp. Giữ các thư mục lịch sử hiện tại để truy vết; hướng dẫn này không di chuyển hoặc xóa chúng.
+
+## 7. Suy luận sau khi có model
+
+Tự tạo `data/interim/query_points.csv` với các cột tối thiểu:
+
+```csv
+record_id,longitude,latitude
+query-001,103.5,22.0
+```
+
+Rồi chạy:
+
+```powershell
+& $RegionalPython region_experiment.py predict `
+    --input data/interim/query_points.csv `
+    --model (Join-Path $ModelDir 'model.joblib') `
+    --output (Join-Path $ReportDir 'query_predictions.csv')
+```
+
+Predict lấy bán kính và coverage từ model đã lưu. Nếu model học vùng 3500 m, truy vấn cũng dùng 3500 m kể cả sau đó bạn đổi biến trong code thành 5000. Nếu CSV có `analysis_radius_m`, giá trị phải khớp bán kính model. Đầu vào lỗi/ngoài AOI/thiếu GIS không trả điểm, có `prediction_status`; schema/sklearn/fingerprint GIS sai thì dừng. Chỉ nạp joblib do mình tạo hoặc tin cậy. Chưa có endpoint backend/WebGIS trong phạm vi này.
+
+## 8. Kiểm thử logic lọc mà không prepare/train dữ liệu thật
+
+```powershell
+$env:PYTHONDONTWRITEBYTECODE = '1'
+& $RegionalPython -B run.py test -q -k test_region_preparation -p no:cacheprovider
+```
+
+Nhóm test này kiểm tra ngưỡng nghiêm ngặt, dữ liệu bất định lỗi, đầu vào không bị sửa, bán kính được lưu/đọc đúng và vị trí reports. Các phần fit/GIS ở test được giả lập; không gọi prepare hoặc train trên inventory thật, không tạo dataset/model trong các thư mục nghiên cứu.
+
+CLI tại điểm cũ qua `run.ps1` vẫn có schema 37 chiều và các kiểm tra duyệt tại điểm; không dùng lẫn với `region_experiment.py` ở trên.
