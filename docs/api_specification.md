@@ -6,14 +6,17 @@ This document defines the REST API contract for the Landslide-WebGIS application
 
 The backend is responsible for:
 - Providing study area information.
+- Providing four-province GeoJSON boundaries from PostGIS.
 - Providing GIS layer metadata.
-- Providing susceptibility map metadata.
-- Providing historical landslide event information.
-- Providing rainfall records.
-- Providing warning and alert information.
-- Supporting future integration with GIS map services.
+- Reading PostGIS Raster inputs and extracting the 47-feature fixed-5-km vector.
+- Keeping model scoring unavailable until a trained bundle and source-fingerprint validation adapter exist.
+- Retaining catalog endpoints for historical landslide events and rainfall; these may return empty collections until verified data is loaded.
+- Retaining alert APIs for future use; no operational warning engine is currently configured.
+- Integrating with GeoServer for map layers.
 
 The backend is developed using FastAPI and PostgreSQL/PostGIS.
+
+> Rainfall, event, and alert examples below describe API shapes only; they are not claims that operational data or warning rules are configured. These resources do not affect model predictions.
 
 ## 2. General API Convention
 
@@ -153,7 +156,7 @@ The initial study area consists of Lai Chau, Dien Bien, Son La and Yen Bai.
 
 Purpose: Retrieve one study area's details.
 
-The response may include its boundary as GeoJSON when required by the frontend. Large geometries should not be returned unnecessarily in list responses.
+This endpoint returns study-area metadata. The map uses the dedicated GeoJSON endpoint `/api/v1/boundaries/provinces`.
 
 ### 3.3 GIS Layers
 
@@ -192,11 +195,26 @@ Purpose: Retrieve details of one GIS layer.
 
 The API must not expose arbitrary server filesystem paths to public clients. If a layer needs to be displayed, the backend should provide a configured map-service URL or a controlled resource endpoint.
 
-### 3.4 Susceptibility Maps
+### 3.4 Lithology
+
+**GET `/api/v1/lithology`**
+
+Purpose: Retrieve GLiM lithology attributes stored in PostGIS. Geometry is served by the configured map service rather than duplicated in this JSON response.
+
+Optional query parameters:
+- `litho_id`
+- `page`
+- `page_size`
+
+**GET `/api/v1/lithology/{feature_id}`**
+
+Purpose: Retrieve the attributes for one lithology polygon.
+
+### 3.5 Susceptibility Maps
 
 **GET `/api/v1/susceptibility-maps`**
 
-Purpose: Retrieve available susceptibility map versions.
+Purpose: Retrieve registered map metadata. This catalogue is distinct from live point inference and may contain draft/legacy records.
 
 Optional query parameters:
 - `study_area_id`
@@ -212,7 +230,7 @@ Example response:
       "study_area_id": 1,
       "map_name": "Landslide Susceptibility Map",
       "version": "v1",
-      "method": "Weighted Overlay",
+      "method": "Legacy/draft metadata",
       "crs": "EPSG:32648",
       "resolution_m": 250,
       "status": "draft",
@@ -226,7 +244,7 @@ Example response:
 
 Purpose: Retrieve one map's metadata, legend and publication information.
 
-The legend and score interpretation must come from the finalized GIS methodology. Do not invent class boundaries.
+This catalogue is not the fixed-5-km model endpoint. A map metadata row does not imply that a final raster or legend exists.
 
 **GET `/api/v1/susceptibility-maps/{map_id}/map-info`**
 
@@ -242,7 +260,7 @@ The response may contain:
 
 This endpoint should only return a URL that has been configured and made accessible by the deployment environment.
 
-### 3.5 Landslide Events
+### 3.6 Landslide Events
 
 **GET `/api/v1/landslide-events`**
 
@@ -278,7 +296,7 @@ A sample record must be clearly identified as test data. It must not be presente
 
 Where spatial display is needed, the endpoint may support GeoJSON output or a separate GeoJSON endpoint.
 
-### 3.6 Rainfall
+### 3.7 Rainfall
 
 **GET `/api/v1/rainfall`**
 
@@ -322,7 +340,7 @@ The implementation must distinguish:
 
 The actual rainfall provider, temporal resolution, spatial coverage and units must be verified before production integration.
 
-### 3.7 Alerts
+### 3.8 Alerts
 
 **GET `/api/v1/alerts`**
 
@@ -362,6 +380,94 @@ Example response:
 Purpose: Retrieve detailed information about one alert, including its associated rainfall records and the conditions that triggered it.
 
 Alert levels and trigger thresholds are TBD until the rainfall warning methodology is approved.
+
+### 3.9 Province Boundaries
+
+**GET `/api/v1/boundaries/provinces`**
+
+Purpose: Return a GeoJSON `FeatureCollection` containing one dissolved feature per province, generated from `districts_4_provinces` in PostGIS. The frontend uses this endpoint to display and select the study-area provinces.
+
+The response is standard GeoJSON at the top level, rather than the API's usual `{"data": ...}` envelope.
+
+### 3.10 Static Model Assessment
+
+**GET `/api/v1/predictions/status`**
+
+Purpose: Report PostGIS raster readiness and model/runtime readiness. The current backend does not read local GeoTIFF files. A ready raster store does not mean model scoring is available.
+
+**POST `/api/v1/predictions/features`**
+
+Purpose: Verify that the backend can read the model-input rasters from PostGIS and return the feature vector without running a model.
+
+Request:
+
+```json
+{
+  "longitude": 103.5,
+  "latitude": 21.5
+}
+```
+
+Coordinates are WGS84. The backend clips the 12 aligned raster tables in `raster_data` to the 5 km region and AOI, then applies one common valid-cell mask. A feature vector is returned only when at least 90% of AOI cells have valid values across all required rasters.
+
+Response shape for a supported location:
+
+```json
+{
+  "longitude": 103.5,
+  "latitude": 21.5,
+  "analysis_radius_m": 5000,
+  "prediction_status": "ok",
+  "aoi_cell_count": 1259,
+  "valid_cell_count": 1259,
+  "gis_coverage": 1.0,
+  "features": {
+    "elevation_mean": 1105.35,
+    "elevation_p90": 1280.0,
+    "slope_mean": 0.0
+  },
+  "message": "Features were extracted from PostGIS rasters."
+}
+```
+
+The example is illustrative and shows only part of `features`; a successful response contains all 47 values. `prediction_status` can be `outside_aoi` or `insufficient_coverage`; in those cases `features` is null. The API returns `503 RASTER_DATA_UNAVAILABLE` if required PostGIS Raster tables are missing or incompatible.
+
+**POST `/api/v1/predictions`**
+
+Status: Currently returns `503 MODEL_UNAVAILABLE`. A trained model and a PostGIS source-fingerprint-aware inference adapter are not yet available. Do not treat feature extraction as a prediction score.
+
+Request:
+
+```json
+{
+  "longitude": 103.5,
+  "latitude": 21.5,
+  "prediction_date": "2026-12-02",
+  "province": "Sơn La"
+}
+```
+
+The date and province are request/display context only. If scoring is enabled in the future, the coordinate will define a fixed 5,000 m region and the API will supply the 47 GIS features extracted from PostGIS.
+
+Future successful response shape, after model training and provenance validation:
+
+```json
+{
+  "prediction_date": "2026-12-02",
+  "province": "Sơn La",
+  "longitude": 103.5,
+  "latitude": 21.5,
+  "analysis_radius_m": 5000,
+  "prediction_status": "ok",
+  "score": 0.63,
+  "predicted_label": 1,
+  "gis_coverage": 0.97,
+  "prediction_scope": "static_susceptibility_without_rainfall",
+  "message": "The selected date is recorded for display only. Rainfall and historical events are not model inputs."
+}
+```
+
+If scoring is enabled in the future, `score` will be a relative model score, not a calibrated probability of a landslide. The date will remain display context only. The endpoint does not persist predictions or create alerts.
 
 ## 4. Future Administrative Endpoints
 
@@ -435,12 +541,13 @@ Each endpoint should have:
 
 ## 8. Implemented M2 contract
 
-The eleven initial GET operations are available under `/api/v1`. The map display endpoint `/susceptibility-maps/{map_id}/map-info` is scheduled for M3 after GIS handover.
+The current contract includes 15 GET endpoints and two POST endpoints under `/api/v1` (`/predictions/features` and `/predictions`). The map display endpoint `/susceptibility-maps/{map_id}/map-info` is not implemented; CesiumJS uses the configured GeoServer WMS URL for published map layers.
 
-- Resource responses use `{"data": ...}`. All six lists support `page` (1–2147483647, default 1) and `page_size` (1–100, default 20). A page past the last item returns an empty array.
+- Resource responses use `{"data": ...}` except standard GeoJSON and prediction responses. All seven catalog lists support `page` (1–2147483647, default 1) and `page_size` (1–100, default 20). A page past the last item returns an empty array.
 - Study areas, layers and maps sort by ascending ID. Events, rainfall and alerts sort by descending event date, valid time and issue time respectively, then ascending ID. Undated events sort last.
 - Time filters accept ISO 8601 timestamps with an explicit offset, including Z. The start is inclusive, the end exclusive. If both are present, start must precede end. Event dates are interpreted at midnight UTC. Undated events appear only in queries without a time bound. Rainfall filtering uses `observed_at`, which is the valid time for both observations and forecasts.
 - Filter names are listed in section 3. The map's study area identifies its registered extent, which may be a multi-province region. Layers can be filtered by any linked study area.
 - Unknown detail IDs return 404 with `detail.code=RESOURCE_NOT_FOUND`. Parameter validation returns the default FastAPI 422 response. Database unavailability returns 503 with `detail.code=DATABASE_UNAVAILABLE`.
 - Study area detail returns metadata. The draft map detail includes a nullable legend. Alert detail adds `trigger_reason` and `rainfall_records`. Public schemas omit storage paths and geometries in M2.
-- In the development seed, four provinces have generated positive IDs. The sample map, layer, event and alert each use ID -1 in their respective tables. Rainfall -1 is an observation and -2 is a forecast. A sample alert links to both to exercise the detail contract.
+- Development fixtures may use synthetic sample rows. Do not treat those rows as real events, rainfall observations, or warnings. The user's operational database can legitimately return empty rainfall/event/alert lists until verified data is loaded.
+- Feature extraction reads raster pixels from PostGIS. Prediction scoring remains unavailable until a trained `fixed5km_v1` bundle can be matched against the PostGIS source fingerprint. Rainfall, event history, the selected date, and old rubric/weighted-overlay tables are not feature inputs.

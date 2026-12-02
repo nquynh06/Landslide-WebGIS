@@ -17,7 +17,7 @@ def test_schema_and_indexes(db):
         SELECT f_table_name, type, srid FROM geometry_columns
         WHERE f_table_schema='public' AND f_table_name IN (
             'landslide_events', 'study_areas', 'country', 'districts_4_provinces',
-            'study_area_4_provinces'
+            'study_area_4_provinces', 'lithology_4provinces'
         )
     """))
     assert set(rows) == {
@@ -26,6 +26,7 @@ def test_schema_and_indexes(db):
         ("country", "POLYGON", 32648),
         ("districts_4_provinces", "POLYGON", 32648),
         ("study_area_4_provinces", "POLYGON", 4326),
+        ("lithology_4provinces", "MULTIPOLYGON", 32648),
     }
     assert db.scalar(text("SELECT ST_IsValid(ST_Transform(ST_SetSRID(ST_Point(103,22),4326),32648))"))
 

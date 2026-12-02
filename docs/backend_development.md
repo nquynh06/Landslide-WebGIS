@@ -1,5 +1,7 @@
 # Backend Development Guide — Landslide-WebGIS
 
+> For the current ports, environment variables, model runtime, and run commands, follow [`backend/README.md`](../backend/README.md). The current model is fixed-5-km ML, not rubric/weighted-overlay scoring.
+
 ## 1. Purpose
 
 This document defines the development conventions and setup instructions for the Landslide-WebGIS backend.
@@ -14,7 +16,7 @@ The backend uses:
 - Alembic
 - Pytest
 
-The exact dependency versions must be pinned in `requirements.txt` after the development environment is verified.
+Python dependencies are pinned in `backend/requirements.txt` and included by the root `requirements.txt`. The PostGIS Raster extension is installed/enabled in PostgreSQL, not through pip.
 
 ## 2. Backend Responsibilities
 
@@ -23,13 +25,12 @@ The backend is responsible for:
 1. Connecting to PostgreSQL/PostGIS.
 2. Managing study area and GIS layer metadata.
 3. Providing susceptibility map metadata.
-4. Providing landslide event information.
-5. Retrieving and managing rainfall records.
-6. Evaluating documented rainfall-based warning rules.
-7. Providing alert information to the frontend.
-8. Integrating with the configured GIS map service.
+4. Returning dissolved province boundaries from PostGIS.
+5. Reading the 12 aligned PostGIS Raster layers and extracting the fixed-5-km feature vector.
+6. Keeping rainfall/event/alert endpoints separate until their data and rules are available.
+7. Integrating with configured GeoServer WMS layers.
 
-The backend does not replace QGIS for raster processing. The GIS analysis and weighted overlay are performed in the GIS workflow, and the resulting files are registered for application use.
+QGIS prepares the source GIS data; the API reads imported raster pixels from PostGIS schema `raster_data` and does not open local GeoTIFF files. `POST /api/v1/predictions/features` returns the 47-feature vector. Model scoring remains disabled until a trained bundle and a PostGIS source-fingerprint validator are available. Rainfall, historical events, and the selected date are not part of the feature vector.
 
 ## 3. Recommended Project Structure
 
@@ -92,7 +93,7 @@ Routes should not contain complex business logic or large database queries. Keep
 ### 4.1 Requirements
 
 - Python 3.11 or another agreed supported version.
-- PostgreSQL with PostGIS installed.
+- PostgreSQL with PostGIS and PostGIS Raster installed.
 - Git.
 - VS Code or another Python IDE.
 
@@ -129,18 +130,20 @@ Example `.env.example`:
 ```env
 APP_NAME=Landslide-WebGIS API
 APP_ENV=development
-DEBUG=true
+DEBUG=false
 API_V1_PREFIX=/api/v1
-
-DATABASE_HOST=localhost
-DATABASE_PORT=5432
-DATABASE_NAME=landslide_webgis
-DATABASE_USER=landslide_user
-DATABASE_PASSWORD=change_me
-
-DATABASE_URL=postgresql+psycopg://landslide_user:change_me@localhost:5432/landslide_webgis
-
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=landslide_webgis
+DB_USER=landslide_user
+DB_PASSWORD=change_me
+DB_COMMAND_TIMEOUT_SECONDS=30
 MAP_SERVICE_BASE_URL=
+FRONTEND_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
+RESEARCH_ROOT=
+RESEARCH_PYTHON=
+RESEARCH_MODEL_PATH=
+PREDICTION_TIMEOUT_SECONDS=180
 RAINFALL_PROVIDER=
 RAINFALL_API_KEY=
 ```
@@ -150,7 +153,9 @@ Important:
 - `.env.example` may be committed.
 - Never put real credentials in source code or README files.
 - Use environment variables for deployment-specific configuration.
-- The map service and rainfall provider remain configurable until selected.
+- GeoServer WMS is used by the current frontend; enable GeoServer CORS for the frontend origin.
+- Do not configure a local raster directory: runtime feature extraction uses `raster_data` in the configured PostgreSQL database.
+- `RESEARCH_PYTHON` and `RESEARCH_MODEL_PATH` are reserved for future scoring integration. The current API does not produce model scores.
 
 ## 5. Database Connection
 
@@ -196,12 +201,11 @@ Use the API contract defined in:
 Recommended implementation order:
 
 1. Health check.
-2. Study areas.
-3. GIS layers.
-4. Susceptibility maps.
-5. Landslide events.
-6. Rainfall records.
-7. Alerts.
+2. Province GeoJSON boundaries.
+3. Study areas and GIS-layer metadata.
+4. GLiM attributes.
+5. PostGIS raster feature extraction and explicit model readiness.
+6. Existing rainfall, event, map, and alert catalog endpoints.
 
 Each endpoint should:
 - Validate input parameters.
@@ -237,7 +241,10 @@ Minimum test cases:
 |---|---|
 | Health endpoint | Returns successful response |
 | Database connectivity | Database connection succeeds |
-| Study area list | Returns seeded records |
+| Province boundaries | Returns valid GeoJSON from PostGIS |
+| Prediction status | Reports PostGIS readiness and unavailable model/runtime |
+| PostGIS feature request | Returns the 47-feature vector or an explicit coverage/AOI status |
+| Prediction request | Returns `503 MODEL_UNAVAILABLE` until model provenance validation is implemented |
 | Unknown study area | Returns 404 |
 | GIS layer list | Returns metadata |
 | Susceptibility map list | Returns map metadata |
@@ -292,14 +299,14 @@ The database must be running and the local environment variables must be configu
 - Automated tests.
 - Setup documentation.
 
-### Milestone 2 — GIS Integration
+### Milestone 2 — GIS and model integration
 
-- Register real GIS layer metadata.
-- Connect final GeoTIFF outputs.
-- Import required vector data into PostGIS.
-- Configure map service integration.
-- Test spatial queries.
-- Provide map display information.
+- Load province boundaries and selected vectors into PostGIS.
+- Enable `postgis_raster` and import all 12 aligned model-input rasters to schema `raster_data`.
+- Publish required raster/vector layers in GeoServer.
+- Verify `/api/v1/predictions/features` against the PostGIS tables.
+- Implement source-fingerprint validation before enabling model scoring.
+- Keep inference scores separate from rainfall and warnings.
 
 ### Milestone 3 — Rainfall and Alerts
 

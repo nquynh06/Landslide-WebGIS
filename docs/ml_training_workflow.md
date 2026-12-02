@@ -81,7 +81,7 @@ flowchart LR
 
 Đầu ra có `analysis_radius_m=5000`, `score`, `predicted_label`, `prediction_status` và coverage. Ngoài AOI, thiếu dữ liệu hoặc đầu vào sai trả điểm trống với lý do, không trả 0 thay cho thiếu. Bundle sai schema/bán kính/GIS/sklearn bị từ chối; model 48 feature hoặc model trích vùng bán kính riêng không được đưa vào luồng này.
 
-Không cần người dùng nhập bán kính hay model B. WebGIS có thể vẽ vòng 5 km để thể hiện đúng phạm vi kết quả. Hiện đã có CLI offline; tích hợp API/frontend là bước sau.
+Không cần người dùng nhập bán kính hay model B. WebGIS cho chọn tỉnh, bấm tọa độ trên bản đồ 3D và chọn ngày hiển thị; API luôn dùng vòng 5 km.
 
 ## 8. Code, dữ liệu và artifact
 
@@ -99,4 +99,4 @@ Tham khảo: [phương pháp định vị nguồn](../research/data/interim/bao_
 
 [Test](../research/models/fixed5km_v1/test.json) của model chọn: AP 0,7709; ROC-AUC 0,7188. Ngưỡng F1 từ validation hiện cho confusion matrix [[0,16],[0,16]], tức báo dương cả 32 mẫu test. Do đó **ngưỡng này chưa phù hợp cảnh báo vận hành**; không đổi ngưỡng bằng test. Cần thiết kế tiêu chí vận hành và đánh giá development/kiểm định bổ sung trước khi triển khai cảnh báo. Không coi AP là tỷ lệ dự đoán đúng hoặc xác suất sạt thực tế.
 
-Đã pass 17 test, gồm guard dataset sai bán kính và từ chối schema cũ. Kiểm tra suy luận chỉ cần tọa độ, trả đúng vùng 5 km; tọa độ lỗi/ngoài vùng hoặc radius khác 5000 không trả điểm. Chưa tích hợp API/WebGIS; dữ liệu/model bán kính riêng lịch sử giữ nguyên.
+Đã pass 17 test nghiên cứu, gồm guard dataset sai bán kính và từ chối schema cũ. Backend hiện trích xuất feature qua PostGIS Raster, không đọc GeoTIFF cục bộ; `POST /api/v1/predictions/features` kiểm tra luồng này độc lập. API chưa trả điểm model: cần bundle đã huấn luyện và adapter xác minh fingerprint PostGIS với provenance của bundle. Dữ liệu/model bán kính riêng lịch sử giữ nguyên và không được dùng cho endpoint này.

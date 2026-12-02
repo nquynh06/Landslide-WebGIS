@@ -58,6 +58,26 @@ class StudyAreaBoundary(Base):
     )
 
 
+class LithologyPolygon(Base):
+    __tablename__ = "lithology_4provinces"
+    id = Column(Integer, primary_key=True)
+    geom = deferred(Column(Geometry("MULTIPOLYGON", srid=32648, spatial_index=False)))
+    objectid = Column("OBJECTID", Integer)
+    identity = Column("IDENTITY_", String(20))
+    litho = Column("Litho", String(255))
+    xx = Column(String(255))
+    shape_length = Column("Shape_Length", DOUBLE_PRECISION)
+    shape_area = Column("Shape_Area", DOUBLE_PRECISION)
+    area_km2 = Column(DOUBLE_PRECISION)
+    area_check = Column(DOUBLE_PRECISION)
+    area_m2_check = Column(DOUBLE_PRECISION)
+    litho_id = Column(Integer)
+    litho_test = Column(Integer)
+    __table_args__ = (
+        Index("sidx_lithology_4provinces_geom", "geom", postgresql_using="gist"),
+    )
+
+
 class StudyArea(Base):
     __tablename__ = "study_areas"
     id = Column(BigInteger, primary_key=True)

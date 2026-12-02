@@ -1,5 +1,7 @@
 # Backend & Database Task Assignment — Landslide-WebGIS
 
+> **Archived initial assignment.** The current integration has moved to the fixed-5-km research model and React/CesiumJS frontend. Use [backend README](../backend/README.md), [API contract](api_specification.md), and [system architecture](system_architecture.md) for current behavior. `rubric_criteria` is legacy and unused.
+
 ## 1. Assignment Overview
 
 **Project:** Landslide-WebGIS

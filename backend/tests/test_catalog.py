@@ -16,11 +16,65 @@ def test_health_and_documentation(client):
         assert client.get(route).status_code == 200
 
 
-@pytest.mark.parametrize("path", ["study-areas", "layers", "susceptibility-maps", "alerts"])
+@pytest.mark.parametrize("path", ["study-areas", "layers", "lithology", "susceptibility-maps", "alerts"])
 def test_missing_details(client, path):
     response = client.get(f"{BASE}/{path}/999999999")
     assert response.status_code == 404
     assert response.json()["detail"]["code"] == "RESOURCE_NOT_FOUND"
+
+
+def test_lithology_list_filter_pagination_and_detail(client, db):
+    db.execute(text("""
+        INSERT INTO lithology_4provinces (id, geom, "Litho", litho_id, area_km2)
+        VALUES
+            (-1001, ST_GeomFromText(
+                'MULTIPOLYGON(((500000 2300000,500010 2300000,500010 2300010,500000 2300010,500000 2300000)))',
+                32648
+            ), 'Granite', 12, 1.25),
+            (-1002, ST_GeomFromText(
+                'MULTIPOLYGON(((500020 2300000,500030 2300000,500030 2300010,500020 2300010,500020 2300000)))',
+                32648
+            ), 'Basalt', 13, 2.5)
+    """))
+    rows = data(client, "lithology", litho_id=12)
+    assert len(rows) == 1
+    assert rows[0]["litho"] == "Granite" and rows[0]["area_km2"] == 1.25
+    assert "geom" not in rows[0]
+    assert data(client, f"lithology/{rows[0]['id']}") == rows[0]
+    assert [row["id"] for row in data(client, "lithology", page_size=1, page=2)] == [-1002]
+    assert data(client, "lithology", litho_id=99) == []
+
+
+def test_province_boundaries_are_dissolved_geojson(client, db):
+    db.execute(text("DELETE FROM districts_4_provinces"))
+    db.execute(text("""
+        INSERT INTO districts_4_provinces (id, geom, "Province")
+        VALUES
+            (-2001, ST_GeomFromText(
+                'POLYGON((500000 2300000,500010 2300000,500010 2300010,500000 2300010,500000 2300000))',
+                32648
+            ), 'Lai Chau'),
+            (-2002, ST_GeomFromText(
+                'POLYGON((500020 2300000,500030 2300000,500030 2300010,500020 2300010,500020 2300000))',
+                32648
+            ), 'Dien Bien'),
+            (-2003, ST_GeomFromText(
+                'POLYGON((500040 2300000,500050 2300000,500050 2300010,500040 2300010,500040 2300000))',
+                32648
+            ), 'Son La'),
+            (-2004, ST_GeomFromText(
+                'POLYGON((500060 2300000,500070 2300000,500070 2300010,500060 2300010,500060 2300000))',
+                32648
+            ), 'Yen Bai')
+    """))
+    response = client.get(f"{BASE}/boundaries/provinces")
+    assert response.status_code == 200, response.text
+    collection = response.json()
+    assert collection["type"] == "FeatureCollection"
+    assert {feature["properties"]["province"] for feature in collection["features"]} == {
+        "Lai Chau", "Dien Bien", "Son La", "Yen Bai"
+    }
+    assert all(feature["geometry"]["type"] == "MultiPolygon" for feature in collection["features"])
 
 
 def test_study_area_pagination_and_detail(client):

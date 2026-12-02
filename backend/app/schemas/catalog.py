@@ -39,6 +39,20 @@ class LayerOut(Row):
     description: str | None
 
 
+class LithologyOut(Row):
+    objectid: int | None
+    identity: str | None
+    litho: str | None
+    xx: str | None
+    shape_length: float | None
+    shape_area: float | None
+    area_km2: float | None
+    area_check: float | None
+    area_m2_check: float | None
+    litho_id: int | None
+    litho_test: int | None
+
+
 class MapOut(Row):
     study_area_id: int
     map_name: str
@@ -108,6 +122,10 @@ class LayerFilter(Page):
     study_area_id: DatabaseId | None = None
     layer_type: FilterText | None = None
     processing_status: FilterText | None = None
+
+
+class LithologyFilter(Page):
+    litho_id: int | None = None
 
 
 class MapFilter(Page):

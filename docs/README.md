@@ -10,10 +10,9 @@ This directory contains the technical documentation of the Landslide-WebGIS proj
 | `system_architecture.md` | Overall system architecture and component interactions |
 | `data_dictionary.md` | Definitions of datasets, fields, and attributes |
 | `data_sources.md` | Dataset sources, licenses, and collection methods |
-| `gis_methodology.md` | GIS preprocessing, factor analysis, and weighted overlay methodology |
+| `gis_methodology.md` | Current GIS/model workflow and status of the retired rubric draft |
 | `database_design.md` | Database schema, entities, relationships, and spatial data management |
 | `api_specification.md` | Backend API endpoints, request and response structures |
-| `rubric_and_weights.md` | Scoring criteria, classification thresholds, and factor weights |
 
 ## Documentation Guidelines
 
@@ -30,3 +29,4 @@ This directory contains the technical documentation of the Landslide-WebGIS proj
 - [Backend Development Guide](backend_development.md)
 - [GIS–Backend Integration Contract](integration_contract.md)
 - [Backend & Database Task Assignment](backend_db_task_assignment.md)
+- [ML training and deployment boundary](ml_training_workflow.md)

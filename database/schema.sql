@@ -3,6 +3,7 @@
 BEGIN;
 SET LOCAL search_path TO public;
 CREATE EXTENSION IF NOT EXISTS postgis;
+CREATE EXTENSION IF NOT EXISTS postgis_raster;
 
 CREATE TABLE country (
     id INTEGER PRIMARY KEY,
@@ -43,6 +44,25 @@ CREATE TABLE study_area_4_provinces (
 
 CREATE INDEX sidx_study_area_4_provinces_geom
     ON study_area_4_provinces USING gist (geom);
+
+CREATE TABLE lithology_4provinces (
+    id INTEGER PRIMARY KEY,
+    geom geometry(MultiPolygon,32648),
+    "OBJECTID" INTEGER,
+    "IDENTITY_" VARCHAR(20),
+    "Litho" VARCHAR(255),
+    xx VARCHAR(255),
+    "Shape_Length" DOUBLE PRECISION,
+    "Shape_Area" DOUBLE PRECISION,
+    area_km2 DOUBLE PRECISION,
+    area_check DOUBLE PRECISION,
+    area_m2_check DOUBLE PRECISION,
+    litho_id INTEGER,
+    litho_test INTEGER
+);
+
+CREATE INDEX sidx_lithology_4provinces_geom
+    ON lithology_4provinces USING gist (geom);
 
 CREATE TABLE study_areas (
     id BIGSERIAL PRIMARY KEY,
@@ -195,6 +215,7 @@ DO $$
 BEGIN
     IF to_regrole('landslide_user') IS NOT NULL THEN
         GRANT SELECT ON country, districts_4_provinces, study_area_4_provinces,
+            lithology_4provinces,
             study_areas, data_sources, gis_layers, rubric_criteria,
             susceptibility_maps, landslide_events, rainfall_records, alerts,
             gis_layer_study_areas, alert_rainfall_records TO landslide_user;

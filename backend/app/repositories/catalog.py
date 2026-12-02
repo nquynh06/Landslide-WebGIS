@@ -3,10 +3,10 @@ from sqlalchemy.orm import Session, defer
 
 from app.models import (
     Alert, AlertRainfallRecord, GisLayer, GisLayerStudyArea,
-    LandslideEvent, RainfallRecord, StudyArea, SusceptibilityMap,
+    LandslideEvent, LithologyPolygon, RainfallRecord, StudyArea, SusceptibilityMap,
 )
 from app.schemas.catalog import (
-    AlertFilter, AreaFilter, EventFilter, LayerFilter, MapFilter, Page,
+    AlertFilter, AreaFilter, EventFilter, LayerFilter, LithologyFilter, MapFilter, Page,
     RainfallFilter, TimeFilter,
 )
 
@@ -43,6 +43,13 @@ def layers(db: Session, filters: LayerFilter):
         query = query.where(GisLayer.layer_type == filters.layer_type)
     if filters.processing_status is not None:
         query = query.where(GisLayer.processing_status == filters.processing_status)
+    return page_rows(db, query, filters)
+
+
+def lithology(db: Session, filters: LithologyFilter):
+    query = select(LithologyPolygon).options(defer(LithologyPolygon.geom)).order_by(LithologyPolygon.id)
+    if filters.litho_id is not None:
+        query = query.where(LithologyPolygon.litho_id == filters.litho_id)
     return page_rows(db, query, filters)
 
 

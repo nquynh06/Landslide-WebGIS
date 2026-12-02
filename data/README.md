@@ -6,7 +6,7 @@ This directory contains dataset documentation and inventory information used in 
 
 Large geographic datasets are not stored directly in this GitHub repository.
 
-Raw and processed datasets should be stored locally or in an appropriate external storage location.
+Raw and processed source datasets should be stored locally or in an appropriate external storage location. The 12 analysis rasters are imported into PostGIS Raster for backend feature extraction; the API does not read their local source paths.
 
 This directory maintains metadata and references to the datasets.
 
@@ -44,7 +44,7 @@ Each dataset should include:
 
 - Analysis CRS: EPSG:32648.
 - Target raster resolution: 250 meters.
-- Raster datasets used in weighted overlay must share the same grid.
+- Raster inputs used together for feature extraction must share the same grid.
 - NoData values must be handled consistently.
 - Categorical and continuous rasters must use appropriate resampling methods.
 

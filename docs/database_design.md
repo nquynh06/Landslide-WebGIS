@@ -4,24 +4,25 @@
 
 The project uses PostgreSQL as the primary relational database and PostGIS as its spatial extension.
 
-The database manages:
+The database stores:
 - Study area information.
 - GIS data source and layer metadata.
-- Landslide susceptibility scoring criteria.
+- The 12 runtime analysis rasters as PostGIS Raster tiles.
+- Legacy rubric criteria (retained for schema compatibility; unused by the current model).
 - Susceptibility map versions.
 - Historical landslide events.
 - Rainfall observations and forecasts.
 - Rainfall-based warning records.
 
-Large raster datasets are stored as external GeoTIFF files. PostgreSQL stores their metadata and file paths instead of storing raster pixel values directly.
+GeoTIFFs remain source/exchange files. The backend's model-input pixel values are stored in PostGIS Raster schema `raster_data`; the API does not depend on local GeoTIFF paths.
 
 ## 2. Database Technology
 
 | Component | Technology | Purpose |
 |---|---|---|
 | DBMS | PostgreSQL | Relational data management |
-| Spatial extension | PostGIS | Spatial data storage and queries |
-| Raster format | GeoTIFF | Store DEM, slope, factor rasters and susceptibility maps |
+| Spatial extensions | PostGIS and PostGIS Raster | Vector/spatial queries and raster storage/sampling |
+| Raster source format | GeoTIFF | Source files imported into PostGIS Raster |
 | Vector format | GeoPackage / GeoJSON | Store GIS data during processing and exchange |
 
 ## 3. Spatial Reference System
@@ -36,6 +37,14 @@ The main spatial analysis CRS is:
 Vector geometries used for spatial analysis should use EPSG:32648 where appropriate.
 
 External API coordinates may initially be received in longitude and latitude (EPSG:4326). They should be stored with their original coordinate reference information or transformed appropriately before spatial analysis.
+
+### 3.1 Runtime Raster Tables
+
+The backend requires `postgis_raster` and these 12 single-band tables in schema `raster_data`:
+
+`elevation`, `slope`, `distance_roads`, `distance_rivers`, `clay`, `sand`, `silt`, `soc`, `bdod`, `cfvo`, `lithology`, `landcover`.
+
+All tables must use EPSG:32648, 250 m pixels, the same aligned grid, and in-database raster bands (`out_db = false`). The AOI for feature extraction is `public.study_area_4_provinces`. These raster tables are imported data assets and are not created by the application's baseline `schema.sql` or Alembic migrations; see [database setup](../database/README.md).
 
 ## 4. Database Tables
 
@@ -87,11 +96,11 @@ Stores metadata about GIS datasets used by the system.
 | description | TEXT | Layer description |
 | created_at | TIMESTAMPTZ | Creation timestamp |
 
-Raster files and original source files remain outside the database. Selected vector geometries used for spatial queries or map publishing are stored in PostGIS; this table records their metadata and, where applicable, their source or raster file locations.
+Source files may remain outside the database. This table records dataset metadata; runtime raster pixel reads use the `raster_data` tables rather than a path stored in `file_path`. Selected vector geometries used for spatial queries or map publishing are stored in PostGIS.
 
-### 4.4 rubric_criteria
+### 4.4 rubric_criteria (legacy / unused)
 
-Stores the criteria used in the rule-based susceptibility assessment.
+Legacy table retained for compatibility with the original database baseline. The current model does not read or write this table; no rubric scoring or weighted overlay is used.
 
 | Column | Data type | Description |
 |---|---|---|
@@ -107,7 +116,7 @@ Stores the criteria used in the rule-based susceptibility assessment.
 | version | VARCHAR(30) | Rubric version |
 | created_at | TIMESTAMPTZ | Creation timestamp |
 
-The scoring criteria and weights must be supported by documented references or expert-based justification. They must not be selected arbitrarily.
+Do not treat these rows or columns as active model inputs. Do not add rubric weights for the current model.
 
 ### 4.5 susceptibility_maps
 
@@ -128,7 +137,7 @@ Stores metadata and version information for generated susceptibility maps.
 | generated_at | TIMESTAMPTZ | Generation timestamp |
 | notes | TEXT | Additional information |
 
-The susceptibility raster is stored as a GeoTIFF file. The database stores its metadata and file path.
+This catalogue can refer to published susceptibility-map files. It is separate from the PostGIS Raster inputs used for feature extraction and does not imply that model scores or a final susceptibility raster are currently available.
 
 ### 4.6 landslide_events
 
@@ -207,19 +216,20 @@ Recommended indexes:
 - B-tree indexes on foreign keys.
 - B-tree index on rainfall_records.observed_at.
 - B-tree index on alerts.issued_at and alerts.status.
-- GiST spatial indexes on geometry columns such as country.geom, districts_4_provinces.geom, study_area_4_provinces.geom, study_areas.geom and landslide_events.geom.
+- GiST spatial indexes on geometry columns such as country.geom, districts_4_provinces.geom, study_area_4_provinces.geom, lithology_4provinces.geom, study_areas.geom and landslide_events.geom.
 
 Spatial indexes support efficient spatial queries such as finding landslide events within a province or identifying which study area contains a rainfall location.
 
 ## 7. Data Storage Principles
 
-1. Store large raster datasets as external GeoTIFF files.
-2. Store raster metadata and file paths in gis_layers and susceptibility_maps.
-3. Store selected vector geometries in PostGIS when spatial queries or database-backed map publishing are required; retain source files for provenance.
-4. Keep rainfall observations and forecasts distinguishable.
-5. Preserve source information and data retrieval timestamps.
-6. Maintain susceptibility map versions for reproducibility.
-7. Store API credentials in environment variables, not in database records or source code.
+1. Retain source GeoTIFFs and their provenance outside the database as needed.
+2. Store the 12 runtime analysis rasters in PostGIS Raster schema `raster_data`.
+3. Store GIS metadata in `gis_layers` and map catalogue metadata in `susceptibility_maps`; do not use file paths for backend feature extraction.
+4. Store selected vector geometries in PostGIS when spatial queries or database-backed map publishing are required; retain source files for provenance.
+5. Keep rainfall observations and forecasts distinguishable.
+6. Preserve source information and data retrieval timestamps.
+7. Maintain susceptibility map versions for reproducibility.
+8. Store API credentials in environment variables, not in database records or source code.
 
 ## 8. Design Limitations and Future Improvements
 
@@ -238,4 +248,4 @@ Spatial indexes support efficient spatial queries such as finding landslide even
 
 The second column of each association has a reverse lookup index. Baseline geometry columns have GiST indexes. The development seed creates four province rows and one `study_region` for the sample map covering all four provinces. Area type and name identify a study area. Within one study area, map name and version identify a map release. Boundaries and event dates may be null until verified. Development fixtures reserve negative IDs and belong only in development or test databases.
 
-The M2 application role has SELECT on the ten baseline application tables. Revisions `0002` and `0003` register the imported `country`, `districts_4_provinces` and `study_area_4_provinces` spatial tables, bringing the read-only application catalog to thirteen tables. The migration role owns the schema objects. The baseline and subsequent revisions live under `backend/migrations/`. [Setup and verification](../database/README.md)
+The M2 application role has SELECT on the ten baseline application tables. Revisions `0002` and `0003` register the imported boundary tables, and revision `0004` registers the GLiM lithology polygons, bringing the read-only application catalog to fourteen tables. The migration role owns the schema objects. The baseline and subsequent revisions live under `backend/migrations/`. [Setup and verification](../database/README.md)
