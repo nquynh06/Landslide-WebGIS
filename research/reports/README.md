@@ -1,6 +1,6 @@
 # Báo cáo thí nghiệm
 
-Lưu kết quả theo dataset/run ID; chưa có kết quả huấn luyện thật. `gis_manifest.json` là kiểm tra GIS hiện có: 619.828 ô đủ 12 biến trong 633.743 ô AOI và fingerprint 15 file.
+Lưu kết quả theo dataset/run ID. Đã chạy pilot vùng: kết quả validation/test và lựa chọn model nằm tại `../models/region_radius_v1/`; kiểm tra suy luận offline nằm trong `region_radius_v1/`. [Kết quả và giới hạn](../../docs/ml_training_workflow.md#10-pilot-đã-chạy-ngày-02122026) ghi rõ test chỉ 46 hàng và nhãn đối chứng giả định. `gis_manifest.json` là kiểm tra GIS hiện có: 619.828 ô đủ 12 biến trong 633.743 ô AOI và fingerprint 15 file.
 
 Code hiện tại xuất `reports/<run>/metrics.json` và `predictions.csv` khi chạy evaluation; bảng validation/model card nằm cạnh model trong `models/<run>/`. Xem [lệnh chạy](../PIPELINE.md). Các sản phẩm có thể bổ sung khi làm nghiên cứu đầy đủ:
 

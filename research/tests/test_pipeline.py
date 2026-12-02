@@ -3,6 +3,8 @@ import json
 import numpy as np
 import pandas as pd
 import pytest
+
+from landslide_research.regions import REGION_FEATURES, extract_region, verify_footprints
 from osgeo import gdal, ogr, osr
 
 from landslide_research.schema import NUMERIC, CATEGORICAL, FEATURES, make_preprocessor
@@ -48,6 +50,80 @@ def points(gis, cells):
         lon, lat, _ = gis.to_wgs.TransformPoint(x, y)
         rows.append(dict(record_id=f'p{i}', longitude=lon, latitude=lat))
     return pd.DataFrame(rows)
+
+
+def test_region_uses_actual_radius_and_category_fractions(tiny_gis):
+    source = points(tiny_gis, [(5, 5)]).iloc[0].to_dict()
+    small = extract_region(tiny_gis, {**source, 'analysis_radius_m': 500})
+    large = extract_region(tiny_gis, {**source, 'analysis_radius_m': 1000})
+    assert small['region_status'] == large['region_status'] == 'ok'
+    assert len(REGION_FEATURES) == 47
+    assert small['valid_cell_count'] < large['valid_cell_count']
+    assert small['slope_p90'] < large['slope_p90']
+    assert sum(small[f'landcover_fraction_{c}'] for c in [10, 30, 40, 50, 60, 80, 90]) == 1
+    assert small['landcover_fraction_10'] == 1
+    assert 'uncertainty_m' not in REGION_FEATURES
+
+
+def test_region_rejects_low_coverage_and_split_crossing(tiny_gis):
+    source = {**points(tiny_gis, [(5, 5)]).iloc[0].to_dict(),
+              'analysis_radius_m': 500, 'split': 'train'}
+    allocation = np.zeros_like(tiny_gis.aoi, dtype=np.int8)
+    allocation[:, 6:] = 1
+    assert extract_region(tiny_gis, source, allocation=allocation)['region_status'] == 'crosses_split_boundary'
+    tiny_gis.valid[:] = False
+    assert extract_region(tiny_gis, source)['region_status'] == 'insufficient_coverage'
+    with pytest.raises(ValueError, match='radius'):
+        extract_region(tiny_gis, {**source, 'analysis_radius_m': 0})
+
+
+def test_region_detects_footprint_leakage(tiny_gis):
+    rows = []
+    for i, split in enumerate(['train', 'valid']):
+        source = {**points(tiny_gis, [(5, 5+i)]).iloc[0].to_dict(),
+                  'analysis_radius_m': 500, 'split': split}
+        rows.append(extract_region(tiny_gis, source))
+    with pytest.raises(ValueError, match='Overlapping'):
+        verify_footprints(tiny_gis, pd.DataFrame(rows))
+
+
+def test_region_experiment_fits_preprocessing_on_train_only():
+    from region_experiment import fit_candidate
+    from sklearn.linear_model import LogisticRegression
+    frame = table()
+    first, _, _ = fit_candidate(frame, ['slope'], LogisticRegression())
+    frame.loc[frame.split != 'train', 'slope'] += 10000
+    second, _, _ = fit_candidate(frame, ['slope'], LogisticRegression())
+    assert first.named_steps['standardscaler'].mean_[0] == pytest.approx(
+        frame.loc[frame.split == 'train', 'slope'].mean())
+    np.testing.assert_array_equal(first.named_steps['logisticregression'].coef_,
+                                  second.named_steps['logisticregression'].coef_)
+
+
+def test_fixed_region_training_rejects_variable_radius(tmp_path):
+    from argparse import Namespace
+    from region_experiment import train, REGION_SCHEMA
+    from landslide_research.data import file_hash
+    frame = table()
+    frame['analysis_radius_m'] = 1000
+    dataset = tmp_path / 'dataset.csv'
+    frame.to_csv(dataset, index=False)
+    (tmp_path / 'manifest.json').write_text(json.dumps(dict(
+        schema=REGION_SCHEMA, dataset_sha256=file_hash(dataset),
+        analysis_radius_m=5000, input_features=REGION_FEATURES)), encoding='utf-8')
+    with pytest.raises(ValueError, match='fixed 5000'):
+        train(Namespace(dataset=tmp_path, output=tmp_path / 'model'))
+    assert not (tmp_path / 'model').exists()
+
+
+def test_fixed_predict_rejects_old_variable_radius_bundle(tmp_path):
+    from argparse import Namespace
+    import joblib
+    from region_experiment import predict
+    path = tmp_path / 'old.joblib'
+    joblib.dump(dict(schema='regional-radius-v1'), path)
+    with pytest.raises(ValueError, match='schema'):
+        predict(Namespace(model=path))
 
 
 def table():

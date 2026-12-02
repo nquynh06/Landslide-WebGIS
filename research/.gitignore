@@ -4,6 +4,7 @@ data/interim/*.csv
 !data/interim/inventory_coordinate_template.csv
 data/processed/*.csv
 data/processed/*.json
+data/processed/*/
 reports/*/
 reports/*.json
 !reports/gis_manifest.json

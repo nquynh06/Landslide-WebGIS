@@ -1,5 +1,28 @@
 # Hướng dẫn chạy pipeline
 
+**Cập nhật mục tiêu ngày 02/12/2026:** [workflow hiện hành](../docs/ml_training_workflow.md) bỏ model B, giữ classifier A theo bán kính nguồn riêng của từng điểm. [Inventory sạch](data/interim/inventory_5km_cleaned.csv) có **423 hàng**. Dataset sinh mới đặt `analysis_radius_m = uncertainty_m` cho mẫu dương; cột 5000 kế thừa trong CSV sạch không được dùng ép tất cả về 5 km.
+
+Ứng viên A1 có **48 feature**: 47 thống kê GIS trong vùng riêng và bán kính vùng. So với A0 dùng cùng 47 thống kê nhưng không có cột bán kính, trên cùng mẫu/split/model và validation AP; thêm kiểm tra phụ chỉ dùng bán kính. Đối chứng có bán kính gán theo phân bố dương train. Chỉ kết luận cải thiện sau thí nghiệm. Khi suy luận, cung cấp tọa độ **và bán kính**; không có model dự đoán bán kính.
+
+## CLI vùng đã triển khai và chạy pilot
+
+`region_experiment.py` là CLI riêng cho feature vùng 47/48 chiều. Đã chạy pilot với 260 vùng báo cáo và 260 đối chứng; A1 Logistic Regression được chọn bằng validation AP. [Kết quả và giới hạn](../docs/ml_training_workflow.md#10-pilot-đã-chạy-ngày-02122026) ghi rõ cải thiện nhẹ, test 46 hàng và đối chứng chưa xác nhận âm thật.
+
+Mở PowerShell trong `research/`. Chọn thư mục đầu ra **mới**; các thư mục `region_radius_v1` đã có, không ghi đè:
+
+```powershell
+$RegionalPython = 'C:\Program Files\QGIS 4.2.3\bin\python-qgis.bat'
+& $RegionalPython region_experiment.py prepare --output data/processed/region_radius_v2
+& $RegionalPython region_experiment.py train --dataset data/processed/region_radius_v2 --output models/region_radius_v2
+& $RegionalPython region_experiment.py predict --input data/interim/query_regions.csv --model models/region_radius_v1/model.joblib --output reports/query_regions.csv
+```
+
+CSV suy luận cần `record_id,longitude,latitude,analysis_radius_m`. Bán kính được cung cấp trong 500–5000 m. Không tự suy ra bán kính và không dùng cột 5000 kế thừa thay cho bán kính nguồn. Trả `score`, `predicted_label`, `prediction_status`, thống kê vùng và coverage; điểm không hợp lệ để trống. Chỉ nạp joblib do mình tạo/tin cậy; phiên bản sklearn và fingerprint GIS phải khớp bundle.
+
+Prepare đọc mặc định inventory sạch và bảng làm việc đầy đủ 503 hàng ngoài repo để loại đối chứng. Có thể chỉ định `--input`, `--known-inventory`, `--coverage` (mặc định 0.9). Bảng nguồn này phải đi kèm khi tái tạo ở máy khác. Script dùng block/seed/split/GIS của `configs/default.json`, bảo vệ footprint thực tế, giữ mỗi lớp 1:1 trong từng tập; lưu dataset, các mẫu loại, manifest và checksum. Model selection chỉ dùng validation; test chấm sau khi ghi quyết định chọn. Pilot mới có Dummy/LR/RF, chưa chạy GBDT/MLP hoặc tích hợp backend/WebGIS.
+
+**Phần từ Môi trường trở xuống mô tả CLI tại điểm cũ** qua `run.ps1`, schema 37 chiều và kiểm tra `point_supported`/`initiation`; không thay thế các lệnh vùng ở trên. Không tự bật cờ duyệt tại điểm. Những đoạn 374 hàng/tọa độ trống là lịch sử, không phải nội dung CSV hiện tại.
+
 ## Môi trường
 
 Mở PowerShell trong **`research/`**. Máy hiện tại đã cài; máy khác chạy `setup` một lần:

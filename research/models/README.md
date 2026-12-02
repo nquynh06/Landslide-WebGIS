@@ -1,8 +1,8 @@
 # Model và bộ tiền xử lý
 
-Lưu artifact huấn luyện theo phiên bản/run ID. Hiện chưa có model đã học.
+Lưu artifact huấn luyện theo phiên bản/run ID. Đã có pilot vùng `region_radius_v1/`: `model.joblib` là A1 Logistic Regression (48 feature), được chọn bằng validation AP trước khi chấm test. `validation.json`, `test.json`, `test_predictions.csv`, `feature_schema.json` và các bundle A0/A1/kiểm tra bán kính nằm trong cùng thư mục. Suy luận bằng `region_experiment.py predict` với tọa độ và bán kính được cung cấp; chưa tích hợp backend/WebGIS. [Lệnh chạy](../PIPELINE.md) và [kết quả/giới hạn](../../docs/ml_training_workflow.md#10-pilot-đã-chạy-ngày-02122026).
 
-Mỗi lệnh `train --output models/<run_id>` tạo:
+Với **CLI tại điểm cũ**, mỗi lệnh `train --output models/<run_id>` tạo:
 
 - `model.joblib`: model được chọn, bộ điền thiếu/scale, one-hot, ngưỡng và metadata trong cùng bundle.
 - `candidates/*.joblib`: năm ứng viên Dummy/LR/RF/GBDT/MLP.
