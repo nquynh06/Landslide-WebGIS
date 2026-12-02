@@ -29,6 +29,10 @@ from landslide_research.regions import (
 )
 
 REGION_SCHEMA = 'regional-fixed-radius-v2'
+CMORPH_SCHEMA = 'regional-cmorph-v1'
+RAIN_FEATURE = 'rain_24h_mm'
+SCHEMA_FEATURES = {REGION_SCHEMA: REGION_FEATURES,
+                   CMORPH_SCHEMA: REGION_FEATURES + [RAIN_FEATURE]}
 # Change this value only: source uncertainty must be strictly smaller than this radius.
 ANALYSIS_RADIUS_M = 3500
 
@@ -278,26 +282,64 @@ def fit_candidate(frame, features, estimator):
     return pipeline, threshold, metrics(valid.label, scores, threshold)
 
 
-def train(args):
-    dataset_path = args.dataset / 'dataset.csv'
-    manifest = json.loads((args.dataset / 'manifest.json').read_text(encoding='utf-8'))
-    if manifest['schema'] != REGION_SCHEMA or file_hash(dataset_path) != manifest['dataset_sha256']:
+def feature_contract(manifest):
+    features = SCHEMA_FEATURES.get(manifest.get('schema'))
+    if features is None or manifest.get('input_features') != features:
+        raise ValueError('Unsupported regional feature schema or feature order.')
+    spatial = manifest
+    if manifest['schema'] == CMORPH_SCHEMA:
+        spatial = manifest.get('parent_spatial_manifest', {})
+        if (spatial.get('schema') != REGION_SCHEMA
+                or spatial.get('input_features') != REGION_FEATURES
+                or spatial.get('analysis_radius_m') != manifest.get('analysis_radius_m')
+                or spatial.get('gis') != manifest.get('gis')
+                or spatial.get('dataset_sha256') != manifest.get('source_dataset_sha256')):
+            raise ValueError('CMORPH spatial provenance does not match its GIS parent.')
+        coverage = pd.to_numeric(spatial.get('min_coverage'), errors='coerce')
+        if pd.isna(coverage) or not np.isfinite(coverage) or not 0 < coverage <= 1:
+            raise ValueError('CMORPH requires a valid GIS-parent min_coverage in (0, 1].')
+    return features, spatial
+
+
+def load_training_data(directory):
+    """Validate frozen inputs without fitting or writing model artifacts."""
+    dataset_path = directory / 'dataset.csv'
+    manifest = json.loads((directory / 'manifest.json').read_text(encoding='utf-8'))
+    if manifest.get('schema') not in SCHEMA_FEATURES or file_hash(dataset_path) != manifest['dataset_sha256']:
         raise ValueError('Frozen regional dataset schema/checksum mismatch.')
+    features, spatial = feature_contract(manifest)
     radius_m = analysis_radius(manifest['analysis_radius_m'])
     frame = read_csv(dataset_path)
-    if (manifest.get('input_features') != REGION_FEATURES
-            or not pd.to_numeric(frame.analysis_radius_m, errors='coerce').eq(radius_m).all()):
-        raise ValueError(f'Expected fixed {radius_m:g} m regions and the 47-feature schema.')
-    filter_spec = manifest.get('source_uncertainty_filter', {})
+    if not pd.to_numeric(frame.analysis_radius_m, errors='coerce').eq(radius_m).all():
+        raise ValueError(f'Expected fixed {radius_m:g} m regions and the {len(features)}-feature schema.')
+    filter_spec = spatial.get('source_uncertainty_filter', {})
     if filter_spec != dict(min_exclusive_m=0, max_exclusive_m=radius_m, operator='lt'):
         raise ValueError('Dataset does not record the strict source uncertainty filter.')
     positive_uncertainty = pd.to_numeric(frame.loc[frame.label.eq(1), 'uncertainty_m'], errors='coerce')
     if not (np.isfinite(positive_uncertainty) & positive_uncertainty.gt(0) & positive_uncertainty.lt(radius_m)).all():
         raise ValueError('Positive rows do not satisfy the recorded source uncertainty filter.')
+    missing = set(features) - set(frame)
+    if missing:
+        raise ValueError(f'Missing model features: {sorted(missing)}')
+    if RAIN_FEATURE in features:
+        rain = pd.to_numeric(frame[RAIN_FEATURE], errors='coerce')
+        if not (np.isfinite(rain) & rain.ge(0)).all():
+            raise ValueError(f'{RAIN_FEATURE} must be finite and nonnegative; missing rainfall is not zero-filled.')
+    numeric = frame[features].apply(pd.to_numeric, errors='coerce')
+    if not np.isfinite(numeric.to_numpy(float)).all():
+        raise ValueError('Nonfinite or nonnumeric model features.')
+    frame[features] = numeric
     check_splits(frame)
     for split in SPLITS:
         if set(frame.loc[frame.split == split, 'label']) != {0, 1}:
             raise ValueError(f'{split} must contain both classes.')
+    return frame, manifest, features, spatial
+
+
+def train(args):
+    frame, manifest, features, spatial = load_training_data(args.dataset)
+    radius_m = analysis_radius(manifest['analysis_radius_m'])
+    schema = manifest['schema']
     args.output.mkdir(parents=True)
     args.reports.mkdir(parents=True)
     estimators = {
@@ -308,19 +350,19 @@ def train(args):
     }
     fitted, validation = {}, {}
     for key, factory in estimators.items():
-        pipeline, threshold, report = fit_candidate(frame, REGION_FEATURES, factory())
-        fitted[key] = dict(pipeline=pipeline, features=REGION_FEATURES, threshold=threshold)
+        pipeline, threshold, report = fit_candidate(frame, features, factory())
+        fitted[key] = dict(pipeline=pipeline, features=features, threshold=threshold)
         validation[key] = report
         print(key, 'validation AP', round(report['average_precision'], 4), flush=True)
     selected = max(fitted, key=lambda k: validation[k]['average_precision'])
     # Persist selection before reading held-out features or computing any test scores.
     write_json(args.reports / 'validation.json', dict(selected=selected, candidates=validation,
-        analysis_radius_m=radius_m,
+        analysis_radius_m=radius_m, schema=schema, input_features=features,
         selection='validation average_precision; insertion order breaks ties; fixed configured radius'))
     for key, info in fitted.items():
-        joblib.dump(dict(**info, schema=REGION_SCHEMA, name=key, sklearn_version=sklearn.__version__,
+        joblib.dump(dict(**info, schema=schema, name=key, sklearn_version=sklearn.__version__,
                          provenance=manifest), args.output / f'{key}.joblib')
-    joblib.dump(dict(**fitted[selected], schema=REGION_SCHEMA, name=selected,
+    joblib.dump(dict(**fitted[selected], schema=schema, name=selected,
                      sklearn_version=sklearn.__version__, provenance=manifest), args.output / 'model.joblib')
     test = frame.loc[frame.split == 'test'].copy()
     test_reports, predictions = {}, []
@@ -332,13 +374,15 @@ def train(args):
         pred['candidate'], pred['score'] = key, scores
         predictions.append(pred)
     write_json(args.reports / 'test.json', dict(selected_before_test=selected, candidates=test_reports,
-        analysis_radius_m=radius_m, scope=manifest['scope'], dataset_sha256=manifest['dataset_sha256']))
+        analysis_radius_m=radius_m, schema=schema, input_features=features,
+        scope=manifest.get('scope', 'Regional inventory versus matched spatial pseudo-absence; observed CMORPH rainfall.'),
+        dataset_sha256=manifest['dataset_sha256']))
     pd.concat(predictions, ignore_index=True).to_csv(args.reports / 'test_predictions.csv',
                                                     encoding='utf-8-sig', index=False)
-    write_json(args.output / 'feature_schema.json', dict(schema=REGION_SCHEMA,
+    write_json(args.output / 'feature_schema.json', dict(schema=schema,
         selected=selected, input_features=fitted[selected]['features'],
         radius_policy='fixed_configured_radius', analysis_radius_m=radius_m,
-        min_coverage=manifest['min_coverage'], gis=manifest['gis']))
+        min_coverage=spatial['min_coverage'], gis=manifest['gis']))
     print('Selected before test:', selected, flush=True)
     print(json.dumps({k: v['metrics'] for k, v in test_reports.items()}), flush=True)
 
@@ -346,10 +390,12 @@ def train(args):
 def predict(args):
     # Only load joblib artifacts produced by this project or otherwise trusted.
     bundle = joblib.load(args.model)
-    if (bundle.get('schema') != REGION_SCHEMA or bundle.get('sklearn_version') != sklearn.__version__
-            or bundle.get('features') != REGION_FEATURES):
+    if (bundle.get('schema') not in SCHEMA_FEATURES or bundle.get('sklearn_version') != sklearn.__version__
+            or bundle.get('features') != SCHEMA_FEATURES[bundle['schema']]):
         raise ValueError('Regional bundle schema or scikit-learn version mismatch.')
     manifest = bundle['provenance']
+    spatial = feature_contract(manifest)[1] if bundle['schema'] == CMORPH_SCHEMA else manifest
+    needs_rain = RAIN_FEATURE in bundle['features']
     radius_m = analysis_radius(manifest['analysis_radius_m'])
     config_path = ROOT / 'configs/default.json'
     config = json.loads(config_path.read_text(encoding='utf-8-sig'))
@@ -357,16 +403,25 @@ def predict(args):
     if gis.fingerprint() != manifest['gis']:
         raise ValueError('GIS fingerprint differs from the trained regional model.')
     points = read_csv(args.input)
-    required = {'record_id', 'longitude', 'latitude'}
+    required = {'record_id', 'longitude', 'latitude'} | ({RAIN_FEATURE} if needs_rain else set())
     if not required.issubset(points) or not points.record_id.is_unique or points.record_id.eq('').any():
-        raise ValueError(f'Expected unique IDs, longitude and latitude; model radius is {radius_m:g} m.')
+        raise ValueError(f'Expected unique IDs and columns {sorted(required)}; model radius is {radius_m:g} m.')
     rows = []
     for source in points.to_dict('records'):
         try:
             if float(source.get('analysis_radius_m', radius_m)) != radius_m:
                 raise ValueError(f'Only the model radius {radius_m:g} m is supported.')
+            if needs_rain:
+                rain = pd.to_numeric(source[RAIN_FEATURE], errors='coerce')
+                if pd.isna(rain) or not np.isfinite(rain) or rain < 0:
+                    row = {**source, 'region_status': 'invalid_rainfall'}
+                    row['score'], row['predicted_label'] = np.nan, np.nan
+                    row['prediction_status'] = row['region_status']
+                    rows.append(row)
+                    continue
+                source[RAIN_FEATURE] = float(rain)
             row = extract_region(gis, {**source, 'analysis_radius_m': radius_m},
-                                 manifest['min_coverage'])
+                                 spatial['min_coverage'])
         except (ValueError, TypeError, RuntimeError):
             row = {**source, 'region_status': 'invalid_coordinate_or_radius'}
         row['score'], row['predicted_label'] = np.nan, np.nan

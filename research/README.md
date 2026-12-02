@@ -2,9 +2,15 @@
 
 Thư mục làm việc cho workflow đã thống nhất: chuẩn bị inventory, định vị, tạo mẫu đối chứng, lấy thuộc tính GIS, chia train/valid/test theo nhóm không gian, huấn luyện và đánh giá model.
 
-**Pipeline hiện hành:** một classifier dùng 47 thống kê GIS trong cùng bán kính cho toàn bộ một lần chạy. Sửa `ANALYSIS_RADIUS_M` trong `region_experiment.py` để vừa lọc nguồn theo **`0 < uncertainty_m < ANALYSIS_RADIUS_M`**, vừa đặt bán kính GIS của mẫu dương/đối chứng. Mặc định vẫn 5000 m; đặt 3500 m thì loại cả các hàng đúng 3500 m. Không có model B và bán kính không là feature.
+**Pipeline hiện hành:** classifier dùng 47 thống kê GIS, hoặc **48 biến khi dataset có CMORPH** (thêm `rain_24h_mm`); train/predict tự nhận đúng schema. Sửa `ANALYSIS_RADIUS_M` trong `region_experiment.py` để vừa lọc nguồn theo **`0 < uncertainty_m < ANALYSIS_RADIUS_M`**, vừa đặt bán kính GIS của mẫu dương/đối chứng. Code hiện đặt 3500 m và loại cả các hàng đúng 3500 m. Không có model B và bán kính không là feature.
 
-Schema mới là `regional-fixed-radius-v2`; manifest lưu bán kính và điều kiện lọc. Train đọc bán kính từ dataset; predict đọc từ model, không phụ thuộc biến đã sửa sau đó. [PIPELINE.md](PIPELINE.md) là hướng dẫn tự chạy từng bước và đặt thư mục output. Dataset/model `fixed5km_v1` và `region_radius_v1` đang có là **lịch sử**, không tương thích hợp đồng lọc v2; chưa tạo artifact v2 hoặc chạy lại prepare/train trong lần sửa này.
+Schema mới là `regional-fixed-radius-v2`; manifest lưu bán kính và điều kiện lọc. Train đọc bán kính từ dataset; predict đọc từ model, không phụ thuộc biến đã sửa sau đó. [PIPELINE.md](PIPELINE.md) là hướng dẫn tự chạy từng bước và đặt thư mục output. Dataset/model `fixed5km_v1` và `region_radius_v1` là lịch sử, không tương thích hợp đồng lọc v2. Người dùng đã chạy các bộ processed mới; đợt đối chiếu ngày không chạy GIS/train.
+
+**Bản ngày hiện hành:** [r3500_dates_reviewed_v1](data/processed/r3500_dates_reviewed_v1/manifest.json) giữ 190 hàng/47 GIS, sau người dùng review có 69 mẫu dương một ngày và 25 mẫu có khoảng ngày/tháng; `supp-db-013` giữ cho GIS nhưng loại khỏi ghép mưa theo sự kiện. Các bản interim và nhật ký review trước đó là snapshot lịch sử, không ghi đè lựa chọn ngày hiện tại bằng cách chạy lại parser/review cũ.
+
+**Ghép mưa CMORPH:** [cmorph_rainfall.py](cmorph_rainfall.py) lấy mưa 8 km/30 phút theo diện tích giao hình tròn, tổng hợp ngày UTC+7 và trung bình qua khoảng ngày. Ghép đối chứng cùng cửa sổ trong cùng split; xuất riêng `data/processed/r3500_cmorph_v1/` cùng bảng ngày và kiểm tra thiếu mưa. Nguồn reviewed được giữ nguyên. Xem [PIPELINE.md, phần 9](PIPELINE.md#9-bổ-sung-mưa-cmorph-sau-khi-process-và-review-ngày) để tự train/predict 48 biến bằng `region_experiment.py`. Predict model có mưa cần thêm cột `rain_24h_mm`; chưa tích hợp API thời tiết. Chưa train trên inventory trong đợt nâng cấp trainer.
+
+Lần ghép ngày 02/12/2026 đã hoàn tất: **186 hàng = 93 dương + 93 đối chứng**, 48 biến; train/valid/test = **130/20/36**. Giữ 3.696 file giờ hợp lệ; 120 file giờ tháng 05/2026 chưa có trên nguồn, nên loại cặp `inventory-0307`. Mẫu tái diễn `supp-db-013` và một đối chứng dư cũng nằm trong `excluded_rows.csv`. Đã kiểm tra checksum nguồn/output, mọi cột gốc, ngày cặp và số liệu mưa theo ngày/khoảng; 82 kiểm thử research qua. Chưa chạy train có mưa.
 
 Dùng [inventory sạch](data/interim/inventory_5km_cleaned.csv) 423 hàng. Output theo cùng RunId: `data/processed/<RunId>/` chứa selected inventory/dataset/exclusions/manifest; `models/<RunId>/` chứa bundle/schema; `reports/<RunId>/` chứa validation/test/predictions. Số hàng sau lọc nguồn có thể giảm tiếp do coverage và ranh phân tập; mọi lý do loại được lưu riêng.
 
@@ -17,7 +23,9 @@ Dùng [inventory sạch](data/interim/inventory_5km_cleaned.csv) 423 hàng. Outp
 
 ## Cấu trúc thư mục và các file hiện tại
 
-Bản kiểm kê ngày **02/12/2026**: **1,852 file**, **187 thư mục con**, gồm file ẩn và artifact bị ignore. Cây chính liệt kê tất cả file ngoài `.deps/`; **1,767 file thư viện** được liệt kê đầy đủ trong mục mở rộng. Đã bổ sung test cho logic prepare v2; chưa tạo dataset/model/output run mới.
+Phần cây kiểm kê bên dưới là snapshot trước bước CMORPH. Bổ sung hiện tại gồm `cmorph_rainfall.py`, `tests/test_cmorph_rainfall.py`, cache `data/raw/rainfall/cmorph/`, bảng ngày `data/interim/cmorph_daily_regions.csv` và bản processed `data/processed/r3500_cmorph_v1/`. Cache sinh theo từng giờ; danh sách file thực tế nằm trong `source_files.csv` của output, không cập nhật thủ công hàng nghìn tên file vào cây này.
+
+Bản kiểm kê ngày **02/12/2026**: **2,146 file**, **233 thư mục con**, gồm file ẩn và artifact bị ignore. Cây chính liệt kê tất cả file ngoài `.deps/`; **2,033 file thư viện** được liệt kê trong mục mở rộng. Đã cập nhật các bản processed người dùng tạo và bản đối chiếu ngày; đợt rà ngày không chạy train.
 
 ```text
 research/
@@ -34,6 +42,7 @@ research/
 │   │   │   └── review_summary.json
 │   │   ├── bao_cao_phuong_phap_tim_kiem_toa_do.md  # Phương pháp tìm tọa độ và giới hạn của bán kính nguồn
 │   │   ├── inventory_5km_cleaned.csv  # CSV sạch: 423 hàng, 64 cột
+│   │   ├── inventory_5km_dates_reviewed_20261202.csv
 │   │   ├── inventory_coordinate_template.csv  # CSV nguồn làm việc: 459 hàng, 61 cột
 │   │   └── README.md
 │   ├── processed/  # Dataset theo phiên bản; file sinh tự động được ignore khỏi Git
@@ -43,6 +52,26 @@ research/
 │   │   │   ├── manifest.json  # Nguồn, tham số, phân tập, checksum và kiểm toán footprint
 │   │   │   ├── query_check.csv
 │   │   │   └── radius_guard_check.csv
+│   │   ├── r3000_v1/
+│   │   │   ├── dataset.csv
+│   │   │   ├── excluded_positives.csv
+│   │   │   ├── manifest.json
+│   │   │   └── selected_inventory.csv
+│   │   ├── r3500_dates_reviewed_v1/
+│   │   │   ├── dataset.csv
+│   │   │   ├── excluded_positives.csv
+│   │   │   ├── manifest.json
+│   │   │   └── selected_inventory.csv
+│   │   ├── r3500_dates_v1/
+│   │   │   ├── dataset.csv
+│   │   │   ├── excluded_positives.csv
+│   │   │   ├── manifest.json
+│   │   │   └── selected_inventory.csv
+│   │   ├── r3500_v1/
+│   │   │   ├── dataset.csv
+│   │   │   ├── excluded_positives.csv
+│   │   │   ├── manifest.json
+│   │   │   └── selected_inventory.csv
 │   │   ├── region_radius_v1/  # Lịch sử: 520 vùng, thí nghiệm bán kính riêng
 │   │   │   ├── dataset.csv  # Metadata, nhãn, feature và split đã khóa
 │   │   │   ├── excluded_positives.csv  # Các vùng báo cáo bị loại khi trích GIS/chia tập
@@ -92,6 +121,11 @@ research/
 ├── reports/  # Kiểm toán dữ liệu, GIS và kiểm tra suy luận
 │   ├── cleanup_20261202/  # Biên bản dọn cache và file kiểm tra trùng; không đổi dữ liệu/model
 │   │   └── verification.json  # Danh sách cache đã dọn, số byte và kiểm tra bảo toàn file
+│   ├── date_review_20261202/
+│   │   ├── evidence.json
+│   │   ├── README.md
+│   │   ├── review.csv
+│   │   └── verification.json
 │   ├── fixed5km_v1/  # Kiểm tra suy luận và guard bán kính cố định
 │   │   ├── query_check.csv
 │   │   └── radius_guard_check.csv
@@ -108,6 +142,13 @@ research/
 │   └── README.md
 ├── src/  # Mã nguồn package nghiên cứu
 │   ├── landslide_research/  # Package GIS, dữ liệu, model và CLI
+│   │   ├── __pycache__/
+│   │   │   ├── __init__.cpython-312.pyc
+│   │   │   ├── data.cpython-312.pyc
+│   │   │   ├── gis.cpython-312.pyc
+│   │   │   ├── model.cpython-312.pyc
+│   │   │   ├── regions.cpython-312.pyc
+│   │   │   └── schema.cpython-312.pyc
 │   │   ├── __init__.py  # Khai báo package
 │   │   ├── cli.py  # Các lệnh CLI pipeline tại điểm
 │   │   ├── data.py  # Inventory, chia tập và đối chứng của pipeline tại điểm
@@ -125,17 +166,20 @@ research/
 ├── README.md  # Tổng quan và bản kiểm kê toàn bộ thư mục này
 ├── region_experiment.py  # CLI v2: lọc bất định theo biến bán kính; prepare/train/predict
 ├── requirements-qgis.txt  # Phiên bản thư viện ML/kiểm thử dùng cùng Python QGIS
+├── review_inventory_dates.py
 ├── run.ps1  # Wrapper PowerShell cho pipeline tại điểm và kiểm thử
 └── run.py  # Điểm vào pipeline tại điểm; nạp src và .deps
 ```
 
 <details>
-<summary>Cây đầy đủ .deps/ — 1,767 file thư viện cục bộ (bấm để mở)</summary>
+<summary>Cây đầy đủ .deps/ — 2,033 file thư viện cục bộ (bấm để mở)</summary>
 
 Thư viện phục vụ môi trường Python/ML; không phải dữ liệu nghiên cứu. Danh sách dưới đây liệt kê từng file, không rút gọn.
 
 ```text
 research/.deps/
+├── __pycache__/
+│   └── threadpoolctl.cpython-312.pyc
 ├── _pytest/
 │   ├── _code/
 │   │   ├── __init__.py
@@ -228,6 +272,9 @@ research/.deps/
 │   ├── pygmentize.exe
 │   └── pytest.exe
 ├── cloudpickle/
+│   ├── __pycache__/
+│   │   ├── __init__.cpython-312.pyc
+│   │   └── cloudpickle.cpython-312.pyc
 │   ├── __init__.py
 │   ├── cloudpickle.py
 │   └── cloudpickle_fast.py
@@ -278,9 +325,50 @@ research/.deps/
 │   ├── top_level.txt
 │   └── WHEEL
 ├── joblib/
+│   ├── __pycache__/
+│   │   ├── __init__.cpython-312.pyc
+│   │   ├── _cloudpickle_wrapper.cpython-312.pyc
+│   │   ├── _memmapping_reducer.cpython-312.pyc
+│   │   ├── _multiprocessing_helpers.cpython-312.pyc
+│   │   ├── _parallel_backends.cpython-312.pyc
+│   │   ├── _store_backends.cpython-312.pyc
+│   │   ├── _utils.cpython-312.pyc
+│   │   ├── backports.cpython-312.pyc
+│   │   ├── compressor.cpython-312.pyc
+│   │   ├── disk.cpython-312.pyc
+│   │   ├── executor.cpython-312.pyc
+│   │   ├── func_inspect.cpython-312.pyc
+│   │   ├── hashing.cpython-312.pyc
+│   │   ├── logger.cpython-312.pyc
+│   │   ├── memory.cpython-312.pyc
+│   │   ├── numpy_pickle.cpython-312.pyc
+│   │   ├── numpy_pickle_compat.cpython-312.pyc
+│   │   ├── numpy_pickle_utils.cpython-312.pyc
+│   │   ├── parallel.cpython-312.pyc
+│   │   └── pool.cpython-312.pyc
 │   ├── externals/
+│   │   ├── __pycache__/
+│   │   │   └── __init__.cpython-312.pyc
 │   │   ├── loky/
+│   │   │   ├── __pycache__/
+│   │   │   │   ├── __init__.cpython-312.pyc
+│   │   │   │   ├── _base.cpython-312.pyc
+│   │   │   │   ├── cloudpickle_wrapper.cpython-312.pyc
+│   │   │   │   ├── initializers.cpython-312.pyc
+│   │   │   │   ├── process_executor.cpython-312.pyc
+│   │   │   │   └── reusable_executor.cpython-312.pyc
 │   │   │   ├── backend/
+│   │   │   │   ├── __pycache__/
+│   │   │   │   │   ├── __init__.cpython-312.pyc
+│   │   │   │   │   ├── _win_reduction.cpython-312.pyc
+│   │   │   │   │   ├── context.cpython-312.pyc
+│   │   │   │   │   ├── process.cpython-312.pyc
+│   │   │   │   │   ├── queues.cpython-312.pyc
+│   │   │   │   │   ├── reduction.cpython-312.pyc
+│   │   │   │   │   ├── resource_tracker.cpython-312.pyc
+│   │   │   │   │   ├── spawn.cpython-312.pyc
+│   │   │   │   │   ├── stdlib_py314_resource_tracker.cpython-312.pyc
+│   │   │   │   │   └── utils.cpython-312.pyc
 │   │   │   │   ├── __init__.py
 │   │   │   │   ├── _posix_reduction.py
 │   │   │   │   ├── _win_reduction.py
@@ -872,16 +960,31 @@ research/.deps/
 │   │   ├── msvcp140.dll
 │   │   └── vcomp140.dll
 │   ├── __check_build/
+│   │   ├── __pycache__/
+│   │   │   └── __init__.cpython-312.pyc
 │   │   ├── __init__.py
 │   │   ├── _check_build.cp312-win_amd64.lib
 │   │   ├── _check_build.cp312-win_amd64.pyd
 │   │   ├── _check_build.pyx
 │   │   └── meson.build
+│   ├── __pycache__/
+│   │   ├── __init__.cpython-312.pyc
+│   │   ├── _config.cpython-312.pyc
+│   │   ├── _distributor_init.cpython-312.pyc
+│   │   ├── base.cpython-312.pyc
+│   │   ├── discriminant_analysis.cpython-312.pyc
+│   │   ├── dummy.cpython-312.pyc
+│   │   ├── exceptions.cpython-312.pyc
+│   │   └── pipeline.cpython-312.pyc
 │   ├── _build_utils/
 │   │   ├── __init__.py
 │   │   ├── tempita.py
 │   │   └── version.py
 │   ├── _loss/
+│   │   ├── __pycache__/
+│   │   │   ├── __init__.cpython-312.pyc
+│   │   │   ├── link.cpython-312.pyc
+│   │   │   └── loss.cpython-312.pyc
 │   │   ├── tests/
 │   │   │   ├── __init__.py
 │   │   │   ├── test_link.py
@@ -895,6 +998,14 @@ research/.deps/
 │   │   ├── loss.py
 │   │   └── meson.build
 │   ├── callback/
+│   │   ├── __pycache__/
+│   │   │   ├── __init__.cpython-312.pyc
+│   │   │   ├── _base.cpython-312.pyc
+│   │   │   ├── _callback_context.cpython-312.pyc
+│   │   │   ├── _callback_support.cpython-312.pyc
+│   │   │   ├── _progressbar.cpython-312.pyc
+│   │   │   ├── _scoring_monitor.cpython-312.pyc
+│   │   │   └── _transport.cpython-312.pyc
 │   │   ├── tests/
 │   │   │   ├── __init__.py
 │   │   │   ├── _utils.py
@@ -978,6 +1089,10 @@ research/.deps/
 │   │   ├── _spectral.py
 │   │   └── meson.build
 │   ├── compose/
+│   │   ├── __pycache__/
+│   │   │   ├── __init__.cpython-312.pyc
+│   │   │   ├── _column_transformer.cpython-312.pyc
+│   │   │   └── _target.cpython-312.pyc
 │   │   ├── tests/
 │   │   │   ├── __init__.py
 │   │   │   ├── test_column_transformer.py
@@ -986,6 +1101,13 @@ research/.deps/
 │   │   ├── _column_transformer.py
 │   │   └── _target.py
 │   ├── covariance/
+│   │   ├── __pycache__/
+│   │   │   ├── __init__.cpython-312.pyc
+│   │   │   ├── _elliptic_envelope.cpython-312.pyc
+│   │   │   ├── _empirical_covariance.cpython-312.pyc
+│   │   │   ├── _graph_lasso.cpython-312.pyc
+│   │   │   ├── _robust_covariance.cpython-312.pyc
+│   │   │   └── _shrunk_covariance.cpython-312.pyc
 │   │   ├── tests/
 │   │   │   ├── __init__.py
 │   │   │   ├── test_covariance.py
@@ -1187,6 +1309,19 @@ research/.deps/
 │   │   ├── _twenty_newsgroups.py
 │   │   └── meson.build
 │   ├── decomposition/
+│   │   ├── __pycache__/
+│   │   │   ├── __init__.cpython-312.pyc
+│   │   │   ├── _base.cpython-312.pyc
+│   │   │   ├── _dict_learning.cpython-312.pyc
+│   │   │   ├── _factor_analysis.cpython-312.pyc
+│   │   │   ├── _fastica.cpython-312.pyc
+│   │   │   ├── _incremental_pca.cpython-312.pyc
+│   │   │   ├── _kernel_pca.cpython-312.pyc
+│   │   │   ├── _lda.cpython-312.pyc
+│   │   │   ├── _nmf.cpython-312.pyc
+│   │   │   ├── _pca.cpython-312.pyc
+│   │   │   ├── _sparse_pca.cpython-312.pyc
+│   │   │   └── _truncated_svd.cpython-312.pyc
 │   │   ├── tests/
 │   │   │   ├── __init__.py
 │   │   │   ├── test_dict_learning.py
@@ -1219,7 +1354,24 @@ research/.deps/
 │   │   ├── _truncated_svd.py
 │   │   └── meson.build
 │   ├── ensemble/
+│   │   ├── __pycache__/
+│   │   │   ├── __init__.cpython-312.pyc
+│   │   │   ├── _bagging.cpython-312.pyc
+│   │   │   ├── _base.cpython-312.pyc
+│   │   │   ├── _bootstrap.cpython-312.pyc
+│   │   │   ├── _forest.cpython-312.pyc
+│   │   │   ├── _gb.cpython-312.pyc
+│   │   │   ├── _iforest.cpython-312.pyc
+│   │   │   ├── _stacking.cpython-312.pyc
+│   │   │   ├── _voting.cpython-312.pyc
+│   │   │   └── _weight_boosting.cpython-312.pyc
 │   │   ├── _hist_gradient_boosting/
+│   │   │   ├── __pycache__/
+│   │   │   │   ├── __init__.cpython-312.pyc
+│   │   │   │   ├── binning.cpython-312.pyc
+│   │   │   │   ├── gradient_boosting.cpython-312.pyc
+│   │   │   │   ├── grower.cpython-312.pyc
+│   │   │   │   └── predictor.cpython-312.pyc
 │   │   │   ├── tests/
 │   │   │   │   ├── __init__.py
 │   │   │   │   ├── test_binning.py
@@ -1294,9 +1446,18 @@ research/.deps/
 │   │   ├── enable_hist_gradient_boosting.py
 │   │   └── enable_iterative_imputer.py
 │   ├── externals/
+│   │   ├── __pycache__/
+│   │   │   ├── __init__.cpython-312.pyc
+│   │   │   └── _array_api_compat_vendor.cpython-312.pyc
 │   │   ├── _numpydoc/
+│   │   │   ├── __pycache__/
+│   │   │   │   └── docscrape.cpython-312.pyc
 │   │   │   └── docscrape.py
 │   │   ├── _packaging/
+│   │   │   ├── __pycache__/
+│   │   │   │   ├── __init__.cpython-312.pyc
+│   │   │   │   ├── _structures.cpython-312.pyc
+│   │   │   │   └── version.cpython-312.pyc
 │   │   │   ├── __init__.py
 │   │   │   ├── _structures.py
 │   │   │   └── version.py
@@ -1308,7 +1469,17 @@ research/.deps/
 │   │   │   │   └── __init__.py
 │   │   │   └── __init__.py
 │   │   ├── array_api_compat/
+│   │   │   ├── __pycache__/
+│   │   │   │   ├── __init__.cpython-312.pyc
+│   │   │   │   └── _internal.cpython-312.pyc
 │   │   │   ├── common/
+│   │   │   │   ├── __pycache__/
+│   │   │   │   │   ├── __init__.cpython-312.pyc
+│   │   │   │   │   ├── _aliases.cpython-312.pyc
+│   │   │   │   │   ├── _fft.cpython-312.pyc
+│   │   │   │   │   ├── _helpers.cpython-312.pyc
+│   │   │   │   │   ├── _linalg.cpython-312.pyc
+│   │   │   │   │   └── _typing.cpython-312.pyc
 │   │   │   │   ├── __init__.py
 │   │   │   │   ├── _aliases.py
 │   │   │   │   ├── _fft.py
@@ -1331,6 +1502,13 @@ research/.deps/
 │   │   │   │   │   └── linalg.py
 │   │   │   │   └── __init__.py
 │   │   │   ├── numpy/
+│   │   │   │   ├── __pycache__/
+│   │   │   │   │   ├── __init__.cpython-312.pyc
+│   │   │   │   │   ├── _aliases.cpython-312.pyc
+│   │   │   │   │   ├── _info.cpython-312.pyc
+│   │   │   │   │   ├── _typing.cpython-312.pyc
+│   │   │   │   │   ├── fft.cpython-312.pyc
+│   │   │   │   │   └── linalg.cpython-312.pyc
 │   │   │   │   ├── __init__.py
 │   │   │   │   ├── _aliases.py
 │   │   │   │   ├── _info.py
@@ -1350,7 +1528,32 @@ research/.deps/
 │   │   │   ├── py.typed
 │   │   │   └── README.md
 │   │   ├── array_api_extra/
+│   │   │   ├── __pycache__/
+│   │   │   │   ├── __init__.cpython-312.pyc
+│   │   │   │   ├── _at.cpython-312.pyc
+│   │   │   │   ├── _creation.cpython-312.pyc
+│   │   │   │   ├── _elementwise.cpython-312.pyc
+│   │   │   │   ├── _indexing.cpython-312.pyc
+│   │   │   │   ├── _lazy.cpython-312.pyc
+│   │   │   │   ├── _linalg.cpython-312.pyc
+│   │   │   │   ├── _manipulation.cpython-312.pyc
+│   │   │   │   ├── _searching.cpython-312.pyc
+│   │   │   │   ├── _set.cpython-312.pyc
+│   │   │   │   ├── _sorting.cpython-312.pyc
+│   │   │   │   └── _statistical.cpython-312.pyc
 │   │   │   ├── _agnostic/
+│   │   │   │   ├── __pycache__/
+│   │   │   │   │   ├── __init__.cpython-312.pyc
+│   │   │   │   │   ├── _creation.cpython-312.pyc
+│   │   │   │   │   ├── _elementwise.cpython-312.pyc
+│   │   │   │   │   ├── _indexing.cpython-312.pyc
+│   │   │   │   │   ├── _inspection.cpython-312.pyc
+│   │   │   │   │   ├── _linalg.cpython-312.pyc
+│   │   │   │   │   ├── _manipulation.cpython-312.pyc
+│   │   │   │   │   ├── _searching.cpython-312.pyc
+│   │   │   │   │   ├── _set.cpython-312.pyc
+│   │   │   │   │   ├── _sorting.cpython-312.pyc
+│   │   │   │   │   └── _statistical.cpython-312.pyc
 │   │   │   │   ├── __init__.py
 │   │   │   │   ├── _creation.py
 │   │   │   │   ├── _elementwise.py
@@ -1363,6 +1566,11 @@ research/.deps/
 │   │   │   │   ├── _sorting.py
 │   │   │   │   └── _statistical.py
 │   │   │   ├── _lib/
+│   │   │   │   ├── __pycache__/
+│   │   │   │   │   ├── __init__.cpython-312.pyc
+│   │   │   │   │   ├── _compat.cpython-312.pyc
+│   │   │   │   │   ├── _helpers.cpython-312.pyc
+│   │   │   │   │   └── _typing.cpython-312.pyc
 │   │   │   │   ├── __init__.py
 │   │   │   │   ├── _backends.py
 │   │   │   │   ├── _compat.py
@@ -1372,6 +1580,9 @@ research/.deps/
 │   │   │   │   ├── _typing.py
 │   │   │   │   └── _typing.pyi
 │   │   │   ├── testing/
+│   │   │   │   ├── __pycache__/
+│   │   │   │   │   ├── __init__.cpython-312.pyc
+│   │   │   │   │   └── _testing.cpython-312.pyc
 │   │   │   │   ├── __init__.py
 │   │   │   │   └── _testing.py
 │   │   │   ├── __init__.py
@@ -1448,6 +1659,10 @@ research/.deps/
 │   │   ├── _gpr.py
 │   │   └── kernels.py
 │   ├── impute/
+│   │   ├── __pycache__/
+│   │   │   ├── __init__.cpython-312.pyc
+│   │   │   ├── _base.cpython-312.pyc
+│   │   │   └── _knn.cpython-312.pyc
 │   │   ├── tests/
 │   │   │   ├── __init__.py
 │   │   │   ├── test_base.py
@@ -1477,7 +1692,29 @@ research/.deps/
 │   │   ├── _pd_utils.py
 │   │   └── _permutation_importance.py
 │   ├── linear_model/
+│   │   ├── __pycache__/
+│   │   │   ├── __init__.cpython-312.pyc
+│   │   │   ├── _base.cpython-312.pyc
+│   │   │   ├── _bayes.cpython-312.pyc
+│   │   │   ├── _coordinate_descent.cpython-312.pyc
+│   │   │   ├── _huber.cpython-312.pyc
+│   │   │   ├── _least_angle.cpython-312.pyc
+│   │   │   ├── _linear_loss.cpython-312.pyc
+│   │   │   ├── _logistic.cpython-312.pyc
+│   │   │   ├── _omp.cpython-312.pyc
+│   │   │   ├── _passive_aggressive.cpython-312.pyc
+│   │   │   ├── _perceptron.cpython-312.pyc
+│   │   │   ├── _quantile.cpython-312.pyc
+│   │   │   ├── _ransac.cpython-312.pyc
+│   │   │   ├── _ridge.cpython-312.pyc
+│   │   │   ├── _sag.cpython-312.pyc
+│   │   │   ├── _stochastic_gradient.cpython-312.pyc
+│   │   │   └── _theil_sen.cpython-312.pyc
 │   │   ├── _glm/
+│   │   │   ├── __pycache__/
+│   │   │   │   ├── __init__.cpython-312.pyc
+│   │   │   │   ├── _newton_solver.cpython-312.pyc
+│   │   │   │   └── glm.cpython-312.pyc
 │   │   │   ├── tests/
 │   │   │   │   ├── __init__.py
 │   │   │   │   └── test_glm.py
@@ -1555,7 +1792,18 @@ research/.deps/
 │   │   ├── _utils.pyx
 │   │   └── meson.build
 │   ├── metrics/
+│   │   ├── __pycache__/
+│   │   │   ├── __init__.cpython-312.pyc
+│   │   │   ├── _base.cpython-312.pyc
+│   │   │   ├── _classification.cpython-312.pyc
+│   │   │   ├── _ranking.cpython-312.pyc
+│   │   │   ├── _regression.cpython-312.pyc
+│   │   │   ├── _scorer.cpython-312.pyc
+│   │   │   └── pairwise.cpython-312.pyc
 │   │   ├── _pairwise_distances_reduction/
+│   │   │   ├── __pycache__/
+│   │   │   │   ├── __init__.cpython-312.pyc
+│   │   │   │   └── _dispatcher.cpython-312.pyc
 │   │   │   ├── __init__.py
 │   │   │   ├── _argkmin.cp312-win_amd64.lib
 │   │   │   ├── _argkmin.cp312-win_amd64.pyd
@@ -1587,6 +1835,13 @@ research/.deps/
 │   │   │   ├── _radius_neighbors_classmode.pyx.tp
 │   │   │   └── meson.build
 │   │   ├── _plot/
+│   │   │   ├── __pycache__/
+│   │   │   │   ├── __init__.cpython-312.pyc
+│   │   │   │   ├── confusion_matrix.cpython-312.pyc
+│   │   │   │   ├── det_curve.cpython-312.pyc
+│   │   │   │   ├── precision_recall_curve.cpython-312.pyc
+│   │   │   │   ├── regression.cpython-312.pyc
+│   │   │   │   └── roc_curve.cpython-312.pyc
 │   │   │   ├── tests/
 │   │   │   │   ├── __init__.py
 │   │   │   │   ├── test_common_curve_display.py
@@ -1602,6 +1857,11 @@ research/.deps/
 │   │   │   ├── regression.py
 │   │   │   └── roc_curve.py
 │   │   ├── cluster/
+│   │   │   ├── __pycache__/
+│   │   │   │   ├── __init__.cpython-312.pyc
+│   │   │   │   ├── _bicluster.cpython-312.pyc
+│   │   │   │   ├── _supervised.cpython-312.pyc
+│   │   │   │   └── _unsupervised.cpython-312.pyc
 │   │   │   ├── tests/
 │   │   │   │   ├── __init__.py
 │   │   │   │   ├── test_bicluster.py
@@ -1653,6 +1913,13 @@ research/.deps/
 │   │   ├── _bayesian_mixture.py
 │   │   └── _gaussian_mixture.py
 │   ├── model_selection/
+│   │   ├── __pycache__/
+│   │   │   ├── __init__.cpython-312.pyc
+│   │   │   ├── _classification_threshold.cpython-312.pyc
+│   │   │   ├── _plot.cpython-312.pyc
+│   │   │   ├── _search.cpython-312.pyc
+│   │   │   ├── _split.cpython-312.pyc
+│   │   │   └── _validation.cpython-312.pyc
 │   │   ├── tests/
 │   │   │   ├── __init__.py
 │   │   │   ├── common.py
@@ -1670,6 +1937,17 @@ research/.deps/
 │   │   ├── _split.py
 │   │   └── _validation.py
 │   ├── neighbors/
+│   │   ├── __pycache__/
+│   │   │   ├── __init__.cpython-312.pyc
+│   │   │   ├── _base.cpython-312.pyc
+│   │   │   ├── _classification.cpython-312.pyc
+│   │   │   ├── _graph.cpython-312.pyc
+│   │   │   ├── _kde.cpython-312.pyc
+│   │   │   ├── _lof.cpython-312.pyc
+│   │   │   ├── _nca.cpython-312.pyc
+│   │   │   ├── _nearest_centroid.cpython-312.pyc
+│   │   │   ├── _regression.cpython-312.pyc
+│   │   │   └── _unsupervised.cpython-312.pyc
 │   │   ├── tests/
 │   │   │   ├── __init__.py
 │   │   │   ├── test_ball_tree.py
@@ -1710,6 +1988,12 @@ research/.deps/
 │   │   ├── _unsupervised.py
 │   │   └── meson.build
 │   ├── neural_network/
+│   │   ├── __pycache__/
+│   │   │   ├── __init__.cpython-312.pyc
+│   │   │   ├── _base.cpython-312.pyc
+│   │   │   ├── _multilayer_perceptron.cpython-312.pyc
+│   │   │   ├── _rbm.cpython-312.pyc
+│   │   │   └── _stochastic_optimizers.cpython-312.pyc
 │   │   ├── tests/
 │   │   │   ├── __init__.py
 │   │   │   ├── test_base.py
@@ -1722,6 +2006,15 @@ research/.deps/
 │   │   ├── _rbm.py
 │   │   └── _stochastic_optimizers.py
 │   ├── preprocessing/
+│   │   ├── __pycache__/
+│   │   │   ├── __init__.cpython-312.pyc
+│   │   │   ├── _data.cpython-312.pyc
+│   │   │   ├── _discretization.cpython-312.pyc
+│   │   │   ├── _encoders.cpython-312.pyc
+│   │   │   ├── _function_transformer.cpython-312.pyc
+│   │   │   ├── _label.cpython-312.pyc
+│   │   │   ├── _polynomial.cpython-312.pyc
+│   │   │   └── _target_encoder.cpython-312.pyc
 │   │   ├── tests/
 │   │   │   ├── __init__.py
 │   │   │   ├── test_common.py
@@ -1756,6 +2049,11 @@ research/.deps/
 │   │   ├── _label_propagation.py
 │   │   └── _self_training.py
 │   ├── svm/
+│   │   ├── __pycache__/
+│   │   │   ├── __init__.cpython-312.pyc
+│   │   │   ├── _base.cpython-312.pyc
+│   │   │   ├── _bounds.cpython-312.pyc
+│   │   │   └── _classes.cpython-312.pyc
 │   │   ├── src/
 │   │   │   ├── liblinear/
 │   │   │   │   ├── _cython_blas_helpers.h
@@ -1828,6 +2126,11 @@ research/.deps/
 │   │   ├── test_public_functions.py
 │   │   └── test_random_projection.py
 │   ├── tree/
+│   │   ├── __pycache__/
+│   │   │   ├── __init__.cpython-312.pyc
+│   │   │   ├── _classes.cpython-312.pyc
+│   │   │   ├── _export.cpython-312.pyc
+│   │   │   └── _reingold_tilford.cpython-312.pyc
 │   │   ├── tests/
 │   │   │   ├── __init__.py
 │   │   │   ├── test_export.py
@@ -1863,7 +2166,52 @@ research/.deps/
 │   │   ├── _utils.pyx
 │   │   └── meson.build
 │   ├── utils/
+│   │   ├── __pycache__/
+│   │   │   ├── __init__.cpython-312.pyc
+│   │   │   ├── _arpack.cpython-312.pyc
+│   │   │   ├── _array_api.cpython-312.pyc
+│   │   │   ├── _available_if.cpython-312.pyc
+│   │   │   ├── _bunch.cpython-312.pyc
+│   │   │   ├── _chunking.cpython-312.pyc
+│   │   │   ├── _dataframe.cpython-312.pyc
+│   │   │   ├── _encode.cpython-312.pyc
+│   │   │   ├── _indexing.cpython-312.pyc
+│   │   │   ├── _mask.cpython-312.pyc
+│   │   │   ├── _metadata_requests.cpython-312.pyc
+│   │   │   ├── _missing.cpython-312.pyc
+│   │   │   ├── _optional_dependencies.cpython-312.pyc
+│   │   │   ├── _param_validation.cpython-312.pyc
+│   │   │   ├── _plotting.cpython-312.pyc
+│   │   │   ├── _response.cpython-312.pyc
+│   │   │   ├── _set_output.cpython-312.pyc
+│   │   │   ├── _show_versions.cpython-312.pyc
+│   │   │   ├── _sparse.cpython-312.pyc
+│   │   │   ├── _tags.cpython-312.pyc
+│   │   │   ├── _unique.cpython-312.pyc
+│   │   │   ├── _user_interface.cpython-312.pyc
+│   │   │   ├── class_weight.cpython-312.pyc
+│   │   │   ├── deprecation.cpython-312.pyc
+│   │   │   ├── discovery.cpython-312.pyc
+│   │   │   ├── extmath.cpython-312.pyc
+│   │   │   ├── fixes.cpython-312.pyc
+│   │   │   ├── metadata_routing.cpython-312.pyc
+│   │   │   ├── metaestimators.cpython-312.pyc
+│   │   │   ├── multiclass.cpython-312.pyc
+│   │   │   ├── optimize.cpython-312.pyc
+│   │   │   ├── parallel.cpython-312.pyc
+│   │   │   ├── random.cpython-312.pyc
+│   │   │   ├── sparsefuncs.cpython-312.pyc
+│   │   │   ├── stats.cpython-312.pyc
+│   │   │   └── validation.cpython-312.pyc
 │   │   ├── _repr_html/
+│   │   │   ├── __pycache__/
+│   │   │   │   ├── __init__.cpython-312.pyc
+│   │   │   │   ├── base.cpython-312.pyc
+│   │   │   │   ├── common.cpython-312.pyc
+│   │   │   │   ├── estimator.cpython-312.pyc
+│   │   │   │   ├── features.cpython-312.pyc
+│   │   │   │   ├── fitted_attributes.cpython-312.pyc
+│   │   │   │   └── params.cpython-312.pyc
 │   │   │   ├── tests/
 │   │   │   │   ├── __init__.py
 │   │   │   │   ├── test_attributes.py

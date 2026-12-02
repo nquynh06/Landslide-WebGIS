@@ -4,6 +4,8 @@ Tài liệu này hướng dẫn bạn tự chạy. Việc cập nhật code/tài
 
 **Trạng thái code hiện tại:** `prepare` tự chuẩn hóa ngày và xử lý GIS. `train` và `predict` vẫn dùng **47 feature GIS**, chưa có lượng mưa hoặc API thời tiết. Các cột ngày mới là metadata để kiểm tra và phục vụ bước ghép mưa sau này; model hiện tại chưa dự báo theo thời hạn 24 giờ.
 
+**Bản ngày đã đối chiếu nguồn ngày 02/12/2026:** `data/processed/r3500_dates_reviewed_v1/` đã có sẵn 190 hàng, giữ nguyên GIS/split của `r3500_dates_v1` và bổ sung căn cứ ngày. Khi làm tiếp trên bản này, đặt `$RunId = 'r3500_dates_reviewed_v1'`, đặt lại ba biến thư mục theo bước 2 rồi đi thẳng tới bước 4; **không chạy prepare lại vào thư mục đó**. Xem [kết quả rà ngày](reports/date_review_20261202/README.md). Bản này chưa được train trong đợt rà ngày.
+
 Chạy lần lượt các bước bên dưới. Dừng sau bước 4 nếu bạn chỉ muốn process và kiểm tra dữ liệu; bước 5 là lệnh train riêng do bạn chủ động chạy.
 
 ## 1. Một biến điều khiển lọc nguồn và bán kính GIS
@@ -118,6 +120,8 @@ Ví dụ:
 Đối chứng hiện là đối chứng không gian nên các mốc ngày để trống, trạng thái `not_assigned_control`, `event_date_daily_eligible=False`. Code không sao chép ngày của mẫu dương sang đối chứng.
 
 Dataset đã tạo trước khi thêm code ngày sẽ không tự có cột mới. Nếu muốn có đầy đủ CSV và manifest theo code hiện tại, chạy lại `prepare` vào thư mục phiên bản mới; không sửa trực tiếp `dataset.csv` đã khóa vì sẽ làm sai checksum.
+
+Riêng bản `r3500_dates_reviewed_v1` đã có hiệu chỉnh từ nguồn ngoài parser: 49/95 mẫu dương đủ rõ ngày, so với 45/95 trước rà. Bản interim `data/interim/inventory_5km_dates_reviewed_20261202.csv` có đủ 423 hàng và trường căn cứ để ghép theo ID. `prepare` hiện parse lại thời gian gốc, chưa tự áp dụng các hiệu chỉnh từ bản interim này; dùng trực tiếp các cột ngày của bản reviewed khi ghép mưa. `source_published_date` là ngày đăng, `event_date_candidates` là các cách hiểu/đợt riêng, không dùng hai cột này làm ngày sự kiện mặc định.
 
 ## 4. Kiểm tra kết quả process trước khi train
 
@@ -242,13 +246,78 @@ Nhóm test này kiểm tra ngưỡng nghiêm ngặt, dữ liệu bất định l
 
 CLI tại điểm cũ qua `run.ps1` vẫn có schema 37 chiều và các kiểm tra duyệt tại điểm; không dùng lẫn với `region_experiment.py` ở trên.
 
-## 9. Nếu bổ sung lượng mưa dự báo sau bước process
+## 9. Bổ sung mưa CMORPH sau khi process và review ngày
 
-Bạn có thể chạy `prepare` trước để có GIS và ngày chuẩn hóa, rồi dừng sau bước 4. Quy trình ghép mưa **chưa được triển khai** trong CLI hiện tại. Trước khi train phiên bản có mưa cần:
+Đã có lệnh riêng `cmorph_rainfall.py`, chạy bằng QGIS Python; dùng các thư viện có sẵn trong QGIS, không cần setup thêm. Không chạy lại `prepare` trên bản reviewed vì sẽ parse lại ngày từ `reported_time` và mất lựa chọn ngày đã review.
 
-1. Rà soát ngày của mẫu dương, xác định thời điểm đưa ra dự báo và cửa sổ mục tiêu, ví dụ 24 giờ tiếp theo.
-2. Gán thời điểm cho đối chứng theo protocol phù hợp; đối chứng hiện tại chưa có ngày.
-3. Lấy bản dự báo thời tiết có sẵn tại thời điểm đó, ghép lượng mưa cho đúng vùng và đúng cửa sổ; lưu thành phiên bản dataset mới kèm manifest.
-4. Bổ sung feature mưa vào code train/predict và kiểm tra theo thời gian lẫn không gian trước khi dùng cho ứng dụng.
+Chạy từ `research/`, sau khi đặt `$RegionalPython` như phần đầu:
 
-Chỉ thêm cột mưa vào CSV sẽ chưa làm model học mưa vì code hiện vẫn chọn cố định 47 feature GIS. Không sửa CSV đã khóa rồi dùng lại manifest cũ. Bán kính 3500 m là phạm vi không gian; thời hạn 24 giờ là cửa sổ thời gian, hai thông số độc lập.
+```powershell
+& $RegionalPython -B cmorph_rainfall.py `
+    --input data/processed/r3500_dates_reviewed_v1 `
+    --output data/processed/r3500_cmorph_v1 `
+    --cache data/raw/rainfall/cmorph `
+    --daily data/interim/cmorph_daily_regions.csv `
+    --workers 4
+```
+
+Lệnh kiểm tra checksum nguồn rồi ghép các mẫu dương có một ngày hoặc khoảng ngày đóng với đối chứng trong **cùng split**, một-một, seed cố định. Đối chứng giữ nguyên `event_date_*` để trống; các cột `rainfall_date_start/end`, `rainfall_pair_id`, `rainfall_date_method` lưu cửa sổ mưa được gán. `supp-db-013` và đối chứng dư không đi vào tập mưa nhưng có trong bảng loại. Không đổi tọa độ, bán kính hoặc split của hàng được giữ.
+
+Nguồn là CMORPH V1.0 ADJ 8 km/30 phút từ [GDEX d502002](https://gdex.ucar.edu/datasets/d502002/), DOI `10.5065/0EFN-KZ90`. Tải file giờ qua OSDF/mirror GDEX, đọc hai bước thời gian từ metadata, áp dụng scale/missing value và trích **nguyên ô lưới gốc** giao vùng nghiên cứu. Cache chỉ lưu lát `.npz` đã giải mã, không giữ toàn cầu trên đĩa; checksum file nguồn đầy đủ và checksum lát lưu trong nhật ký. Lượt tải toàn bộ có thể vài GB, cache nhỏ hơn nhiều. THREDDS NCSS đã được thử nhưng phản hồi quá chậm khi lấy nhiều giờ; không đổi sang sản phẩm mưa khác để lấp ngày thiếu.
+
+Mỗi hình tròn 3500 m lấy trung bình mưa theo diện tích giao với ô CMORPH, tính trong UTM48. Tổng hợp 48 bước nửa giờ thành ngày **UTC+7, 00:00–24:00**: cường độ `mm/giờ` nhân 0,5 giờ rồi cộng. Nếu ngày có bất kỳ bước/ô giao bị thiếu thì ngày đó để thiếu, không điền 0 hay chia lại trọng số bỏ ô thiếu. `rain_24h_mm` là tổng ngày nếu biết một ngày; nếu là khoảng ngày/tháng thì là trung bình các tổng ngày trong khoảng, tính cả hai đầu. Đây là nhãn thời gian bất định, không khẳng định ngày khởi phát chính xác.
+
+Chỉ giữ **cả cặp dương–đối chứng đầy đủ mưa** trong `dataset.csv`; cặp thiếu vẫn lưu bảng kiểm tra. Các cột `rainfall_days_expected/complete`, `rainfall_time_coverage` ghi số ngày đầy đủ trên số ngày kỳ vọng; độ phủ nửa giờ chi tiết nằm trong bảng ngày.
+
+```text
+data/raw/rainfall/cmorph/subset_<request-hash>/
+    request.json, job.json, CMORPH_*.npz
+data/interim/cmorph_daily_regions.csv
+data/processed/r3500_cmorph_v1/
+    dataset.csv                 # GIS gốc + rain_24h_mm + metadata mưa
+    paired_candidates.csv       # Mọi cặp trước kiểm tra đủ mưa
+    excluded_rows.csv           # Mẫu thời gian lỗi/dư đối chứng/cặp thiếu mưa
+    cmorph_daily_regions.csv    # Mưa từng ngày tại từng vùng + độ phủ nửa giờ
+    source_files.csv            # URL, checksum nguồn/cache, lỗi tải từng giờ
+    rainfall_report.json       # Số cặp giữ/loại và phân bố split/nhãn
+    manifest.json, README.md
+```
+
+Nếu mạng ngắt trước khi có thư mục output, chạy lại cùng lệnh để dùng cache và tải các giờ còn thiếu. Nếu output đã tồn tại, chọn **RunId mới và đường dẫn `--daily` mới**; lệnh từ chối ghi đè. Đọc `rainfall_report.json` và `source_files.csv` trước khi dùng, nhất là thời điểm mới mà nguồn chưa có dữ liệu.
+
+Schema mưa là `regional-cmorph-v1`, có **48 biến: 47 GIS + `rain_24h_mm`**. `region_experiment.py train` tự chọn đúng danh sách và thứ tự feature từ hai schema được hỗ trợ; bộ GIS `regional-fixed-radius-v2` vẫn dùng 47 biến. Với bộ CMORPH, coverage/quy tắc lọc được đọc từ manifest GIS cha, kiểm tra khớp bán kính/fingerprint/nguồn. Cột mưa phải hữu hạn và không âm; thiếu cột hoặc thiếu giá trị thì dừng trước khi fit, không điền 0. Schema và danh sách đủ 48 biến được lưu vào mọi bundle và `feature_schema.json`.
+
+Sau khi kiểm tra báo cáo mưa, **bạn tự chạy train** từ `research/`:
+
+```powershell
+& $RegionalPython -B region_experiment.py train `
+    --dataset data/processed/r3500_cmorph_v1 `
+    --output models/r3500_cmorph_v1 `
+    --reports reports/r3500_cmorph_v1
+```
+
+Lệnh vẫn fit Dummy/Logistic Regression/Random Forest chỉ trên train, chọn model và ngưỡng bằng validation rồi mới chấm test. Dùng thư mục model/reports mới nếu đã tồn tại. Đợt cập nhật trainer chỉ kiểm thử dữ liệu tạm và kiểm tra chỉ đọc trên dataset thật, **chưa chạy train trên inventory**.
+
+Model 48 biến cũng được `predict` hỗ trợ. CSV truy vấn phải có lượng mưa cho đúng vùng và kỳ 24 giờ, ví dụ:
+
+```csv
+record_id,longitude,latitude,rain_24h_mm
+query-001,103.5,22.0,50
+```
+
+```powershell
+& $RegionalPython -B region_experiment.py predict `
+    --input data/interim/query_rain.csv `
+    --model models/r3500_cmorph_v1/model.joblib `
+    --output reports/r3500_cmorph_v1/query_predictions.csv
+```
+
+Thiếu cột `rain_24h_mm` sẽ báo lỗi; giá trị trống/âm/vô hạn ở từng hàng trả `prediction_status=invalid_rainfall` và không có điểm dự đoán. Mưa 0 là hợp lệ. Predict trích lại GIS theo bán kính/coverage của model và lấy mưa từ CSV, không tự gọi API thời tiết. Model GIS 47 biến vẫn chỉ cần tọa độ như phần 7. Mưa đầu vào ứng dụng phải có cùng đơn vị, không gian và cửa sổ thời gian; cần kiểm tra theo thời gian và độ lệch giữa CMORPH quan sát với mưa API dự báo. Các cờ `user_reviewed_report_date_assumption` vẫn được giữ để có thể đánh giá riêng các ngày báo cáo dùng làm ngày sự kiện.
+
+Lần chạy đầu ngày 02/12/2026 đã xuất 186 hàng (93 cặp), train/valid/test = 130/20/36. Nguồn có 3.696/3.816 file giờ cần thiết; 120 file thiếu ứng với cửa sổ của `inventory-0307` ngày 21–25/05/2026 nên cả cặp này bị loại, không điền 0. Mẫu khối trượt tái diễn và đối chứng dư nằm trong bảng loại riêng. Các file nguồn reviewed, mọi ô dữ liệu gốc của hàng giữ/loại, split và checksum output đã đối chiếu khớp. Số hàng trên là kết quả của nguồn hiện có; khi bổ sung nguồn/chạy phiên bản mới cần đọc báo cáo mới thay vì mặc định luôn có 186 hàng.
+
+Kiểm tra các phép tính bằng dữ liệu tạm, không tải mạng:
+
+```powershell
+& $RegionalPython -B run.py test -q -k cmorph_rainfall -p no:cacheprovider
+```

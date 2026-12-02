@@ -2,6 +2,14 @@
 
 Lưu các phiên bản dữ liệu đã qua rà soát từ `../interim/`, mẫu đối chứng, thuộc tính GIS và cách chia tập cố định.
 
+## Bản đã đối chiếu ngày với nguồn
+
+`r3500_dates_reviewed_v1/` giữ 190 hàng của `r3500_dates_v1/` (95 dương + 95 đối chứng), bán kính 3500 m và 47 feature GIS. Sau review của người dùng: 69 mẫu dương một ngày và 25 mẫu có khoảng ngày/tháng; một mẫu khối trượt tái diễn `supp-db-013` chỉ giữ cho GIS. Căn cứ và lựa chọn ngày hiện hành nằm trong chính thư mục này; báo cáo/interim trước đó là snapshot lịch sử. Đối chứng gốc vẫn chưa có ngày.
+
+`r3500_cmorph_v1/` là bản dẫn xuất từ reviewed bằng `cmorph_rainfall.py`: 47 GIS + `rain_24h_mm`, giữ cả cặp dương/đối chứng có mưa đầy đủ, không đổi split. Cửa sổ mưa của đối chứng nằm ở `rainfall_date_*`, không sửa ngày sự kiện gốc. Kiểm tra `rainfall_report.json`, `excluded_rows.csv`, `cmorph_daily_regions.csv`, `source_files.csv` và manifest để biết số hàng thực tế. Trainer `region_experiment.py` đã hỗ trợ schema `regional-cmorph-v1`, tự dùng đủ 48 biến; xem [PIPELINE.md](../../PIPELINE.md), phần 9. Chưa chạy train trên inventory có mưa.
+
+Kết quả lần đầu 02/12/2026: **186 hàng, 93 cặp, 48 biến**, train/valid/test 130/20/36. Loại `supp-db-013` và một đối chứng dư theo protocol thời gian; loại `inventory-0307` cùng đối chứng ghép vì thiếu mưa 21–25/05/2026. Các ngày/khoảng tháng khác được giữ. Nguồn reviewed 190 hàng không bị sửa.
+
 Dataset lịch sử `fixed5km_v1/` có 430 vùng (215 báo cáo + 215 đối chứng), mọi vùng đều có bán kính 5000 m. Train/valid/test lần lượt 312/86/32 hàng; coverage tối thiểu 90% trong phần AOI và không chung ô GIS qua ranh tập. Manifest lưu nguồn 503 hàng dùng loại đối chứng, checksum, fingerprint và schema `regional-fixed5km-v1`. `uncertainty_m` giữ làm metadata, không có trong 47 feature. Pilot `region_radius_v1/` là lịch sử bán kính riêng, không dùng cho flow hiện tại. Xem [workflow](../../../docs/ml_training_workflow.md).
 
 CLI tại điểm cũ xuất các bảng CSV feature, positive split, dataset cùng sidecar `.gis.json`, `.regions.json`, `.summary.json`. Các định dạng có thể bổ sung ở bước nghiên cứu đầy đủ:

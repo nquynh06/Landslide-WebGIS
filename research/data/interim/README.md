@@ -2,6 +2,14 @@
 
 Lưu bản làm việc được dẫn xuất từ `../raw/`: làm sạch inventory, định vị, kiểm tra trùng và rà soát chất lượng.
 
+`cmorph_daily_regions.csv` do `cmorph_rainfall.py` xuất: lượng mưa từng ngày UTC+7 theo vùng 3500 m, cùng độ phủ 48 bước nửa giờ. Đây là bảng trung gian để lấy trung bình qua khoảng ngày, không phải bản inventory mới. Đối chứng dùng cửa sổ của mẫu dương ghép trong cùng split; ngày sự kiện gốc không bị sửa. Bản sao bảng này và manifest/nhật ký nguồn nằm trong `processed/r3500_cmorph_v1/`.
+
+## Bản bổ sung ngày đã đối chiếu nguồn
+
+[inventory_5km_dates_reviewed_20261202.csv](inventory_5km_dates_reviewed_20261202.csv) giữ 423 hàng và 64 trường của bản sạch, thêm 6 trường ngày và 7 trường căn cứ (77 cột). Mọi ID đều đối chiếu khớp thời gian/địa điểm/mô tả với raw; không có nghĩa toàn bộ nguồn web đã được mở lại. Rà riêng 50 mẫu dương chưa rõ ngày trong bộ cuối và lưu cả ngày đăng/các khả năng chưa chốt. Bản processed đi kèm là `r3500_dates_reviewed_v1`. CSV gốc được giữ nguyên. Xem [nhật ký và giới hạn](../../reports/date_review_20261202/README.md).
+
+Bản này phục vụ bàn giao và ghép ngày theo ID. `prepare` hiện parse lại `reported_time`, chưa tự giữ các hiệu chỉnh theo nguồn; không dùng nó làm đầu vào rồi bỏ qua bước rà ngày. Dùng các cột ngày trong bản reviewed khi bổ sung mưa.
+
 Sản phẩm dự kiến khi thực hiện:
 
 - `inventory.csv`: mã bản ghi/địa điểm/sự kiện, nguồn, loại quá trình và khoảng thời gian.
