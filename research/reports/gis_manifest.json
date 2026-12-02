@@ -1,0 +1,110 @@
+{
+  "gis": {
+    "crs": "EPSG:32648",
+    "grid": [
+      202053.5372,
+      250.0,
+      0.0,
+      2526140.8162,
+      0.0,
+      -250.0
+    ],
+    "width": 1233,
+    "height": 1004,
+    "sha256": {
+      "dem_4provinces_utm48_250m.tif": "b431c67b2b243b91025f4868dc07abfefbbad2f9fa852214007872385f361f75",
+      "slope_4provinces_utm48_250m.tif": "d3edfed26100028fd92eec86cd6f8413351895dad6ec1876ddbf7af277016d4c",
+      "distance_roads_250m_corrected.tif": "f1577390740fb0da2d39f2d0073c10aefd59a28fa44d28c4f84fbf8732bd2d29",
+      "distance_rivers_250m_corrected.tif": "43956d43591202cd74399b89d984bc92b079e56f252522738f8fbb897febf919",
+      "SoilGrids_clay_15-30cm_utm48_250m_v3.tif": "c01d802b7edee2e486084a244ce937415290099601ec8d491b238789c1ecde83",
+      "SoilGrids_sand_15-30cm_utm48_250m.tif": "778abeaf4bb0467aca9c7c2b917fd08f3e287892244706191f69f9ca4ff1624e",
+      "SoilGrids_silt_15-30cm_utm48_250m.tif": "91430b202b9a265fd873d343e43344f6ba23cb440800c922b46c71d4728545b8",
+      "SoilGrids_soc_15-30cm_utm48_250m.tif": "f7d4bab6284ecae5f0c7340725e6bc5cc79deb4c062ab814dc274f325395bea4",
+      "SoilGrids_bdod_15-30cm_utm48_250m.tif": "d8a5631fcb6591102dbdfea2c774c4b239d5c0181f40f4fe5a97bc742cb82fb1",
+      "SoilGrids_cfvo_15-30cm_utm48_250m.tif": "6011b28610f69616e364583c6593b8e1c9ae1f55bf786982506b6377987c2647",
+      "GLiM_4provinces_utm48_250m.tif": "e5e25f1efb4cb733cbbbf23ee343883d222e6486e15f5d536aeb03a8a9b7f319",
+      "worldcover_4provinces_utm48_250m.tif": "2cd2470d13f6d506c905947f38abcfe83d732de90ea4fa8458d9d5c2a1a9f88c",
+      "study_area_4_provinces.geojson": "a0166abbf8cf43e860d8a4620dd090aa88e167ebffb2a3f504a34d1f8e88ea37",
+      "GLiM_4provinces_utm48.gpkg": "a2e16196a9b7e4ddb82786984ba0299cde9a6374e633a5799e7231e9347565aa",
+      "district.geojson": "82ab9c0da0e881c80f3f89ec84b12e97d5bb290259ad05cd8c197b90397bd3c7"
+    }
+  },
+  "aoi_cells": 633743,
+  "complete_valid_cells": 619828,
+  "category_counts": {
+    "lithology": {
+      "1": 59140,
+      "2": 847,
+      "3": 5,
+      "4": 172229,
+      "5": 38101,
+      "6": 62941,
+      "7": 37078,
+      "8": 42142,
+      "9": 53539,
+      "10": 49144,
+      "11": 47094,
+      "12": 20646,
+      "13": 27232,
+      "14": 8748,
+      "15": 5,
+      "16": 438,
+      "17": 10,
+      "18": 119,
+      "19": 85,
+      "20": 285
+    },
+    "landcover": {
+      "10": 437446,
+      "30": 144432,
+      "40": 30653,
+      "50": 3126,
+      "60": 867,
+      "80": 3304,
+      "90": 0
+    }
+  },
+  "numeric_ranges": {
+    "elevation": [
+      20.985355377197266,
+      3023.17041015625
+    ],
+    "slope": [
+      0.0,
+      55.83477020263672
+    ],
+    "distance_roads": [
+      5.927293300628662,
+      14636.7666015625
+    ],
+    "distance_rivers": [
+      23.388126373291016,
+      18734.19140625
+    ],
+    "clay": [
+      175.40670776367188,
+      507.9576110839844
+    ],
+    "sand": [
+      173.26947021484375,
+      392.28173828125
+    ],
+    "silt": [
+      176.26705932617188,
+      456.8559875488281
+    ],
+    "soc": [
+      64.5365219116211,
+      304.8058166503906
+    ],
+    "bdod": [
+      92.88859558105469,
+      141.0
+    ],
+    "cfvo": [
+      8.0,
+      297.02667236328125
+    ]
+  },
+  "units": "elevation/distance: m; slope: degrees; SoilGrids: stored raster values (no implicit rescale)"
+}

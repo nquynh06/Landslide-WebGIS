@@ -1,0 +1,703 @@
+[
+  {
+    "record_id": "supp-yb-001",
+    "tinh": "Yên Bái theo địa giới cũ",
+    "thoi_gian": "Đợt bão số 3, ghi nhận đến 09/09/2024",
+    "dia_diem": "Km147+500 quốc lộ 32, Yên Bái",
+    "dien_bien": "Sạt taluy gây tắc đường, sau đã thông xe.",
+    "nguon": [
+      {
+        "ten": "Báo Yên Bái / Báo Lào Cai",
+        "url": "https://baolaocai.vn/den-trua-99-yen-bai-thiet-hai-gan-6000-nha-gan-2000-ha-cay-trong-ngap-tren-4500-nha-post417013.html",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2024-09-09",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Không trùng địa điểm trong 65 bản ghi Yên Bái gốc; cần kiểm tra ô GIS sau định vị.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-yb-002",
+    "tinh": "Yên Bái theo địa giới cũ",
+    "thoi_gian": "Đợt bão số 3, ghi nhận đến 09/09/2024",
+    "dia_diem": "Km290+250 quốc lộ 32, Yên Bái",
+    "dien_bien": "Sạt taluy gây tắc đường, sau đã thông xe.",
+    "nguon": [
+      {
+        "ten": "Báo Yên Bái / Báo Lào Cai",
+        "url": "https://baolaocai.vn/den-trua-99-yen-bai-thiet-hai-gan-6000-nha-gan-2000-ha-cay-trong-ngap-tren-4500-nha-post417013.html",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2024-09-09",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Không trùng địa điểm trong 65 bản ghi Yên Bái gốc; cần kiểm tra ô GIS sau định vị.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-yb-003",
+    "tinh": "Yên Bái theo địa giới cũ",
+    "thoi_gian": "Đợt bão số 3, ghi nhận đến 09/09/2024",
+    "dia_diem": "Km154+725 quốc lộ 32, Yên Bái",
+    "dien_bien": "Sạt taluy gây tắc đường, sau đã thông xe.",
+    "nguon": [
+      {
+        "ten": "Báo Yên Bái / Báo Lào Cai",
+        "url": "https://baolaocai.vn/den-trua-99-yen-bai-thiet-hai-gan-6000-nha-gan-2000-ha-cay-trong-ngap-tren-4500-nha-post417013.html",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2024-09-09",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Không trùng địa điểm trong 65 bản ghi Yên Bái gốc; cần kiểm tra ô GIS sau định vị.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-yb-004",
+    "tinh": "Yên Bái theo địa giới cũ",
+    "thoi_gian": "Đợt bão số 3, ghi nhận đến 09/09/2024",
+    "dia_diem": "Km302+900 quốc lộ 32, Yên Bái",
+    "dien_bien": "Sạt taluy gây tắc đường, sau đã thông xe.",
+    "nguon": [
+      {
+        "ten": "Báo Yên Bái / Báo Lào Cai",
+        "url": "https://baolaocai.vn/den-trua-99-yen-bai-thiet-hai-gan-6000-nha-gan-2000-ha-cay-trong-ngap-tren-4500-nha-post417013.html",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2024-09-09",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Không trùng địa điểm trong 65 bản ghi Yên Bái gốc; cần kiểm tra ô GIS sau định vị.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-yb-005",
+    "tinh": "Yên Bái theo địa giới cũ",
+    "thoi_gian": "Đợt bão số 3, ghi nhận đến 09/09/2024",
+    "dia_diem": "Km296+400 quốc lộ 37, Yên Bái",
+    "dien_bien": "Taluy dương sạt xuống đường.",
+    "nguon": [
+      {
+        "ten": "Báo Yên Bái / Báo Lào Cai",
+        "url": "https://baolaocai.vn/den-trua-99-yen-bai-thiet-hai-gan-6000-nha-gan-2000-ha-cay-trong-ngap-tren-4500-nha-post417013.html",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2024-09-09",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Không trùng địa điểm trong 65 bản ghi Yên Bái gốc; cần kiểm tra ô GIS sau định vị.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-yb-006",
+    "tinh": "Yên Bái theo địa giới cũ",
+    "thoi_gian": "Đợt bão số 3, ghi nhận đến 09/09/2024",
+    "dia_diem": "Thôn Khe Pắn, xã Khánh Hòa, huyện Lục Yên",
+    "dien_bien": "Sạt lở trên tuyến giao thông.",
+    "nguon": [
+      {
+        "ten": "Báo Yên Bái / Báo Lào Cai",
+        "url": "https://baolaocai.vn/den-trua-99-yen-bai-thiet-hai-gan-6000-nha-gan-2000-ha-cay-trong-ngap-tren-4500-nha-post417013.html",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2024-09-09",
+    "spatial_precision": "village",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Không trùng địa điểm trong 65 bản ghi Yên Bái gốc; cần kiểm tra ô GIS sau định vị.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-yb-007",
+    "tinh": "Yên Bái theo địa giới cũ",
+    "thoi_gian": "Đêm 07 đến 08/09/2024",
+    "dia_diem": "Km20+100 đường tỉnh 174, Yên Bái",
+    "dien_bien": "Taluy dương sạt, đất đá tràn mặt đường.",
+    "nguon": [
+      {
+        "ten": "Báo Yên Bái / Báo Lào Cai",
+        "url": "https://baolaocai.vn/yen-bai-thiet-hai-tren-570-nha-tren-950-ha-cay-trong-va-nhieu-tuyen-giao-thong-post417050.html",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2024-09-08",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Không trùng địa điểm trong 65 bản ghi Yên Bái gốc; cần kiểm tra ô GIS sau định vị.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-yb-008",
+    "tinh": "Yên Bái theo địa giới cũ",
+    "thoi_gian": "Đêm 07 đến 08/09/2024",
+    "dia_diem": "Km26+000 đường tỉnh 174, Yên Bái",
+    "dien_bien": "Taluy dương sạt, đất đá tràn mặt đường.",
+    "nguon": [
+      {
+        "ten": "Báo Yên Bái / Báo Lào Cai",
+        "url": "https://baolaocai.vn/yen-bai-thiet-hai-tren-570-nha-tren-950-ha-cay-trong-va-nhieu-tuyen-giao-thong-post417050.html",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2024-09-08",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Không trùng địa điểm trong 65 bản ghi Yên Bái gốc; cần kiểm tra ô GIS sau định vị.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-yb-009",
+    "tinh": "Yên Bái theo địa giới cũ",
+    "thoi_gian": "Đêm 07 đến 08/09/2024",
+    "dia_diem": "Km29+700 đường tỉnh 174, Yên Bái",
+    "dien_bien": "Taluy dương sạt, đất đá tràn mặt đường.",
+    "nguon": [
+      {
+        "ten": "Báo Yên Bái / Báo Lào Cai",
+        "url": "https://baolaocai.vn/yen-bai-thiet-hai-tren-570-nha-tren-950-ha-cay-trong-va-nhieu-tuyen-giao-thong-post417050.html",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2024-09-08",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Không trùng địa điểm trong 65 bản ghi Yên Bái gốc; cần kiểm tra ô GIS sau định vị.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-yb-010",
+    "tinh": "Yên Bái theo địa giới cũ",
+    "thoi_gian": "Đêm 07 đến 08/09/2024",
+    "dia_diem": "Km16+750 đường tỉnh 175B, Yên Bái",
+    "dien_bien": "Đất đá sạt xuống mặt đường.",
+    "nguon": [
+      {
+        "ten": "Báo Yên Bái / Báo Lào Cai",
+        "url": "https://baolaocai.vn/yen-bai-thiet-hai-tren-570-nha-tren-950-ha-cay-trong-va-nhieu-tuyen-giao-thong-post417050.html",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2024-09-08",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Không trùng địa điểm trong 65 bản ghi Yên Bái gốc; cần kiểm tra ô GIS sau định vị.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-yb-011",
+    "tinh": "Yên Bái theo địa giới cũ",
+    "thoi_gian": "Đêm 07 đến 08/09/2024",
+    "dia_diem": "Km17+900 đường tỉnh 175B, Yên Bái",
+    "dien_bien": "Đất đá sạt xuống mặt đường.",
+    "nguon": [
+      {
+        "ten": "Báo Yên Bái / Báo Lào Cai",
+        "url": "https://baolaocai.vn/yen-bai-thiet-hai-tren-570-nha-tren-950-ha-cay-trong-va-nhieu-tuyen-giao-thong-post417050.html",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2024-09-08",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Không trùng địa điểm trong 65 bản ghi Yên Bái gốc; cần kiểm tra ô GIS sau định vị.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-yb-012",
+    "tinh": "Yên Bái theo địa giới cũ",
+    "thoi_gian": "Đêm 07 đến 08/09/2024",
+    "dia_diem": "Đường tỉnh 175B gần ngã ba vào Làng Sang, huyện Mù Cang Chải",
+    "dien_bien": "Sạt taluy dương gây ách tắc.",
+    "nguon": [
+      {
+        "ten": "Báo Yên Bái / Báo Lào Cai",
+        "url": "https://baolaocai.vn/yen-bai-thiet-hai-tren-570-nha-tren-950-ha-cay-trong-va-nhieu-tuyen-giao-thong-post417050.html",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2024-09-08",
+    "spatial_precision": "named_site",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Ngã ba Làng Sang trên ĐT175B có thể trùng mốc16+750/17+900 trong cùng nguồn. Chưa đủ căn cứ tách, không cộng tổng mở rộng.",
+    "collection_status": "possible_overlap",
+    "related_record_id": "supp-yb-010;supp-yb-011"
+  },
+  {
+    "record_id": "supp-yb-013",
+    "tinh": "Yên Bái theo địa giới cũ",
+    "thoi_gian": "Đợt mưa bão số 8, ghi nhận đến 15/10/2021",
+    "dia_diem": "Km21 đường tỉnh 174, Nghĩa Lộ – Trạm Tấu",
+    "dien_bien": "Taluy dương sạt gây chia cắt.",
+    "nguon": [
+      {
+        "ten": "Báo Nhân Dân",
+        "url": "https://nhandan.vn/hoan-luu-bao-so-8-gay-thiet-hai-tai-yen-bai-post669617.html",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2021-10-15",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Đối chiếu danh sách gốc: chưa có địa điểm này; cần gộp theo ô GIS sau định vị.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-yb-014",
+    "tinh": "Yên Bái theo địa giới cũ",
+    "thoi_gian": "Đợt mưa bão số 8, ghi nhận đến 15/10/2021",
+    "dia_diem": "Km17+500 đường tỉnh 174, Nghĩa Lộ – Trạm Tấu",
+    "dien_bien": "Taluy dương sạt gây chia cắt.",
+    "nguon": [
+      {
+        "ten": "Báo Nhân Dân",
+        "url": "https://nhandan.vn/hoan-luu-bao-so-8-gay-thiet-hai-tai-yen-bai-post669617.html",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2021-10-15",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Đối chiếu danh sách gốc: chưa có địa điểm này; cần gộp theo ô GIS sau định vị.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-yb-015",
+    "tinh": "Yên Bái theo địa giới cũ",
+    "thoi_gian": "Ghi nhận ngày 15/10/2021",
+    "dia_diem": "Đèo Ba Khuy, đường Mậu A – Nà Hẩu, huyện Văn Yên",
+    "dien_bien": "Chú thích ảnh hiện trường xác nhận sạt lở.",
+    "nguon": [
+      {
+        "ten": "Báo Nhân Dân",
+        "url": "https://nhandan.vn/hoan-luu-bao-so-8-gay-thiet-hai-tai-yen-bai-post669617.html",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2021-10-15",
+    "spatial_precision": "named_site",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Đối chiếu danh sách gốc: chưa có địa điểm này; cần gộp theo ô GIS sau định vị.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-yb-016",
+    "tinh": "Yên Bái theo địa giới cũ",
+    "thoi_gian": "Khoảng 05 giờ ngày 16/10/2021",
+    "dia_diem": "Km263+500 quốc lộ 32, đèo Khau Phạ, xã Cao Phạ, huyện Mù Cang Chải",
+    "dien_bien": "Taluy dương sạt gây tắc hai chiều.",
+    "nguon": [
+      {
+        "ten": "VOV",
+        "url": "https://vov.gov.vn/thong-xe-qua-deo-khau-pha-o-yen-bai-sau-sat-lo-dtnew-312959",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2021-10-16",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "VOV khác ghi Km263+550 cho cùng đợt; giữ một điểm, sai khác lý trình cần rà soát.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-yb-017",
+    "tinh": "Yên Bái theo địa giới cũ",
+    "thoi_gian": "Ghi nhận đến 16/10/2021",
+    "dia_diem": "Km11 đường tỉnh 174, tuyến đi huyện Trạm Tấu",
+    "dien_bien": "Ghi nhận sạt lở trên đường.",
+    "nguon": [
+      {
+        "ten": "VOV",
+        "url": "https://amp.vov.vn/xa-hoi/tin-24h/hon-60-ngoi-nha-o-yen-bai-bi-thiet-hai-do-hoan-luu-bao-so-8-898455.vov",
+        "verification_method": "indexed_text",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2021-10-16",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Đối chiếu danh sách gốc: chưa có địa điểm này; cần gộp theo ô GIS sau định vị.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-yb-018",
+    "tinh": "Yên Bái theo địa giới cũ",
+    "thoi_gian": "Khoảng 03 giờ ngày 01/06/2022",
+    "dia_diem": "Km20+900 đường tỉnh 172, Bản Chao, xã Việt Hồng, huyện Trấn Yên",
+    "dien_bien": "Taluy dương sạt, giao thông bị chặn.",
+    "nguon": [
+      {
+        "ten": "Báo Nhân Dân",
+        "url": "https://nhandan.vn/sat-ta-luy-duong-gay-tac-duong-tinh-172-tai-yen-bai-post699585.html",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2022-06-01",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Đối chiếu danh sách gốc: chưa có địa điểm này; cần gộp theo ô GIS sau định vị.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-yb-019",
+    "tinh": "Yên Bái theo địa giới cũ",
+    "thoi_gian": "Đêm 16/06/2022",
+    "dia_diem": "Km289+100 quốc lộ 32, xã La Pán Tẩn, huyện Mù Cang Chải",
+    "dien_bien": "Taluy dương sạt gây ách tắc.",
+    "nguon": [
+      {
+        "ten": "VOV",
+        "url": "https://vov.vn/xa-hoi/tin-24h/sat-lo-gay-ach-tac-quoc-lo-32-o-yen-bai-post950986.vov",
+        "verification_method": "indexed_text",
+        "checked_date": "2026-11-30"
+      },
+      {
+        "ten": "TTXVN / Báo Tin tức",
+        "url": "https://baotintuc.vn/xa-hoi/yen-bai-sat-lo-gay-ach-tac-giao-thong-tren-quoc-lo-32-20220617111405907.htm",
+        "verification_method": "indexed_text",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2022-06-17",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Mốc289+100/200 cùng vụ2022; có thể nằm trong hành lang Ngã Ba Kim–Mù Cang Chải đã ghi rộng ở STT364. Giữ để hỗ trợ định vị, không cộng tổng mở rộng.",
+    "collection_status": "possible_overlap",
+    "related_record_id": "inventory-0364"
+  },
+  {
+    "record_id": "supp-yb-020",
+    "tinh": "Yên Bái theo địa giới cũ",
+    "thoi_gian": "Chiều 04 đến sáng 05/05/2018",
+    "dia_diem": "Km338+820 quốc lộ 37, xã Thượng Bằng La, huyện Văn Chấn",
+    "dien_bien": "Đất đá taluy dương chặn đường.",
+    "nguon": [
+      {
+        "ten": "VOV",
+        "url": "https://vov.vn/xa-hoi/sat-lo-o-yen-bai-gay-tac-duong-tren-quoc-lo-37-758740.vov",
+        "verification_method": "indexed_text",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2018-05-05",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Đối chiếu danh sách gốc: chưa có địa điểm này; cần gộp theo ô GIS sau định vị.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-yb-021",
+    "tinh": "Yên Bái theo địa giới cũ",
+    "thoi_gian": "Khoảng 05 giờ 40 ngày 23/07/2018",
+    "dia_diem": "Km324+200 quốc lộ 37, xã Cát Thịnh, huyện Văn Chấn",
+    "dien_bien": "Taluy dương sạt gây ách tắc.",
+    "nguon": [
+      {
+        "ten": "TTXVN / VietnamPlus",
+        "url": "https://www.vietnamplus.vn/sat-taluy-duong-tren-quoc-lo-37-giao-thong-ach-tac-nhieu-gio-post515010.vnp",
+        "verification_method": "indexed_text",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2018-07-23",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Đối chiếu danh sách gốc: chưa có địa điểm này; cần gộp theo ô GIS sau định vị.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-yb-022",
+    "tinh": "Yên Bái theo địa giới cũ",
+    "thoi_gian": "Sáng 07/08/2018",
+    "dia_diem": "Km252+568–Km252+605 đường sắt Yên Viên – Lào Cai, khu gian Thái Văn – Cầu Nhò",
+    "dien_bien": "Đất sạt phủ đường ray.",
+    "nguon": [
+      {
+        "ten": "Báo Giao thông / Báo Xây dựng",
+        "url": "https://baoxaydung.vn/sat-lo-nui-tac-duong-sat-qua-yen-bai-192267333.htm",
+        "verification_method": "indexed_text",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2018-08-07",
+    "spatial_precision": "road_segment",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Giữ đoạn sạt nặng được chỉ rõ; không tách 11 điểm thống kê thành 11 vị trí giả.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-yb-023",
+    "tinh": "Yên Bái theo địa giới cũ",
+    "thoi_gian": "Khoảng 05 giờ ngày 07/08/2018",
+    "dia_diem": "Km78+050–Km79+600 quốc lộ 70, xã Phúc Lợi, huyện Lục Yên",
+    "dien_bien": "Sạt lở đất đá trên đoạn đường.",
+    "nguon": [
+      {
+        "ten": "TTXVN / VietnamPlus",
+        "url": "https://www.vietnamplus.vn/mua-lon-lam-sap-do-nha-dan-o-yen-bai-quoc-lo-70-lai-sat-lo-post517743.amp",
+        "verification_method": "indexed_text",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2018-08-07",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Một đoạn dài; không tự chia nhiều điểm, chưa đủ chính xác cho ô250m.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-yb-024",
+    "tinh": "Yên Bái theo địa giới cũ",
+    "thoi_gian": "Hiện trạng ghi nhận đến 14/09/2018; chưa rõ ngày khởi phát",
+    "dia_diem": "Km156–157 cao tốc Nội Bài – Lào Cai, địa bàn Yên Bái",
+    "dien_bien": "Ghi nhận taluy bị sạt hư hỏng.",
+    "nguon": [
+      {
+        "ten": "Báo Dân trí",
+        "url": "https://dantri.com.vn/thoi-su/xuat-hien-nhieu-diem-sat-lo-tren-cao-toc-noi-bai-lao-cai-20180914151119327.htm",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2018-09-14",
+    "spatial_precision": "road_segment",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Nguồn hiện trạng, không gán ngày đăng thành ngày xảy ra; cần xác định phía taluy và phạm vi.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-yb-025",
+    "tinh": "Yên Bái theo địa giới cũ",
+    "thoi_gian": "Hiện trạng ghi nhận đến 14/09/2018; chưa rõ ngày khởi phát",
+    "dia_diem": "Km163 cao tốc Nội Bài – Lào Cai, địa bàn Yên Bái",
+    "dien_bien": "Ghi nhận taluy bị sạt hư hỏng.",
+    "nguon": [
+      {
+        "ten": "Báo Dân trí",
+        "url": "https://dantri.com.vn/thoi-su/xuat-hien-nhieu-diem-sat-lo-tren-cao-toc-noi-bai-lao-cai-20180914151119327.htm",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2018-09-14",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Nguồn hiện trạng, không gán ngày đăng thành ngày xảy ra; cần xác định phía taluy và phạm vi.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-yb-026",
+    "tinh": "Yên Bái theo địa giới cũ",
+    "thoi_gian": "Hiện trạng ghi nhận đến 14/09/2018; chưa rõ ngày khởi phát",
+    "dia_diem": "Km180 cao tốc Nội Bài – Lào Cai, địa bàn Yên Bái",
+    "dien_bien": "Ghi nhận taluy bị sạt hư hỏng.",
+    "nguon": [
+      {
+        "ten": "Báo Dân trí",
+        "url": "https://dantri.com.vn/thoi-su/xuat-hien-nhieu-diem-sat-lo-tren-cao-toc-noi-bai-lao-cai-20180914151119327.htm",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2018-09-14",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Nguồn hiện trạng, không gán ngày đăng thành ngày xảy ra; cần xác định phía taluy và phạm vi.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-yb-027",
+    "tinh": "Yên Bái theo địa giới cũ",
+    "thoi_gian": "Khoảng 07 giờ 15 ngày 04/09/2019",
+    "dia_diem": "Núi Đá Đen, thôn 1 Túc, xã Phúc Lợi, huyện Lục Yên",
+    "dien_bien": "Đất đá trên núi sạt xuống nhóm lao động.",
+    "nguon": [
+      {
+        "ten": "Báo Nhân Dân",
+        "url": "https://nhandan.vn/mot-nguoi-chet-do-sat-lo-nui-tai-yen-bai-post369889.html",
+        "verification_method": "indexed_text",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2019-09-04",
+    "spatial_precision": "named_site",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Đối chiếu danh sách gốc: chưa có địa điểm này; cần gộp theo ô GIS sau định vị.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-yb-028",
+    "tinh": "Yên Bái theo địa giới cũ",
+    "thoi_gian": "Ghi nhận đến 26/04/2018; xuất hiện sau đợt mưa bão tháng 10/2017",
+    "dia_diem": "Thôn Đêu 3, xã Nghĩa An, thị xã Nghĩa Lộ",
+    "dien_bien": "Taluy dương sạt, đất đá lấp kênh mương.",
+    "nguon": [
+      {
+        "ten": "TTXVN / Bnews",
+        "url": "https://cms.bnews.vn/xuat-hien-nhieu-diem-sat-lo-taluy-anh-huong-doi-song-nguoi-dan-yen-bai/82895.html",
+        "verification_method": "indexed_text",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2018-04-26",
+    "spatial_precision": "village",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Một bản ghi theo thôn có tên, không biến 11 điểm thống kê thành 11 tọa độ. Hai thôn Nậm Đông1/2 bao quát ghi nhận Nậm Đông2024 nên không thêm bản ghi rộng2024.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-yb-029",
+    "tinh": "Yên Bái theo địa giới cũ",
+    "thoi_gian": "Ghi nhận đến 26/04/2018; xuất hiện sau đợt mưa bão tháng 10/2017",
+    "dia_diem": "Thôn Nà Vặng, xã Nghĩa An, thị xã Nghĩa Lộ",
+    "dien_bien": "Taluy dương sạt, đất đá lấp kênh mương.",
+    "nguon": [
+      {
+        "ten": "TTXVN / Bnews",
+        "url": "https://cms.bnews.vn/xuat-hien-nhieu-diem-sat-lo-taluy-anh-huong-doi-song-nguoi-dan-yen-bai/82895.html",
+        "verification_method": "indexed_text",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2018-04-26",
+    "spatial_precision": "village",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Một bản ghi theo thôn có tên, không biến 11 điểm thống kê thành 11 tọa độ. Hai thôn Nậm Đông1/2 bao quát ghi nhận Nậm Đông2024 nên không thêm bản ghi rộng2024.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-yb-030",
+    "tinh": "Yên Bái theo địa giới cũ",
+    "thoi_gian": "Ghi nhận đến 26/04/2018; xuất hiện sau đợt mưa bão tháng 10/2017",
+    "dia_diem": "Thôn Nậm Đông 1, xã Nghĩa An, thị xã Nghĩa Lộ",
+    "dien_bien": "Taluy dương sạt, đất đá lấp kênh mương.",
+    "nguon": [
+      {
+        "ten": "TTXVN / Bnews",
+        "url": "https://cms.bnews.vn/xuat-hien-nhieu-diem-sat-lo-taluy-anh-huong-doi-song-nguoi-dan-yen-bai/82895.html",
+        "verification_method": "indexed_text",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2018-04-26",
+    "spatial_precision": "village",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Một bản ghi theo thôn có tên, không biến 11 điểm thống kê thành 11 tọa độ. Hai thôn Nậm Đông1/2 bao quát ghi nhận Nậm Đông2024 nên không thêm bản ghi rộng2024.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-yb-031",
+    "tinh": "Yên Bái theo địa giới cũ",
+    "thoi_gian": "Ghi nhận đến 26/04/2018; xuất hiện sau đợt mưa bão tháng 10/2017",
+    "dia_diem": "Thôn Nậm Đông 2, xã Nghĩa An, thị xã Nghĩa Lộ",
+    "dien_bien": "Taluy dương sạt, đất đá lấp kênh mương.",
+    "nguon": [
+      {
+        "ten": "TTXVN / Bnews",
+        "url": "https://cms.bnews.vn/xuat-hien-nhieu-diem-sat-lo-taluy-anh-huong-doi-song-nguoi-dan-yen-bai/82895.html",
+        "verification_method": "indexed_text",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2018-04-26",
+    "spatial_precision": "village",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Một bản ghi theo thôn có tên, không biến 11 điểm thống kê thành 11 tọa độ. Hai thôn Nậm Đông1/2 bao quát ghi nhận Nậm Đông2024 nên không thêm bản ghi rộng2024.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-yb-032",
+    "tinh": "Yên Bái theo địa giới cũ",
+    "thoi_gian": "Tháng 09/2024; hiện trạng còn được ghi nhận tháng 04/2025",
+    "dia_diem": "Đoạn đường gần ngã ba Bảo Yên – Trực Bình – đường Thanh Liêm, xã Minh Bảo, TP Yên Bái",
+    "dien_bien": "Đất sạt từ đồi vùi lấp đường liên thôn.",
+    "nguon": [
+      {
+        "ten": "Báo Tiền Phong",
+        "url": "https://tienphong.vn/yen-bai-duong-bi-vui-lap-tu-bao-yagi-den-nay-chua-duoc-khoi-phuc-post1731323.tpo",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2025-04-08",
+    "spatial_precision": "named_site",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Địa điểm Bảo Yên, không phải thôn Bảo Tân của vụ tử vong có trong bộ gốc.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-yb-033",
+    "tinh": "Yên Bái theo địa giới cũ",
+    "thoi_gian": "Tháng 08/2020; ngày cụ thể chưa rõ",
+    "dia_diem": "Nhà dân tại thôn Suối Giao, xã Xà Hồ, huyện Trạm Tấu",
+    "dien_bien": "Ảnh TTXVN ghi nhận đất sạt vào nhà.",
+    "nguon": [
+      {
+        "ten": "TTXVN / VietnamPlus",
+        "url": "https://www.vietnamplus.vn/yen-bai-mua-to-gay-sat-lo-khien-huyen-tram-tau-bi-co-lap-post725319.vnp",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2021-07-08",
+    "spatial_precision": "village",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Bằng chứng là chú thích ảnh ghi rõ tháng08/2020; không gán ngày đăng08/07/2021 thành ngày xảy ra.",
+    "collection_status": "retained"
+  }
+]

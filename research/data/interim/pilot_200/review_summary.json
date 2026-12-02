@@ -1,0 +1,47 @@
+{
+  "input_records": 503,
+  "output_records": 200,
+  "approximate_coordinates": 73,
+  "unresolved_coordinates": 127,
+  "verified_landslide_initiation_points": 0,
+  "eligible_for_primary_model": 0,
+  "reference_only_records": [
+    1,
+    26,
+    28,
+    39,
+    92,
+    115,
+    117,
+    123,
+    159,
+    193
+  ],
+  "statuses": {
+    "searched_unresolved": 126,
+    "approximate_needs_validation": 73,
+    "search_connection_error": 1
+  },
+  "coordinate_levels": {
+    "unresolved": 127,
+    "village": 24,
+    "road_corridor": 46,
+    "reported_worksite": 1,
+    "village_cluster": 2
+  },
+  "approximate_points_match_source_province_in_local_gis": true,
+  "local_gis_sha256": "82ab9c0da0e881c80f3f89ec84b12e97d5bb290259ad05cd8c197b90397bd3c7",
+  "input_sha256": "8ba8cde9556c579b2e84afda860aea4d6fb4147cca73e3cfa2219c160c350990",
+  "output_sha256": "c6752646fcdcfd2f87f674f868816dc79ae72c9505ab669666f4b1f47a9d3831",
+  "source_fields_preserved": true,
+  "crs": "EPSG:4326",
+  "remaining_requirements": [
+    "Xác minh vết sạt/điểm khởi phát",
+    "Đối chiếu tên bản và địa giới cũ/mới",
+    "Định vị lý trình đường",
+    "Kiểm định sai số vị trí",
+    "Phân loại quá trình",
+    "Rà soát trùng và cấp site_id/event_id"
+  ],
+  "note": "200 hàng được rà theo địa danh hoặc cụm tuyến trên Google Earth, không phải 200 tọa độ sạt lở đã xác minh."
+}

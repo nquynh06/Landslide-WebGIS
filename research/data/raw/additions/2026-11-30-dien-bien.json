@@ -1,0 +1,927 @@
+[
+  {
+    "record_id": "supp-db-001",
+    "tinh": "Điện Biên",
+    "thoi_gian": "10–15/08/2016",
+    "dia_diem": "Km61+150 quốc lộ 279, xã Nà Nhạn, huyện Điện Biên",
+    "dien_bien": "Đất đá phủ đường, gây gián đoạn lưu thông.",
+    "nguon": [
+      {
+        "ten": "VOV – Thu Thùy/VOV Tây Bắc",
+        "url": "https://vov.vn/tin-24h/dien-bien-sat-lo-tren-tuyen-quoc-lo-279-540923.vov",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2016-08-16",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Mốc đường khác các vị trí Điện Biên trong 374 bản ghi gốc.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-db-002",
+    "tinh": "Điện Biên",
+    "thoi_gian": "4 giờ 24/09/2016",
+    "dia_diem": "Km12+300 quốc lộ 279, xã Chiềng Sinh, huyện Tuần Giáo",
+    "dien_bien": "Khối sạt lớn lấp đường; sau đó mở tạm một làn.",
+    "nguon": [
+      {
+        "ten": "TTXVN/VietnamPlus – Xuân Tư",
+        "url": "https://www.vietnamplus.vn/dien-bien-sat-lo-gay-ach-tac-giao-thong-tuyen-quoc-lo-279-post407652.vnp",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2016-09-24",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Mốc Km12+300 khác Km11+300 (STT 94); không gộp hai mốc cách nhau 1 km.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-db-003",
+    "tinh": "Điện Biên",
+    "thoi_gian": "27–30/06/2017",
+    "dia_diem": "Km14+900 đường Nà Khoa – Na Cô Sa, huyện Nậm Pồ",
+    "dien_bien": "Đất từ mái dốc lấp kín nền đường.",
+    "nguon": [
+      {
+        "ten": "Nhân Dân – Ngọc Sơn",
+        "url": "https://nhandan.vn/mua-lon-keo-dai-khien-nhieu-tuyen-duong-tai-dien-bien-sat-lo-post296842.html",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2017-06-30",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Mốc đường khác các vị trí Điện Biên trong 374 bản ghi gốc.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-db-004",
+    "tinh": "Điện Biên",
+    "thoi_gian": "27–30/06/2017",
+    "dia_diem": "Km1+700 đường Na Cô Sa – Quảng Lâm, huyện Mường Nhé",
+    "dien_bien": "Sạt phía dưới làm mất một đoạn nền đường.",
+    "nguon": [
+      {
+        "ten": "Nhân Dân – Ngọc Sơn",
+        "url": "https://nhandan.vn/mua-lon-keo-dai-khien-nhieu-tuyen-duong-tai-dien-bien-sat-lo-post296842.html",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2017-06-30",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Mốc đường khác các vị trí Điện Biên trong 374 bản ghi gốc.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-db-005",
+    "tinh": "Điện Biên",
+    "thoi_gian": "27–30/06/2017",
+    "dia_diem": "Đường Vàng Đán – Nà Bủng, huyện Nậm Pồ",
+    "dien_bien": "Nguồn ghi nhận ba chỗ sạt trên tuyến; giữ một đơn vị tuyến.",
+    "nguon": [
+      {
+        "ten": "Nhân Dân – Ngọc Sơn",
+        "url": "https://nhandan.vn/mua-lon-keo-dai-khien-nhieu-tuyen-duong-tai-dien-bien-sat-lo-post296842.html",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2017-06-30",
+    "spatial_precision": "road_segment",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Tuyến riêng chưa có trong dữ liệu gốc; không tách ba điểm chưa có mốc.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-db-006",
+    "tinh": "Điện Biên",
+    "thoi_gian": "Đêm 27 đến sáng 28/08/2018",
+    "dia_diem": "Km4+300 quốc lộ 4H, tỉnh Điện Biên",
+    "dien_bien": "Sạt đất đá gây trở ngại lưu thông.",
+    "nguon": [
+      {
+        "ten": "TTXVN/VietnamPlus",
+        "url": "https://www.vietnamplus.vn/mua-lu-gay-ach-tac-cuc-bo-nhieu-tuyen-duong-o-dien-bien-post521532.vnp",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2018-08-28",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Mốc đường khác các vị trí Điện Biên trong 374 bản ghi gốc.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-db-007",
+    "tinh": "Điện Biên",
+    "thoi_gian": "Đêm 27 đến sáng 28/08/2018",
+    "dia_diem": "Km40+100 quốc lộ 4H, tỉnh Điện Biên",
+    "dien_bien": "Sạt đất đá gây trở ngại lưu thông.",
+    "nguon": [
+      {
+        "ten": "TTXVN/VietnamPlus",
+        "url": "https://www.vietnamplus.vn/mua-lu-gay-ach-tac-cuc-bo-nhieu-tuyen-duong-o-dien-bien-post521532.vnp",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2018-08-28",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Mốc đường khác các vị trí Điện Biên trong 374 bản ghi gốc.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-db-008",
+    "tinh": "Điện Biên",
+    "thoi_gian": "Đêm 27 đến sáng 28/08/2018",
+    "dia_diem": "Km45+500 quốc lộ 4H, tỉnh Điện Biên",
+    "dien_bien": "Sạt đất đá gây trở ngại lưu thông.",
+    "nguon": [
+      {
+        "ten": "TTXVN/VietnamPlus",
+        "url": "https://www.vietnamplus.vn/mua-lu-gay-ach-tac-cuc-bo-nhieu-tuyen-duong-o-dien-bien-post521532.vnp",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2018-08-28",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Mốc đường khác các vị trí Điện Biên trong 374 bản ghi gốc.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-db-009",
+    "tinh": "Điện Biên",
+    "thoi_gian": "Đêm 27 đến sáng 28/08/2018",
+    "dia_diem": "Km49+180 quốc lộ 4H, tỉnh Điện Biên",
+    "dien_bien": "Sạt đất đá gây trở ngại lưu thông.",
+    "nguon": [
+      {
+        "ten": "TTXVN/VietnamPlus",
+        "url": "https://www.vietnamplus.vn/mua-lu-gay-ach-tac-cuc-bo-nhieu-tuyen-duong-o-dien-bien-post521532.vnp",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2018-08-28",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Mốc đường khác các vị trí Điện Biên trong 374 bản ghi gốc.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-db-010",
+    "tinh": "Điện Biên",
+    "thoi_gian": "Đêm 27 đến sáng 28/08/2018",
+    "dia_diem": "Km46+260 quốc lộ 4H, tỉnh Điện Biên",
+    "dien_bien": "Sạt đất đá gây trở ngại lưu thông.",
+    "nguon": [
+      {
+        "ten": "TTXVN/VietnamPlus",
+        "url": "https://www.vietnamplus.vn/mua-lu-gay-ach-tac-cuc-bo-nhieu-tuyen-duong-o-dien-bien-post521532.vnp",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2018-08-28",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Mốc đường khác các vị trí Điện Biên trong 374 bản ghi gốc.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-db-011",
+    "tinh": "Điện Biên",
+    "thoi_gian": "Đêm 27 đến sáng 28/08/2018",
+    "dia_diem": "Km49+500 quốc lộ 4H, xã Phìn Hồ, huyện Nậm Pồ",
+    "dien_bien": "Sạt đất đá gây trở ngại lưu thông.",
+    "nguon": [
+      {
+        "ten": "TTXVN/VietnamPlus",
+        "url": "https://www.vietnamplus.vn/mua-lu-gay-ach-tac-cuc-bo-nhieu-tuyen-duong-o-dien-bien-post521532.vnp",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2018-08-28",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Mốc đường khác các vị trí Điện Biên trong 374 bản ghi gốc.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-db-012",
+    "tinh": "Điện Biên",
+    "thoi_gian": "Các năm 2017 và 2018; không rõ ngày",
+    "dia_diem": "Bản Pa Xa Xá, xã Pa Thơm, huyện Điện Biên",
+    "dien_bien": "Nguồn hồi cứu nhiều lần đá rơi từ vách núi trong hai năm.",
+    "nguon": [
+      {
+        "ten": "Ủy ban Dân tộc – thông tin từ UBND huyện Điện Biên",
+        "url": "https://bvmt.ubdt.gov.vn/tin-tuc-su-kien/huyen-dien-bien-17-thon-ban-nam-trong-vung-nguy-co-lu-ong-va-sat-lo-dat-da.htm",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2019-08-24",
+    "spatial_precision": "village",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Bản chưa có trong dữ liệu gốc; chỉ lấy lịch sử đá rơi, không lấy danh sách 17 bản cảnh báo.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-db-013",
+    "tinh": "Điện Biên",
+    "thoi_gian": "Khối trượt có từ 2011, tăng hoạt động 08/2018, 10/2018 và 06/2019",
+    "dia_diem": "Khối trượt bản Tìa Dình C, trung tâm xã Tìa Dình, huyện Điện Biên Đông",
+    "dien_bien": "Trượt nền gây nứt nhà và hỏng công trình; được khảo sát là khối trượt tịnh tiến.",
+    "nguon": [
+      {
+        "ten": "TTXVN/Báo Tin tức – Phan Tuấn Anh",
+        "url": "https://baotintuc.vn/cap-thiet-di-doi-nguoi-dan-khoi-khoi-truot-dut-gay-sut-lun-nen-o-tia-dinh-dien-bien-post658005.html",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2019-06-22",
+    "spatial_precision": "village",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Khác bản Tìa Dình 2 (STT 131). Gộp các cung nhỏ nội bộ vào một khối trượt được nguồn xác định.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-db-014",
+    "tinh": "Điện Biên",
+    "thoi_gian": "20/08/2020",
+    "dia_diem": "Km95 quốc lộ 279, đoạn Điện Biên – cửa khẩu Tây Trang",
+    "dien_bien": "Nguồn ghi nhận một chỗ sạt nhỏ.",
+    "nguon": [
+      {
+        "ten": "Báo Dân tộc và Phát triển (nay chuyên trang VietNamNet)",
+        "url": "https://dantocphattrien.vietnamnet.vn/dien-bien-nhieu-tuyen-duong-bi-un-tac-do-sat-lo-dat-10169.html",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2020-08-20",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Mốc đường khác các vị trí Điện Biên trong 374 bản ghi gốc.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-db-015",
+    "tinh": "Điện Biên",
+    "thoi_gian": "Đợt mưa đến 27/07/2021",
+    "dia_diem": "Đường đến trung tâm xã Sen Thượng, huyện Mường Nhé",
+    "dien_bien": "Đường bị sạt trong đợt mưa.",
+    "nguon": [
+      {
+        "ten": "VOV – báo cáo nhanh thiên tai",
+        "url": "https://vov.vn/xa-hoi/mua-lu-gay-nhieu-thiet-hai-tai-dien-bien-877537.vov",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2021-07-27",
+    "spatial_precision": "road_segment",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Đường vào trung tâm xã riêng, chưa có trong gốc; không dùng tâm xã.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-db-016",
+    "tinh": "Điện Biên",
+    "thoi_gian": "Đợt mưa đến 27/07/2021",
+    "dia_diem": "Đường đi bản Pa Ma, xã Sen Thượng, huyện Mường Nhé",
+    "dien_bien": "Đường bản bị sạt trong đợt mưa.",
+    "nguon": [
+      {
+        "ten": "VOV – báo cáo nhanh thiên tai",
+        "url": "https://vov.vn/xa-hoi/mua-lu-gay-nhieu-thiet-hai-tai-dien-bien-877537.vov",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2021-07-27",
+    "spatial_precision": "village",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Bản chưa có trong dữ liệu gốc; nguồn không cho mốc để tách thêm.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-db-017",
+    "tinh": "Điện Biên",
+    "thoi_gian": "Đợt mưa đến 27/07/2021",
+    "dia_diem": "Đường đi bản Lò San Chái, xã Sen Thượng, huyện Mường Nhé",
+    "dien_bien": "Đường bản bị sạt trong đợt mưa.",
+    "nguon": [
+      {
+        "ten": "VOV – báo cáo nhanh thiên tai",
+        "url": "https://vov.vn/xa-hoi/mua-lu-gay-nhieu-thiet-hai-tai-dien-bien-877537.vov",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2021-07-27",
+    "spatial_precision": "village",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Bản chưa có trong dữ liệu gốc; nguồn không cho mốc để tách thêm.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-db-018",
+    "tinh": "Điện Biên",
+    "thoi_gian": "Đợt mưa đến 27/07/2021",
+    "dia_diem": "Đường bê tông nội bản A Pa Chải, xã Sín Thầu, huyện Mường Nhé",
+    "dien_bien": "Đường trong bản bị sạt.",
+    "nguon": [
+      {
+        "ten": "VOV – báo cáo nhanh thiên tai",
+        "url": "https://vov.vn/xa-hoi/mua-lu-gay-nhieu-thiet-hai-tai-dien-bien-877537.vov",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2021-07-27",
+    "spatial_precision": "village",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Đường nội bản riêng, khác hai mốc quốc lộ 4H ở STT 111–112.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-db-019",
+    "tinh": "Điện Biên",
+    "thoi_gian": "Đợt mưa đến 27/07/2021",
+    "dia_diem": "Đường vào bản Lỳ Mà Tá, xã Sín Thầu, huyện Mường Nhé",
+    "dien_bien": "Đường vào bản bị sạt.",
+    "nguon": [
+      {
+        "ten": "VOV – báo cáo nhanh thiên tai",
+        "url": "https://vov.vn/xa-hoi/mua-lu-gay-nhieu-thiet-hai-tai-dien-bien-877537.vov",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2021-07-27",
+    "spatial_precision": "village",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Bản chưa có trong dữ liệu gốc; không quy về mốc quốc lộ 4H.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-db-020",
+    "tinh": "Điện Biên",
+    "thoi_gian": "Trước và trong 14–16/06/2022",
+    "dia_diem": "Km7+650–Km7+800 quốc lộ4H, tỉnh Điện Biên",
+    "dien_bien": "Taluy dương sạt lặp lại, chặn tuyến.",
+    "nguon": [
+      {
+        "ten": "Nhân Dân – Lê Lan",
+        "url": "https://nhandan.vn/no-luc-thong-tuyen-giao-thong-huyet-mach-qua-bien-gioi-post701489.html",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2022-06-16",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Gộp bảo thủ hai mốc gần150m; nguồn phân biệt hai lần xảy ra nhưng chưa chứng minh hai ô/vết trượt độc lập.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-db-021",
+    "tinh": "Điện Biên",
+    "thoi_gian": "Khoảng 1 giờ 16/06/2022",
+    "dia_diem": "Km7+650 quốc lộ 4H, tỉnh Điện Biên",
+    "dien_bien": "Khối đất lớn đổ xuống, chặn tuyến.",
+    "nguon": [
+      {
+        "ten": "Nhân Dân – Lê Lan",
+        "url": "https://nhandan.vn/no-luc-thong-tuyen-giao-thong-huyet-mach-qua-bien-gioi-post701489.html",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2022-06-16",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Gộp về đoạnKm7+650–7+800 để không cộng riêng vị trí gần nhau trước khi định vị.",
+    "collection_status": "merged",
+    "merged_into": "supp-db-020"
+  },
+  {
+    "record_id": "supp-db-022",
+    "tinh": "Điện Biên",
+    "thoi_gian": "02–04/08/2023",
+    "dia_diem": "Km109+890 quốc lộ 279, đèo Tây Trang, huyện Điện Biên",
+    "dien_bien": "Đất từ mái dốc lấp mặt đường.",
+    "nguon": [
+      {
+        "ten": "VTV – dẫn TTXVN",
+        "url": "https://vtv.vn/xa-hoi/mua-lon-gay-sat-lo-tai-dien-bien-20230804122817682.htm",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2023-08-04",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Mốc đường khác các vị trí Điện Biên trong 374 bản ghi gốc.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-db-023",
+    "tinh": "Điện Biên",
+    "thoi_gian": "02–04/08/2023",
+    "dia_diem": "Km111+320 quốc lộ 279, đèo Tây Trang, huyện Điện Biên",
+    "dien_bien": "Đất từ mái dốc lấp mặt đường.",
+    "nguon": [
+      {
+        "ten": "VTV – dẫn TTXVN",
+        "url": "https://vtv.vn/xa-hoi/mua-lon-gay-sat-lo-tai-dien-bien-20230804122817682.htm",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2023-08-04",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Mốc đường khác các vị trí Điện Biên trong 374 bản ghi gốc.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-db-024",
+    "tinh": "Điện Biên",
+    "thoi_gian": "Ghi nhận 30/07/2024",
+    "dia_diem": "Km400+150 quốc lộ 6, tỉnh Điện Biên",
+    "dien_bien": "Đá từ vách núi rơi chắn đường.",
+    "nguon": [
+      {
+        "ten": "Báo Giao thông (nay Báo Xây dựng) – Hà Thắng",
+        "url": "https://baoxaydung.vn/nhieu-tuyen-duong-o-dien-bien-bi-sat-lo-ach-tac-do-mua-lon-192240730151147797.htm",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2024-07-30",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Mốc đường khác các vị trí Điện Biên trong 374 bản ghi gốc.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-db-025",
+    "tinh": "Điện Biên",
+    "thoi_gian": "Sáng 30/07/2024",
+    "dia_diem": "Km1+520 đường tỉnh 140, tuyến Tuần Giáo – Tủa Chùa",
+    "dien_bien": "Bùn đất trên mái dốc phủ lòng đường.",
+    "nguon": [
+      {
+        "ten": "Báo Giao thông (nay Báo Xây dựng) – Hà Thắng",
+        "url": "https://baoxaydung.vn/nhieu-tuyen-duong-o-dien-bien-bi-sat-lo-ach-tac-do-mua-lon-192240730151147797.htm",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2024-07-30",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Mốc đường khác các vị trí Điện Biên trong 374 bản ghi gốc.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-db-026",
+    "tinh": "Điện Biên",
+    "thoi_gian": "Ghi nhận 30/07/2024",
+    "dia_diem": "Km123 quốc lộ 12, tỉnh Điện Biên",
+    "dien_bien": "Ảnh nguồn ghi sạt mái dốc; công nhân phân luồng.",
+    "nguon": [
+      {
+        "ten": "Báo Giao thông (nay Báo Xây dựng) – Hà Thắng",
+        "url": "https://baoxaydung.vn/nhieu-tuyen-duong-o-dien-bien-bi-sat-lo-ach-tac-do-mua-lon-192240730151147797.htm",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2024-07-30",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Mốc đường khác các vị trí Điện Biên trong 374 bản ghi gốc.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-db-027",
+    "tinh": "Điện Biên",
+    "thoi_gian": "Khoảng 9 giờ 30 ngày 21/08/2024",
+    "dia_diem": "Km183+170 quốc lộ 12, đèo Cò Chạy, xã Hua Thanh, huyện Điện Biên",
+    "dien_bien": "Đất đá lấp toàn mặt đường.",
+    "nguon": [
+      {
+        "ten": "VOV – Vũ Lợi/VOV Tây Bắc",
+        "url": "https://vov.vn/xa-hoi/sat-lo-ach-tac-tren-quoc-lo-12-o-dien-bien-post1115818.vov",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2024-08-21",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Khác Km180 (STT 110). Không tách mốc 183+120 ở video cùng sự kiện do sai khác nguồn.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-db-028",
+    "tinh": "Điện Biên",
+    "thoi_gian": "Sáng 25/08/2024",
+    "dia_diem": "Km160+600 quốc lộ 12, xã Mường Pồn, huyện Điện Biên",
+    "dien_bien": "Đất đá tràn lòng đường, giao thông tạm dừng.",
+    "nguon": [
+      {
+        "ten": "VTV – Nguyễn Thu",
+        "url": "https://vtv.vn/xa-hoi/dien-bien-nhieu-tuyen-giao-thong-tac-nghen-do-sat-lo-ngap-ung-20240825131248177.htm",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2024-08-25",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Mốc đường khác các vị trí Điện Biên trong 374 bản ghi gốc.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-db-029",
+    "tinh": "Điện Biên",
+    "thoi_gian": "Sáng 25/08/2024",
+    "dia_diem": "Km164+750 quốc lộ 12, xã Mường Pồn, huyện Điện Biên",
+    "dien_bien": "Đất đá tràn lòng đường, giao thông tạm dừng.",
+    "nguon": [
+      {
+        "ten": "VTV – Nguyễn Thu",
+        "url": "https://vtv.vn/xa-hoi/dien-bien-nhieu-tuyen-giao-thong-tac-nghen-do-sat-lo-ngap-ung-20240825131248177.htm",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2024-08-25",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Mốc đường khác các vị trí Điện Biên trong 374 bản ghi gốc.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-db-030",
+    "tinh": "Điện Biên",
+    "thoi_gian": "Ghi nhận sáng 09/09/2024",
+    "dia_diem": "Km112+480 quốc lộ 279, xã Na Ư, huyện Điện Biên",
+    "dien_bien": "Đơn vị quản lý xử lý điểm sạt để thông xe.",
+    "nguon": [
+      {
+        "ten": "Báo Chính phủ – thông tin Công ty Đường bộ 226",
+        "url": "https://baochinhphu.vn/sat-lo-hang-loat-tuyen-quoc-lo-tai-dien-bien-lai-chau-lao-cai-bac-kan-thanh-hoa-102240909095801316.htm",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2024-09-09",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Mốc đường khác các vị trí Điện Biên trong 374 bản ghi gốc.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-db-031",
+    "tinh": "Điện Biên",
+    "thoi_gian": "Ghi nhận sáng 09/09/2024",
+    "dia_diem": "Km2+560 quốc lộ 279B, tỉnh Điện Biên",
+    "dien_bien": "Sạt phía dưới cống ăn vào nền đường.",
+    "nguon": [
+      {
+        "ten": "Báo Chính phủ – thông tin Công ty Đường bộ 226",
+        "url": "https://baochinhphu.vn/sat-lo-hang-loat-tuyen-quoc-lo-tai-dien-bien-lai-chau-lao-cai-bac-kan-thanh-hoa-102240909095801316.htm",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2024-09-09",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Mốc đường khác các vị trí Điện Biên trong 374 bản ghi gốc.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-db-032",
+    "tinh": "Điện Biên",
+    "thoi_gian": "Đêm 31/07 đến sáng 01/08/2025",
+    "dia_diem": "Km232+940 quốc lộ 12, tỉnh Điện Biên",
+    "dien_bien": "Đá rơi xuống đường.",
+    "nguon": [
+      {
+        "ten": "Báo Chính phủ – thông tin Công ty Đường bộ 226",
+        "url": "https://xaydungchinhsach.chinhphu.vn/lu-quet-sat-lo-o-dien-bien-10-nguoi-chet-mat-tich-nhieu-ban-bi-co-lap-quoc-lo-tinh-lo-te-liet-119250801111713823.htm",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2025-08-01",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Mốc đường khác các vị trí Điện Biên trong 374 bản ghi gốc.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-db-033",
+    "tinh": "Điện Biên",
+    "thoi_gian": "Đêm 31/07 đến sáng 01/08/2025",
+    "dia_diem": "Km227+240 quốc lộ 12, tỉnh Điện Biên",
+    "dien_bien": "Khối đất trên mái dốc phủ kín bề ngang đường.",
+    "nguon": [
+      {
+        "ten": "Báo Chính phủ – thông tin Công ty Đường bộ 226",
+        "url": "https://xaydungchinhsach.chinhphu.vn/lu-quet-sat-lo-o-dien-bien-10-nguoi-chet-mat-tich-nhieu-ban-bi-co-lap-quoc-lo-tinh-lo-te-liet-119250801111713823.htm",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2025-08-01",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Mốc đường khác các vị trí Điện Biên trong 374 bản ghi gốc.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-db-034",
+    "tinh": "Điện Biên",
+    "thoi_gian": "Đêm 31/07 đến sáng 01/08/2025",
+    "dia_diem": "Km22+400 đường tỉnh 143, tỉnh Điện Biên",
+    "dien_bien": "Nguồn ghi nhận sạt đường nghiêm trọng.",
+    "nguon": [
+      {
+        "ten": "Báo Chính phủ – thông tin Công ty Đường bộ 226",
+        "url": "https://xaydungchinhsach.chinhphu.vn/lu-quet-sat-lo-o-dien-bien-10-nguoi-chet-mat-tich-nhieu-ban-bi-co-lap-quoc-lo-tinh-lo-te-liet-119250801111713823.htm",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2025-08-01",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Mốc đường khác các vị trí Điện Biên trong 374 bản ghi gốc.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-db-035",
+    "tinh": "Điện Biên",
+    "thoi_gian": "Đêm 31/07 đến sáng 01/08/2025",
+    "dia_diem": "Km31+300 đường tỉnh 143, tỉnh Điện Biên",
+    "dien_bien": "Nguồn ghi nhận sạt đường nghiêm trọng.",
+    "nguon": [
+      {
+        "ten": "Báo Chính phủ – thông tin Công ty Đường bộ 226",
+        "url": "https://xaydungchinhsach.chinhphu.vn/lu-quet-sat-lo-o-dien-bien-10-nguoi-chet-mat-tich-nhieu-ban-bi-co-lap-quoc-lo-tinh-lo-te-liet-119250801111713823.htm",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2025-08-01",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Mốc đường khác các vị trí Điện Biên trong 374 bản ghi gốc.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-db-036",
+    "tinh": "Điện Biên",
+    "thoi_gian": "Đêm 31/07 đến sáng 01/08/2025",
+    "dia_diem": "Km23+360 đường tỉnh 143, tỉnh Điện Biên",
+    "dien_bien": "Nguồn ghi nhận sạt đường nghiêm trọng.",
+    "nguon": [
+      {
+        "ten": "Báo Chính phủ – thông tin Công ty Đường bộ 226",
+        "url": "https://xaydungchinhsach.chinhphu.vn/lu-quet-sat-lo-o-dien-bien-10-nguoi-chet-mat-tich-nhieu-ban-bi-co-lap-quoc-lo-tinh-lo-te-liet-119250801111713823.htm",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2025-08-01",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Mốc đường khác các vị trí Điện Biên trong 374 bản ghi gốc.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-db-037",
+    "tinh": "Điện Biên",
+    "thoi_gian": "Đêm 31/07 đến sáng 01/08/2025",
+    "dia_diem": "Km8+500 đường Nà Bủng – Nà Hỳ, tỉnh Điện Biên",
+    "dien_bien": "Đường bị sạt; ô tô không thể qua.",
+    "nguon": [
+      {
+        "ten": "Báo Chính phủ – báo cáo nhanh UBND tỉnh",
+        "url": "https://baochinhphu.vn/pho-thu-tuong-tran-hong-ha-chi-dao-khac-phuc-lu-quet-sat-lo-dat-o-dien-bien-10225080116352177.htm",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2025-08-01",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Mốc đường khác các vị trí Điện Biên trong 374 bản ghi gốc.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-db-038",
+    "tinh": "Điện Biên",
+    "thoi_gian": "Đêm 05 đến sáng 06/08/2020",
+    "dia_diem": "Đường từ bản Ca Hâu vào trung tâm xã Na Ư, huyện Điện Biên",
+    "dien_bien": "Đất đá phủ đường vào bản, gây tắc nghiêm trọng.",
+    "nguon": [
+      {
+        "ten": "Nhân Dân – thông tin Đồn biên phòng Tây Trang",
+        "url": "https://nhandan.vn/mua-lon-gay-nhieu-thiet-hai-tai-dien-bien-post611743.html",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2020-08-06",
+    "spatial_precision": "road_segment",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Đường vào bản riêng; không gộp với các mốc quốc lộ 279 Tây Trang đã có.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-db-039",
+    "tinh": "Điện Biên",
+    "thoi_gian": "Từ 25/05/2022",
+    "dia_diem": "Sườn đồi phía sau nhà dân bản Huổi Đắp, xã Nậm Tin, huyện Nậm Pồ",
+    "dien_bien": "Đất đá đã chảy xuống sau nứt nền; người dân phải tháo nhà.",
+    "nguon": [
+      {
+        "ten": "TTXVN/VietnamPlus – Hải An",
+        "url": "https://www.vietnamplus.vn/dien-bien-di-doi-khan-cap-26-ho-dan-truoc-nguy-co-sat-lo-sut-lun-post792720.vnp",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2022-05-27",
+    "spatial_precision": "village",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Bản chưa có trong gốc; lấy hiện tượng đã chuyển động, không coi việc sơ tán là bằng chứng duy nhất.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-db-040",
+    "tinh": "Điện Biên",
+    "thoi_gian": "30/06/2022",
+    "dia_diem": "Đường từ xã Nà Nhạn đi bản Nà Pen, tỉnh Điện Biên",
+    "dien_bien": "Nguồn ghi nhận ba điểm sạt trên đường vào bản.",
+    "nguon": [
+      {
+        "ten": "TTXVN/Báo Tin tức – Xuân Tư",
+        "url": "https://baotintuc.vn/xa-hoi/mua-lu-gay-thiet-hai-ve-nha-o-san-xuat-nong-nghiep-tai-dien-bien-20220701094139446.htm",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2022-07-01",
+    "spatial_precision": "road_segment",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Đường vào bản riêng, khác Km61+150 QL279; giữ một tuyến, không tự tách ba tọa điểm.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-db-041",
+    "tinh": "Điện Biên",
+    "thoi_gian": "26–27/08/2024",
+    "dia_diem": "Km6+600 quốc lộ 279, xã Chiềng Sinh, huyện Tuần Giáo",
+    "dien_bien": "Sạt đất đá gây cản trở giao thông.",
+    "nguon": [
+      {
+        "ten": "Thiên nhiên và Môi trường – Thùy Dung, thông tin Công ty Đường bộ 226",
+        "url": "https://thiennhienmoitruong.vn/dien-bien-sat-lo-khien-nhieu-tuyen-duong-huyet-mach-bi-ach-tac.html",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2024-08-27",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Mốc và tuyến khác các vị trí Điện Biên trong 374 bản ghi gốc.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-db-042",
+    "tinh": "Điện Biên",
+    "thoi_gian": "26–27/08/2024",
+    "dia_diem": "Km456+100 quốc lộ 6, xã Pa Ham, huyện Mường Chà",
+    "dien_bien": "Sạt mái dốc phía dưới nền đường.",
+    "nguon": [
+      {
+        "ten": "Thiên nhiên và Môi trường – Thùy Dung, thông tin Công ty Đường bộ 226",
+        "url": "https://thiennhienmoitruong.vn/dien-bien-sat-lo-khien-nhieu-tuyen-duong-huyet-mach-bi-ach-tac.html",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2024-08-27",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Mốc và tuyến khác các vị trí Điện Biên trong 374 bản ghi gốc.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-db-043",
+    "tinh": "Điện Biên",
+    "thoi_gian": "26–27/08/2024",
+    "dia_diem": "Km14+900 đường tỉnh 141B, tỉnh Điện Biên",
+    "dien_bien": "Đất đá cùng cây tràn xuống làm tắc đường.",
+    "nguon": [
+      {
+        "ten": "Thiên nhiên và Môi trường – Thùy Dung, thông tin Công ty Đường bộ 226",
+        "url": "https://thiennhienmoitruong.vn/dien-bien-sat-lo-khien-nhieu-tuyen-duong-huyet-mach-bi-ach-tac.html",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2024-08-27",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "dedup_note": "Mốc và tuyến khác các vị trí Điện Biên trong 374 bản ghi gốc.",
+    "collection_status": "retained"
+  },
+  {
+    "record_id": "supp-db-044",
+    "tinh": "Điện Biên",
+    "thoi_gian": "Ghi nhận đến16/06/2022; ngày riêng chưa rõ",
+    "dia_diem": "Km102+100 quốc lộ4H, tỉnh Điện Biên",
+    "dien_bien": "Ảnh hiện trường ghi nhận sạt lở gây tắc.",
+    "nguon": [
+      {
+        "ten": "Báo Nhân Dân",
+        "url": "https://nhandan.vn/no-luc-thong-tuyen-giao-thong-huyet-mach-qua-bien-gioi-post701489.html",
+        "verification_method": "opened_page",
+        "checked_date": "2026-11-30"
+      }
+    ],
+    "source_published_date": "2022-06-16",
+    "spatial_precision": "road_chainage",
+    "process_review": "reported_landslide_needs_review",
+    "collection_date": "2026-11-30",
+    "collection_status": "retained",
+    "dedup_note": "Mốc rõ trong chú thích ảnh, chưa có trong374 gốc; không suy tọa độ từ km."
+  }
+]

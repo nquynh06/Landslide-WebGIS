@@ -1,0 +1,1728 @@
+{
+  "reviews": {
+    "1": {
+      "query": "Cô Lô Hồ, Tà Tổng, Mường Tè, Lai Châu",
+      "result": "Nhà văn hóa bản cô lô hồ",
+      "note": "Chỉ tìm được nơi cư trú của nạn nhân; nguồn nói đường đi nương ở xã Tà Tổng, không xác nhận sạt tại bản Cô Lô Hồ."
+    },
+    "2": {
+      "query": "Nậm Há 1, Noong Hẻo, Sìn Hồ, Lai Châu",
+      "result": "Noong Hẻo Commune People's Committee; Trường THCS Noong Hẻo",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "3": {
+      "query": "Nà Cuổi, Căn Co, Sìn Hồ, Lai Châu",
+      "result": "Nà Cuổi, Nam Ma, Lai Chau",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "4": {
+      "query": "Ha Chá, Tủa Sín Chải, Sìn Hồ, Lai Châu",
+      "result": "Tua Sin Chai; Tủa Sín Chải; Sì cha chải",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "5": {
+      "query": "Phúc Than, Than Uyên, Lai Châu",
+      "result": "Than Uyen; Đồi Sam Sẩu xã Phúc Than; Trạm kiểm lâm Xã Phúc Than, Bản sắp ngụa",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "6": {
+      "query": "Pắc Ta, Tân Uyên, Lai Châu",
+      "result": "Pac Ta, Lai Chau",
+      "note": "Earth chỉ trả địa danh cấp xã; chưa xác nhận lý trình QL32/ĐT134."
+    },
+    "36": {
+      "query": "Pắc Ta, Tân Uyên, Lai Châu",
+      "result": "Pac Ta, Lai Chau",
+      "note": "Earth chỉ trả địa danh cấp xã; chưa xác nhận lý trình QL32/ĐT134."
+    },
+    "7": {
+      "query": "Trung Chải, Nậm Nhùn, Lai Châu",
+      "result": "Trạm y tế xã Trung Chải; Chợ huyện Nậm Nhùn",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "18": {
+      "query": "Trung Chải, Nậm Nhùn, Lai Châu",
+      "result": "Trạm y tế xã Trung Chải; Chợ huyện Nậm Nhùn",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "29": {
+      "query": "Trung Chải, Nậm Nhùn, Lai Châu",
+      "result": "Trạm y tế xã Trung Chải; Chợ huyện Nậm Nhùn",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "8": {
+      "query": "Nậm Pậy, Tà Ghênh, Lai Châu",
+      "result": "Nậm Pây, Phong Tho; Nam Tam; Nam Hang",
+      "note": "Tên/địa bàn kết quả chưa đủ khớp tuyến Tà Ghênh – Nậm Pậy."
+    },
+    "9": {
+      "query": "Cửa khẩu Ma Lù Thàng, Lai Châu",
+      "result": "Cửa khẩu Quốc tế Ma Lù Thàng",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "10": {
+      "query": "Pô Tô, Huổi Luông, Phong Thổ, Lai Châu",
+      "result": "Pu Tô, Huổi Luông, Phong Tho, Lai Chau",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "11": {
+      "query": "Lùng Cù, Lùng Thàng, Sìn Hồ, Lai Châu",
+      "result": "Lùng Thàng, Ma Quai, Nam Tam, Lai Chau",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "12": {
+      "query": "Nậm Cầy, Xà Dề Phìn, Sìn Hồ, Lai Châu",
+      "result": "Đồi Chè Cổ Thụ Sà Dê Phìn; Đỉnh Cát Chùa Sì",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "13": {
+      "query": "Pa Tần, Sìn Hồ, Lai Châu",
+      "result": "Pa Tan, Lai Chau",
+      "note": "Chỉ có địa danh cấp xã; chưa định vị đoạn QL12/lý trình trong nguồn."
+    },
+    "19": {
+      "query": "Pa Tần, Sìn Hồ, Lai Châu",
+      "result": "Pa Tan, Lai Chau",
+      "note": "Chỉ có địa danh cấp xã; chưa định vị đoạn QL12/lý trình trong nguồn."
+    },
+    "40": {
+      "query": "Pa Tần, Sìn Hồ, Lai Châu",
+      "result": "Pa Tan, Lai Chau",
+      "note": "Chỉ có địa danh cấp xã; chưa định vị đoạn QL12/lý trình trong nguồn."
+    },
+    "14": {
+      "query": "Sáng Tùng, Tả Ngảo, Sìn Hồ, Lai Châu",
+      "result": "TRƯỜNG mầm non Sáng Tùng, Tủa Sín Chải, Lai Châu",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "15": {
+      "query": "Sín Chải, Mù Sang, Phong Thổ, Lai Châu",
+      "result": "Sín Chải, Khong Lao, Lai Chau",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "16": {
+      "query": "Nhóm 1, Vàng Ma Chải, Phong Thổ, Lai Châu",
+      "result": "Thuỷ điện Vàng Ma Chải; Đồn biên phòng Vàng Ma Chải",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "17": {
+      "query": "Nậm Lằn, Tá Bạ, Mường Tè, Lai Châu",
+      "result": "Muong Te, Lai Chau",
+      "note": "Kết quả cấp huyện/khu vực, không khớp bản Nậm Lằn hay đoạn đường."
+    },
+    "20": {
+      "query": "Nùng Nàng, Bản Giang, Tam Đường, Lai Châu",
+      "result": "Trạm y tế xã Nùng Nàng; Bản nà Tăm; Lùng Thàng",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "21": {
+      "query": "Thèn Thầu, Khun Há, Tam Đường, Lai Châu",
+      "result": "Nhà Văn Hoá Thèn Thầu, Thenf Thầu, Khun Há, Lai Châu",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "22": {
+      "query": "Đường vào thác Tác Tình, Lai Châu",
+      "result": "Tác Tình Waterfall; Đường vào thác Tác Tình, Lai Châu",
+      "note": "Chưa đối chiếu được đường bê tông nội đồng bản Thác Tình với đường vào thác Tác Tình; chưa chọn thẻ điểm phù hợp."
+    },
+    "23": {
+      "query": "Can Tỷ 2, Ma Quai, Sìn Hồ, Lai Châu",
+      "result": "Can tỷ 2, Hồng Thu, Lai Châu",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "42": {
+      "query": "Can Tỷ 2, Ma Quai, Sìn Hồ, Lai Châu",
+      "result": "Can tỷ 2, Hồng Thu, Lai Châu",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "80": {
+      "query": "Can Tỷ 2, Ma Quai, Sìn Hồ, Lai Châu",
+      "result": "Can tỷ 2, Hồng Thu, Lai Châu",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "81": {
+      "query": "Can Tỷ 2, Ma Quai, Sìn Hồ, Lai Châu",
+      "result": "Can tỷ 2, Hồng Thu, Lai Châu",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "82": {
+      "query": "Can Tỷ 2, Ma Quai, Sìn Hồ, Lai Châu",
+      "result": "Can tỷ 2, Hồng Thu, Lai Châu",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "24": {
+      "query": "Dào San, Phong Thổ, Lai Châu",
+      "result": "Dao San, Lai Chau",
+      "note": "Địa danh cấp xã, chưa có mốc lý trình ĐT132; không dùng tâm xã."
+    },
+    "33": {
+      "query": "Dào San, Phong Thổ, Lai Châu",
+      "result": "Dao San, Lai Chau",
+      "note": "Địa danh cấp xã, chưa có mốc lý trình ĐT132; không dùng tâm xã."
+    },
+    "25": {
+      "query": "Ma Li Pho, Phong Thổ, Lai Châu",
+      "result": "Pờ Mã Hồ; Trạm y tế xã ma ly pho; Phong Tho",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "26": {
+      "query": "Lê Lợi, Nậm Nhùn, Lai Châu",
+      "result": "Trạm Lê Lợi - Nậm Nhùn, QL12, Phiêng Ban, Lê Lợi, Lai Châu",
+      "note": "Kết quả trên QL12; nguồn là ĐT127, chưa xác nhận điểm đầu/lý trình tương ứng; chỉ lưu tham chiếu."
+    },
+    "28": {
+      "query": "Lê Lợi, Nậm Nhùn, Lai Châu",
+      "result": "Trạm Lê Lợi - Nậm Nhùn, QL12, Phiêng Ban, Lê Lợi, Lai Châu",
+      "note": "Kết quả trên QL12; nguồn là ĐT127, chưa xác nhận điểm đầu/lý trình tương ứng; chỉ lưu tham chiếu."
+    },
+    "39": {
+      "query": "Lê Lợi, Nậm Nhùn, Lai Châu",
+      "result": "Trạm Lê Lợi - Nậm Nhùn, QL12, Phiêng Ban, Lê Lợi, Lai Châu",
+      "note": "Kết quả trên QL12; nguồn là ĐT127, chưa xác nhận điểm đầu/lý trình tương ứng; chỉ lưu tham chiếu."
+    },
+    "27": {
+      "query": "Làng Mô, Sìn Hồ, Lai Châu",
+      "result": "Đèo Làng Mô, Tua Sin Chai, Lai Chau",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "43": {
+      "query": "Làng Mô, Sìn Hồ, Lai Châu",
+      "result": "Đèo Làng Mô, Tua Sin Chai, Lai Chau",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "30": {
+      "query": "Hồ Thầu, Tam Đường, Lai Châu",
+      "result": "Dù lượn Tam Đường, Bản Sì Thâu Chải, Tả Lèng",
+      "note": "Địa điểm du lịch khác tên bản Hồ Thầu; không dùng làm tọa độ lán nương."
+    },
+    "31": {
+      "query": "Gia Tè, Mù Cả, Mường Tè, Lai Châu",
+      "result": "Gia Tè, Mù Cả, Mu Ca, Lai Chau",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "38": {
+      "query": "Gia Tè, Mù Cả, Mường Tè, Lai Châu",
+      "result": "Gia Tè, Mù Cả, Mu Ca, Lai Chau",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "41": {
+      "query": "Gia Tè, Mù Cả, Mường Tè, Lai Châu",
+      "result": "Gia Tè, Mù Cả, Mu Ca, Lai Chau",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "46": {
+      "query": "Gia Tè, Mù Cả, Mường Tè, Lai Châu",
+      "result": "Gia Tè, Mù Cả, Mu Ca, Lai Chau",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "47": {
+      "query": "Gia Tè, Mù Cả, Mường Tè, Lai Châu",
+      "result": "Gia Tè, Mù Cả, Mu Ca, Lai Chau",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "71": {
+      "query": "Gia Tè, Mù Cả, Mường Tè, Lai Châu",
+      "result": "Gia Tè, Mù Cả, Mu Ca, Lai Chau",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "72": {
+      "query": "Gia Tè, Mù Cả, Mường Tè, Lai Châu",
+      "result": "Gia Tè, Mù Cả, Mu Ca, Lai Chau",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "32": {
+      "query": "Xi Nế, Mù Cả, Mường Tè, Lai Châu",
+      "result": "bản Xi Nê, Mù Cả, Mu Ca, Lai Chau",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "73": {
+      "query": "Xi Nế, Mù Cả, Mường Tè, Lai Châu",
+      "result": "bản Xi Nê, Mù Cả, Mu Ca, Lai Chau",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "75": {
+      "query": "Xi Nế, Mù Cả, Mường Tè, Lai Châu",
+      "result": "bản Xi Nê, Mù Cả, Mu Ca, Lai Chau",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "34": {
+      "query": "Sín Chải, Sì Lờ Lầu, Phong Thổ, Lai Châu",
+      "result": "Sín Chải, Sì Lở Lầu, Si Lo Lau, Lai Chau",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "35": {
+      "query": "Hua Cuổi, Nậm Cuổi, Sìn Hồ, Lai Châu",
+      "result": "Hứa Cuổi; Thác Hua Cuổi",
+      "note": "Chưa xác định lý trình ĐT133; biến thể Hua Cuổi/Hứa Cuổi cần đối chiếu."
+    },
+    "44": {
+      "query": "Hua Cuổi, Nậm Cuổi, Sìn Hồ, Lai Châu",
+      "result": "Hứa Cuổi; Thác Hua Cuổi",
+      "note": "Chưa xác định lý trình ĐT133; biến thể Hua Cuổi/Hứa Cuổi cần đối chiếu."
+    },
+    "88": {
+      "query": "Hua Cuổi, Nậm Cuổi, Sìn Hồ, Lai Châu",
+      "result": "Hứa Cuổi; Thác Hua Cuổi",
+      "note": "Chưa xác định lý trình ĐT133; biến thể Hua Cuổi/Hứa Cuổi cần đối chiếu."
+    },
+    "48": {
+      "query": "Nậm Mở, Tà Mung, Than Uyên, Lai Châu",
+      "result": "Cánh Đồng Mường Than; Chợ phiên Nậm Pắt; Công Ty Cổ Phần Thủy Điện Nậm Mở",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "49": {
+      "query": "Chế Hạng, Khoen On, Than Uyên, Lai Châu",
+      "result": "Trạm y tế xã Khoen On; People's Committee of Khoen On Commune",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "37": {
+      "query": "Chu Va, Sơn Bình, Tam Đường, Lai Châu",
+      "result": "Chu Va, Sơn Bình, Binh Lu, Lai Chau",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "74": {
+      "query": "Cầu kính Rồng Mây, Tam Đường, Lai Châu",
+      "result": "Rong May Glass Bridge, QL4D; Binh Lu, Lai Chau",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "84": {
+      "query": "Cầu kính Rồng Mây, Tam Đường, Lai Châu",
+      "result": "Rong May Glass Bridge, QL4D; Binh Lu, Lai Chau",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "50": {
+      "query": "Nậm Ban, Nậm Nhùn, Lai Châu",
+      "result": "Chợ huyện Nậm Nhùn; Thủy điện Nậm Ban 1",
+      "note": "Tra cụm QL4H theo mốc xã Nậm Ban của hàng 70; không tìm được mốc đường đủ chắc cho các lý trình, không gán chung tọa độ huyện."
+    },
+    "51": {
+      "query": "Nậm Ban, Nậm Nhùn, Lai Châu",
+      "result": "Chợ huyện Nậm Nhùn; Thủy điện Nậm Ban 1",
+      "note": "Tra cụm QL4H theo mốc xã Nậm Ban của hàng 70; không tìm được mốc đường đủ chắc cho các lý trình, không gán chung tọa độ huyện."
+    },
+    "52": {
+      "query": "Nậm Ban, Nậm Nhùn, Lai Châu",
+      "result": "Chợ huyện Nậm Nhùn; Thủy điện Nậm Ban 1",
+      "note": "Tra cụm QL4H theo mốc xã Nậm Ban của hàng 70; không tìm được mốc đường đủ chắc cho các lý trình, không gán chung tọa độ huyện."
+    },
+    "53": {
+      "query": "Nậm Ban, Nậm Nhùn, Lai Châu",
+      "result": "Chợ huyện Nậm Nhùn; Thủy điện Nậm Ban 1",
+      "note": "Tra cụm QL4H theo mốc xã Nậm Ban của hàng 70; không tìm được mốc đường đủ chắc cho các lý trình, không gán chung tọa độ huyện."
+    },
+    "54": {
+      "query": "Nậm Ban, Nậm Nhùn, Lai Châu",
+      "result": "Chợ huyện Nậm Nhùn; Thủy điện Nậm Ban 1",
+      "note": "Tra cụm QL4H theo mốc xã Nậm Ban của hàng 70; không tìm được mốc đường đủ chắc cho các lý trình, không gán chung tọa độ huyện."
+    },
+    "69": {
+      "query": "Nậm Ban, Nậm Nhùn, Lai Châu",
+      "result": "Chợ huyện Nậm Nhùn; Thủy điện Nậm Ban 1",
+      "note": "Tra cụm QL4H theo mốc xã Nậm Ban của hàng 70; không tìm được mốc đường đủ chắc cho các lý trình, không gán chung tọa độ huyện."
+    },
+    "70": {
+      "query": "Nậm Ban, Nậm Nhùn, Lai Châu",
+      "result": "Chợ huyện Nậm Nhùn; Thủy điện Nậm Ban 1",
+      "note": "Tra cụm QL4H theo mốc xã Nậm Ban của hàng 70; không tìm được mốc đường đủ chắc cho các lý trình, không gán chung tọa độ huyện."
+    },
+    "85": {
+      "query": "Nậm Ban, Nậm Nhùn, Lai Châu",
+      "result": "Chợ huyện Nậm Nhùn; Thủy điện Nậm Ban 1",
+      "note": "Tra cụm QL4H theo mốc xã Nậm Ban của hàng 70; không tìm được mốc đường đủ chắc cho các lý trình, không gán chung tọa độ huyện."
+    },
+    "55": {
+      "query": "Quốc lộ 279D, Lai Châu",
+      "result": "Quốc lộ 279D / QL279D",
+      "note": "Earth trả điểm tuyến tại 21.6145584, 103.9348947; không chứng minh được đoạn km15–27 tại Lai Châu nên loại tọa độ."
+    },
+    "56": {
+      "query": "Quốc lộ 279D, Lai Châu",
+      "result": "Quốc lộ 279D / QL279D",
+      "note": "Earth trả điểm tuyến tại 21.6145584, 103.9348947; không chứng minh được đoạn km15–27 tại Lai Châu nên loại tọa độ."
+    },
+    "57": {
+      "query": "Quốc lộ 279D, Lai Châu",
+      "result": "Quốc lộ 279D / QL279D",
+      "note": "Earth trả điểm tuyến tại 21.6145584, 103.9348947; không chứng minh được đoạn km15–27 tại Lai Châu nên loại tọa độ."
+    },
+    "58": {
+      "query": "Quốc lộ 279D, Lai Châu",
+      "result": "Quốc lộ 279D / QL279D",
+      "note": "Earth trả điểm tuyến tại 21.6145584, 103.9348947; không chứng minh được đoạn km15–27 tại Lai Châu nên loại tọa độ."
+    },
+    "59": {
+      "query": "Quốc lộ 279D, Lai Châu",
+      "result": "Quốc lộ 279D / QL279D",
+      "note": "Earth trả điểm tuyến tại 21.6145584, 103.9348947; không chứng minh được đoạn km15–27 tại Lai Châu nên loại tọa độ."
+    },
+    "60": {
+      "query": "Quốc lộ 279D, Lai Châu",
+      "result": "Quốc lộ 279D / QL279D",
+      "note": "Earth trả điểm tuyến tại 21.6145584, 103.9348947; không chứng minh được đoạn km15–27 tại Lai Châu nên loại tọa độ."
+    },
+    "62": {
+      "query": "Km172 quốc lộ 279, Than Uyên, Lai Châu",
+      "result": "Quốc lộ 279 / QL279",
+      "note": "Điểm Earth trả 22.3124177, 105.2157098 nằm sai vùng Than Uyên; loại, không nội suy lý trình từ điểm này."
+    },
+    "63": {
+      "query": "Km172 quốc lộ 279, Than Uyên, Lai Châu",
+      "result": "Quốc lộ 279 / QL279",
+      "note": "Điểm Earth trả 22.3124177, 105.2157098 nằm sai vùng Than Uyên; loại, không nội suy lý trình từ điểm này."
+    },
+    "64": {
+      "query": "Km172 quốc lộ 279, Than Uyên, Lai Châu",
+      "result": "Quốc lộ 279 / QL279",
+      "note": "Điểm Earth trả 22.3124177, 105.2157098 nằm sai vùng Than Uyên; loại, không nội suy lý trình từ điểm này."
+    },
+    "65": {
+      "query": "Km172 quốc lộ 279, Than Uyên, Lai Châu",
+      "result": "Quốc lộ 279 / QL279",
+      "note": "Điểm Earth trả 22.3124177, 105.2157098 nằm sai vùng Than Uyên; loại, không nội suy lý trình từ điểm này."
+    },
+    "66": {
+      "query": "Km172 quốc lộ 279, Than Uyên, Lai Châu",
+      "result": "Quốc lộ 279 / QL279",
+      "note": "Điểm Earth trả 22.3124177, 105.2157098 nằm sai vùng Than Uyên; loại, không nội suy lý trình từ điểm này."
+    },
+    "67": {
+      "query": "Km172 quốc lộ 279, Than Uyên, Lai Châu",
+      "result": "Quốc lộ 279 / QL279",
+      "note": "Điểm Earth trả 22.3124177, 105.2157098 nằm sai vùng Than Uyên; loại, không nội suy lý trình từ điểm này."
+    },
+    "68": {
+      "query": "Km172 quốc lộ 279, Than Uyên, Lai Châu",
+      "result": "Quốc lộ 279 / QL279",
+      "note": "Điểm Earth trả 22.3124177, 105.2157098 nằm sai vùng Than Uyên; loại, không nội suy lý trình từ điểm này."
+    },
+    "76": {
+      "query": "Bản Bo, Tam Đường, Lai Châu",
+      "result": "Ban Bo, Lai Chau",
+      "note": "Earth chỉ có địa danh xã Bản Bo; không xác định đoạn QL32 giáp Phúc Khoa."
+    },
+    "77": {
+      "query": "Thủy điện TA PÁO HỒ 1A",
+      "result": "Thủy điện TA PÁO HỒ 1A, Sì Lở Lầu, Lai Châu",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "78": {
+      "query": "Nà Khum, Bản Hon, Tam Đường, Lai Châu",
+      "result": "Bản Thẳm Ecolodge; Tam đường; Nam Tam",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "79": {
+      "query": "Thân Thuộc, Tân Uyên, Lai Châu",
+      "result": "Chom chăng; Tan Uyen; Trường THCS Xã Thân Thuộc",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "83": {
+      "query": "Bản Thèn Sín, Tam Đường, Lai Châu",
+      "result": "bản Thèn Sín, Lai Châu, Lai Chau",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "89": {
+      "query": "Sắp Ngụa, Mường Than, Lai Châu",
+      "result": "Bản sắp ngụa, Mường Than, Lai Châu",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "90": {
+      "query": "Sà Hồ, Pa Ủ, Mường Tè, Lai Châu",
+      "result": "bản Sà Hồ, Pa Ủ, Pa U, Lai Chau",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "91": {
+      "query": "Bản Pa Ủ, Mường Tè, Lai Châu",
+      "result": "bản Ư Ma; bản Pa Mu",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "86": {
+      "query": "Nậm Tăm, Sìn Hồ, Lai Châu",
+      "result": "Sin Ho, Lai Chau",
+      "note": "Kết quả khác địa điểm cần tìm, không định vị lý trình ĐT135."
+    },
+    "87": {
+      "query": "Nậm Tăm, Sìn Hồ, Lai Châu",
+      "result": "Sin Ho, Lai Chau",
+      "note": "Kết quả khác địa điểm cần tìm, không định vị lý trình ĐT135."
+    },
+    "92": {
+      "query": "Nà Hỳ, Nậm Pồ, Điện Biên",
+      "result": "Nà Hỳ, Na Hy, Dien Bien",
+      "note": "Có mốc bản Nà Hỳ nhưng nguồn chỉ nói xã Nà Hỳ và đường km16+900; chưa liên hệ được mốc bản với đoạn đường."
+    },
+    "93": {
+      "query": "Hồng Sọt, Búng Lao, Mường Ảng, Điện Biên",
+      "result": "Hồng Sọt, Búng Lao, Bung Lao, Dien Bien",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "99": {
+      "query": "Hồng Sọt, Búng Lao, Mường Ảng, Điện Biên",
+      "result": "Hồng Sọt, Búng Lao, Bung Lao, Dien Bien",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "94": {
+      "query": "Bản Bánh, Chiềng Sinh, Tuần Giáo, Điện Biên",
+      "result": "bản Bánh, Chiềng Sinh, Chieng Sinh, Dien Bien",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "95": {
+      "query": "Nà Khuyết, Chà Cang, Nậm Pồ, Điện Biên",
+      "result": "bản Nà Khuyến, Muong Cha",
+      "note": "Tên Nà Khuyết/Nà Khuyến chưa được chứng minh tương đương, không gán tọa độ."
+    },
+    "96": {
+      "query": "Chà Nưa, Nậm Pồ, Điện Biên",
+      "result": "Bản Du Lịch Cộng Đồng Nà Sự; Nậm Tin; Cổng chào Nậm Pồ",
+      "note": "Tra cụm QL4H Chà Nưa/Phìn Hồ; chưa xác định các lý trình riêng, không dùng các bản lân cận thay thế."
+    },
+    "113": {
+      "query": "Chà Nưa, Nậm Pồ, Điện Biên",
+      "result": "Bản Du Lịch Cộng Đồng Nà Sự; Nậm Tin; Cổng chào Nậm Pồ",
+      "note": "Tra cụm QL4H Chà Nưa/Phìn Hồ; chưa xác định các lý trình riêng, không dùng các bản lân cận thay thế."
+    },
+    "124": {
+      "query": "Chà Nưa, Nậm Pồ, Điện Biên",
+      "result": "Bản Du Lịch Cộng Đồng Nà Sự; Nậm Tin; Cổng chào Nậm Pồ",
+      "note": "Tra cụm QL4H Chà Nưa/Phìn Hồ; chưa xác định các lý trình riêng, không dùng các bản lân cận thay thế."
+    },
+    "125": {
+      "query": "Chà Nưa, Nậm Pồ, Điện Biên",
+      "result": "Bản Du Lịch Cộng Đồng Nà Sự; Nậm Tin; Cổng chào Nậm Pồ",
+      "note": "Tra cụm QL4H Chà Nưa/Phìn Hồ; chưa xác định các lý trình riêng, không dùng các bản lân cận thay thế."
+    },
+    "126": {
+      "query": "Chà Nưa, Nậm Pồ, Điện Biên",
+      "result": "Bản Du Lịch Cộng Đồng Nà Sự; Nậm Tin; Cổng chào Nậm Pồ",
+      "note": "Tra cụm QL4H Chà Nưa/Phìn Hồ; chưa xác định các lý trình riêng, không dùng các bản lân cận thay thế."
+    },
+    "100": {
+      "query": "Cầu Pa Tần, Điện Biên",
+      "result": "Pa Tần Bridge, Unnamed Road, Mường Chà, Điện Biên",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "101": {
+      "query": "Huổi Toóng 2, Huổi Lèng, Mường Chà, Điện Biên",
+      "result": "Huổi Toòng, Huổi Lèng, Muong Tung, Dien Bien",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "102": {
+      "query": "Phiêng Đất B, Nậm Nèn, Mường Chà, Điện Biên",
+      "result": "Phiêng Đất B, Pa Ham, Dien Bien",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "151": {
+      "query": "Phiêng Đất B, Nậm Nèn, Mường Chà, Điện Biên",
+      "result": "Phiêng Đất B, Pa Ham, Dien Bien",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "103": {
+      "query": "Tây Trang, Na Ư, Điện Biên",
+      "result": "Tay Trang, Na Ư, Điện Biên District, Dien Bien",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "104": {
+      "query": "Tây Trang, Na Ư, Điện Biên",
+      "result": "Tay Trang, Na Ư, Điện Biên District, Dien Bien",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "105": {
+      "query": "Tây Trang, Na Ư, Điện Biên",
+      "result": "Tay Trang, Na Ư, Điện Biên District, Dien Bien",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "106": {
+      "query": "Tây Trang, Na Ư, Điện Biên",
+      "result": "Tay Trang, Na Ư, Điện Biên District, Dien Bien",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "109": {
+      "query": "Co Ngựu, Mường Mùn, Tuần Giáo, Điện Biên",
+      "result": "Bản Co Ngựu Xã Mường Mùn Huyện Tuần Giáo, Bản Co Ngựu, Mường Mùn, Điện Biên",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "137": {
+      "query": "Co Ngựu, Mường Mùn, Tuần Giáo, Điện Biên",
+      "result": "Bản Co Ngựu Xã Mường Mùn Huyện Tuần Giáo, Bản Co Ngựu, Mường Mùn, Điện Biên",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "114": {
+      "query": "Nhà Văn hóa Bản Co Hắm, Điện Biên",
+      "result": "Nhà Văn hóa Bản Co Hắm, bản Cáy, Nà Tấu, Điện Biên",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "115": {
+      "query": "Bản Sẳng, Ngối Cáy, Mường Ảng, Điện Biên",
+      "result": "bản Sáng, Ngối Cáy, Na Tau, Dien Bien",
+      "note": "Sẳng/Sáng chưa chứng minh là cùng bản; lưu ứng viên, chưa gán tọa độ sự kiện."
+    },
+    "116": {
+      "query": "Bản Búng, Búng Lao, Mường Ảng, Điện Biên",
+      "result": "bản Búng, Búng Lao, Bung Lao, Dien Bien",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "117": {
+      "query": "Mường Báng, Tủa Chùa, Điện Biên",
+      "result": "bản Báng 2, Mường Báng, Tua Chua, Dien Bien",
+      "note": "Chưa liên hệ được bản Báng 2 với Km5+850 ĐT144; không lấy điểm bản thay cho lý trình chưa biết."
+    },
+    "118": {
+      "query": "Bản Chan 1, Mường Đăng, Mường Ảng, Điện Biên",
+      "result": "Nậm Chan 1, Mường Đăng, Na Tau, Dien Bien",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "119": {
+      "query": "Tổ dân phố 8, Mường Ảng, Điện Biên",
+      "result": "Cửa hàng tạp hoá Phương Kiên; LPBank Mường Ảng",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "120": {
+      "query": "Tổ dân phố 23, Him Lam, Điện Biên Phủ",
+      "result": "Tổ 3 phường him lam; Ecotourism destinations Him Lam",
+      "note": "Kết quả tổ 3 không phải tổ 23; không gán nhầm."
+    },
+    "121": {
+      "query": "Đèo Tằng Quái, Mường Ảng, Điện Biên",
+      "result": "Đèo Tằng Quái, Na Tau, Dien Bien",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "122": {
+      "query": "Huổi Lèng, Mường Chà, Điện Biên",
+      "result": "Huổi Toòng; Bản Huổi Lếch; Huổi Linh",
+      "note": "Chưa có mốc xác định các lý trình QL12 tại Huổi Lèng."
+    },
+    "127": {
+      "query": "Huổi Lèng, Mường Chà, Điện Biên",
+      "result": "Huổi Toòng; Bản Huổi Lếch; Huổi Linh",
+      "note": "Chưa có mốc xác định các lý trình QL12 tại Huổi Lèng."
+    },
+    "128": {
+      "query": "Huổi Lèng, Mường Chà, Điện Biên",
+      "result": "Huổi Toòng; Bản Huổi Lếch; Huổi Linh",
+      "note": "Chưa có mốc xác định các lý trình QL12 tại Huổi Lèng."
+    },
+    "123": {
+      "query": "Ma Thì Hồ, Mường Chà, Điện Biên",
+      "result": "Đèo Ma Thi Hồ, QL12, Mường Tùng, Điện Biên",
+      "note": "Kết quả trên QL12, nguồn yêu cầu QL4H; không dùng làm tọa độ km12 QL4H."
+    },
+    "129": {
+      "query": "Sính Phình, Tủa Chùa, Điện Biên",
+      "result": "Sinh Phinh, Dien Bien",
+      "note": "Chỉ tìm được địa danh cấp xã; chưa định vị riêng lý trình ĐT140, không dùng tâm xã."
+    },
+    "135": {
+      "query": "Sính Phình, Tủa Chùa, Điện Biên",
+      "result": "Sinh Phinh, Dien Bien",
+      "note": "Chỉ tìm được địa danh cấp xã; chưa định vị riêng lý trình ĐT140, không dùng tâm xã."
+    },
+    "153": {
+      "query": "Sính Phình, Tủa Chùa, Điện Biên",
+      "result": "Sinh Phinh, Dien Bien",
+      "note": "Chỉ tìm được địa danh cấp xã; chưa định vị riêng lý trình ĐT140, không dùng tâm xã."
+    },
+    "154": {
+      "query": "Sính Phình, Tủa Chùa, Điện Biên",
+      "result": "Sinh Phinh, Dien Bien",
+      "note": "Chỉ tìm được địa danh cấp xã; chưa định vị riêng lý trình ĐT140, không dùng tâm xã."
+    },
+    "155": {
+      "query": "Sính Phình, Tủa Chùa, Điện Biên",
+      "result": "Sinh Phinh, Dien Bien",
+      "note": "Chỉ tìm được địa danh cấp xã; chưa định vị riêng lý trình ĐT140, không dùng tâm xã."
+    },
+    "156": {
+      "query": "Sính Phình, Tủa Chùa, Điện Biên",
+      "result": "Sinh Phinh, Dien Bien",
+      "note": "Chỉ tìm được địa danh cấp xã; chưa định vị riêng lý trình ĐT140, không dùng tâm xã."
+    },
+    "157": {
+      "query": "Sính Phình, Tủa Chùa, Điện Biên",
+      "result": "Sinh Phinh, Dien Bien",
+      "note": "Chỉ tìm được địa danh cấp xã; chưa định vị riêng lý trình ĐT140, không dùng tâm xã."
+    },
+    "170": {
+      "query": "Sính Phình, Tủa Chùa, Điện Biên",
+      "result": "Sinh Phinh, Dien Bien",
+      "note": "Chỉ tìm được địa danh cấp xã; chưa định vị riêng lý trình ĐT140, không dùng tâm xã."
+    },
+    "171": {
+      "query": "Sính Phình, Tủa Chùa, Điện Biên",
+      "result": "Sinh Phinh, Dien Bien",
+      "note": "Chỉ tìm được địa danh cấp xã; chưa định vị riêng lý trình ĐT140, không dùng tâm xã."
+    },
+    "130": {
+      "query": "Quốc lộ 6, Điện Biên",
+      "result": "Quốc lộ 6 / QL6",
+      "note": "Earth trả điểm tuyến 21.0452684, 104.3467248, không thuộc các lý trình Điện Biên cần tìm; loại."
+    },
+    "136": {
+      "query": "Quốc lộ 6, Điện Biên",
+      "result": "Quốc lộ 6 / QL6",
+      "note": "Earth trả điểm tuyến 21.0452684, 104.3467248, không thuộc các lý trình Điện Biên cần tìm; loại."
+    },
+    "138": {
+      "query": "Quốc lộ 6, Điện Biên",
+      "result": "Quốc lộ 6 / QL6",
+      "note": "Earth trả điểm tuyến 21.0452684, 104.3467248, không thuộc các lý trình Điện Biên cần tìm; loại."
+    },
+    "144": {
+      "query": "Quốc lộ 6, Điện Biên",
+      "result": "Quốc lộ 6 / QL6",
+      "note": "Earth trả điểm tuyến 21.0452684, 104.3467248, không thuộc các lý trình Điện Biên cần tìm; loại."
+    },
+    "145": {
+      "query": "Quốc lộ 6, Điện Biên",
+      "result": "Quốc lộ 6 / QL6",
+      "note": "Earth trả điểm tuyến 21.0452684, 104.3467248, không thuộc các lý trình Điện Biên cần tìm; loại."
+    },
+    "147": {
+      "query": "Quốc lộ 6, Điện Biên",
+      "result": "Quốc lộ 6 / QL6",
+      "note": "Earth trả điểm tuyến 21.0452684, 104.3467248, không thuộc các lý trình Điện Biên cần tìm; loại."
+    },
+    "148": {
+      "query": "Quốc lộ 6, Điện Biên",
+      "result": "Quốc lộ 6 / QL6",
+      "note": "Earth trả điểm tuyến 21.0452684, 104.3467248, không thuộc các lý trình Điện Biên cần tìm; loại."
+    },
+    "149": {
+      "query": "Quốc lộ 6, Điện Biên",
+      "result": "Quốc lộ 6 / QL6",
+      "note": "Earth trả điểm tuyến 21.0452684, 104.3467248, không thuộc các lý trình Điện Biên cần tìm; loại."
+    },
+    "150": {
+      "query": "Quốc lộ 6, Điện Biên",
+      "result": "Quốc lộ 6 / QL6",
+      "note": "Earth trả điểm tuyến 21.0452684, 104.3467248, không thuộc các lý trình Điện Biên cần tìm; loại."
+    },
+    "152": {
+      "query": "Quốc lộ 6, Điện Biên",
+      "result": "Quốc lộ 6 / QL6",
+      "note": "Earth trả điểm tuyến 21.0452684, 104.3467248, không thuộc các lý trình Điện Biên cần tìm; loại."
+    },
+    "131": {
+      "query": "Tìa Dình 2, Tìa Dình, Điện Biên",
+      "result": "Chua ta; thủy điện sông mã 2",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "132": {
+      "query": "Trại Bò, Na Son, Điện Biên",
+      "result": "bản Bó, Na Son, Dien Bien",
+      "note": "Trại Bò và bản Bó chưa chứng minh là cùng nơi; không gán tọa độ."
+    },
+    "133": {
+      "query": "Háng Giống, Pu Nhi, Điện Biên",
+      "result": "Pu Nhi",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "134": {
+      "query": "Háng Pú Xi, Xa Dung, Điện Biên",
+      "result": "Háng Pu Si, Phì Nhừ, Xa Dung, Dien Bien",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "139": {
+      "query": "Cáng Phình, Sính Phình, Điện Biên",
+      "result": "Cáng Phình, Lao Xả Phình, Sin Chai, Dien Bien",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "140": {
+      "query": "Tù Cha, Tủa Thàng, Điện Biên",
+      "result": "Tua Thang; Tủa Thàng; Đề Chu",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "141": {
+      "query": "Hồng Ngài, Tủa Thàng, Điện Biên",
+      "result": "Huổi Ngài; Từ Ngài",
+      "note": "Tên khác Hồng Ngài, không tự coi Huổi Ngài là cùng thôn."
+    },
+    "142": {
+      "query": "Hoa Ban, Tủa Thàng, Điện Biên",
+      "result": "Tua Thang; Tà Hồi Tráng; Tạp Hoá Thu Thành",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "143": {
+      "query": "Đèo Huổi Lóng, Điện Biên",
+      "result": "Huổi Lóng, Huổi Só, Tua Thang, Dien Bien",
+      "note": "Earth trả bản Huổi Lóng ở Huổi Só/Tủa Thàng, không phải mốc đèo QL6 tại km408–409; loại."
+    },
+    "146": {
+      "query": "Đèo Huổi Lóng, Điện Biên",
+      "result": "Huổi Lóng, Huổi Só, Tua Thang, Dien Bien",
+      "note": "Earth trả bản Huổi Lóng ở Huổi Só/Tủa Thàng, không phải mốc đèo QL6 tại km408–409; loại."
+    },
+    "158": {
+      "query": "Bản Phìn Hồ, Si Pa Phìn, Điện Biên",
+      "result": "Si Pa Phin",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "159": {
+      "query": "Huổi Só, Tủa Chùa, Điện Biên",
+      "result": "Trạm Y tế xã Huổi Só, huyện Tủa Chùa, Tủa Thàng, Điện Biên",
+      "note": "Chưa liên hệ được trạm y tế với Km64+720 đường Tả Phìn – Huổi Só; chỉ tham chiếu."
+    },
+    "160": {
+      "query": "Phi Dinh 1, Sính Phình, Điện Biên",
+      "result": "Phi Dinh 1, Sính Phình, Sinh Phinh, Dien Bien",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "161": {
+      "query": "Thôn II, Sính Phình, Điện Biên",
+      "result": "Sính Phình 2; thôn 2, Sin Chai; Phi Dinh 2",
+      "note": "Nhiều thôn mang số 2, chưa đủ căn cứ chọn đúng thôn II."
+    },
+    "162": {
+      "query": "Đông Phi 2, Tủa Chùa, Điện Biên",
+      "result": "Đông Phi 2, Mường Báng, Tua Chua, Dien Bien",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "163": {
+      "query": "Co Phát, Tủa Chùa, Điện Biên",
+      "result": "Co Phát, Mùn Chung, Tuần Giáo District, Dien Bien",
+      "note": "Kết quả thuộc huyện Tuần Giáo cũ, khác Tủa Chùa trong nguồn; loại."
+    },
+    "164": {
+      "query": "Háng Tây, Tìa Dình, Điện Biên",
+      "result": "Tia Dinh",
+      "note": "Chưa xác định Háng Tây/Huổi Va A/Đoàn Kết; không dùng tâm xã."
+    },
+    "165": {
+      "query": "Ủy ban nhân dân xã Pú Xi, Điện Biên",
+      "result": "Pu Xi Commune People's Committee, Mường Mùn, Điện Biên",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "166": {
+      "query": "Hua Mức, Mường Mùn, Điện Biên",
+      "result": "Hua Mức, Mường Mùn, Muong Mun, Dien Bien",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "167": {
+      "query": "Huổi Chan 2, Mường Pồn, Điện Biên",
+      "result": "Huổi Chan 2, Muong Pon, Dien Bien",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "168": {
+      "query": "Cầu Pa Phông, Tủa Thàng, Điện Biên",
+      "result": "Cầu treo Pa Phông, Tủa Thàng, Điện Biên",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "169": {
+      "query": "Pê Răng Ky, Tủa Thàng, Điện Biên",
+      "result": "Pê Răng Ky, Huổi Só, Tua Thang, Dien Bien",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "172": {
+      "query": "Đung Giàng, Hồng Ngài, Bắc Yên, Sơn La",
+      "result": "Hang A Phủ; Nhà máy thủy điện Hồng Ngài",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "173": {
+      "query": "Nặm Tấu, Chiềng Khay, Quỳnh Nhai, Sơn La",
+      "result": "Nậm Tấu, Chiềng Khay, Muong Chien, Son La",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "174": {
+      "query": "Nà Mùn, Chiềng Khay, Quỳnh Nhai, Sơn La",
+      "result": "Khu Nà Mùn - Dự án trồng Mắc Ca - LVSL, Mường Chiên, Sơn La",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "175": {
+      "query": "Nhà văn hoá bản khóp, Mường Giôn, Sơn La",
+      "result": "Nhà văn hoá bản khóp, Mường Giôn, Sơn La",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "176": {
+      "query": "Nhà văn hóa Bản Xa, Mường Giôn, Sơn La",
+      "result": "Nhà văn hóa Bản Xa, Mường Giôn, Sơn La",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "177": {
+      "query": "Nhà văn hóa bản Giôn, Mường Giôn, Sơn La",
+      "result": "Nhà văn hóa bản giôn, Mường Giôn, Sơn La",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "178": {
+      "query": "Nà Mạt, Mường Giôn, Quỳnh Nhai, Sơn La",
+      "result": "Bản nà mạt Mường giôn Sơn la, Mường Giôn, Sơn La",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "179": {
+      "query": "Bản Tôm, Nậm Ét, Quỳnh Nhai, Sơn La",
+      "result": "Bến Phà Nậm Ét; Nhà Văn Hoá Bản Cà Pống",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "180": {
+      "query": "Xe Ngoài, Chiềng Ơn, Quỳnh Nhai, Sơn La",
+      "result": "Bến Xe Khách Quỳnh Nhai; Púa Xe Chiềng Bằng",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "181": {
+      "query": "Nà Xá 2, Quang Huy, Phù Yên, Sơn La",
+      "result": "Bản úm 2 xã huy thượng; Thị Trấn Quang Huy",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "182": {
+      "query": "Búng Lay, Hát Lót, Mai Sơn, Sơn La",
+      "result": "Chợ Hát Lót; Lucky Lẩu Nướng Hát Lót; Hát Lay",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "183": {
+      "query": "Bản 428, Hát Lót, Mai Sơn, Sơn La",
+      "result": "Chợ Hát Lót; Bản Ngò Hén",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "184": {
+      "query": "Nà Un, Nà Ớt, Mai Sơn, Sơn La",
+      "result": "Nà ớt; Bản Nà Ớt",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "185": {
+      "query": "Há Sét, Nà Ớt, Mai Sơn, Sơn La",
+      "result": "Nà ớt; Bản Nà Ớt; Nà Ớt Bridge",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "186": {
+      "query": "Xà Vịt, Nà Ớt, Mai Sơn, Sơn La",
+      "result": "Nà ớt; Bản Nà Ớt; Vịt Bản Chiềng Mai",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "187": {
+      "query": "Búa Bon, Mường Sại, Quỳnh Nhai, Sơn La",
+      "result": "Bến thuyền Búa Bon, Mường Sại, Sơn La",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "188": {
+      "query": "Huổi Khi, Mường Lạn, Sốp Cộp, Sơn La",
+      "result": "Huổi Liếng; Huổi Lân; Huổi Cốp; Huoi Khang",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "189": {
+      "query": "Ta Lát, Mường Cai, Sông Mã, Sơn La",
+      "result": "Muong La; Muong Lam; Trường PTDTBTTHCS Mường Cai",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "190": {
+      "query": "Huổi Co, Mường Cai, Sông Mã, Sơn La",
+      "result": "Huổi Côi, Nà Ngựu, Song Ma, Son La",
+      "note": "Ứng viên Huổi Côi khác tên và xã Mường Cai trong nguồn; loại tọa độ."
+    },
+    "191": {
+      "query": "Co Bay, Mường Cai, Sông Mã, Sơn La",
+      "result": "Bản cang chiềng khoong; Trường PTDTBTTHCS Mường Cai",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "192": {
+      "query": "Co Chàm, Lóng Luông, Vân Hồ, Sơn La",
+      "result": "Bản Co Lóng; bản Lóng Luông; Trung tâm Y tế xã Lóng Luông",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "193": {
+      "query": "Trạm kiểm soát biên phòng Bua Hin, Sơn La",
+      "result": "Trạm kiểm soát biên phòng Bua Hin, Mường Hung, Sơn La",
+      "note": "Mốc Trạm kiểm soát biên phòng Bua Hin nằm ngoài polygon địa giới trong lớp GIS hiện có; có thể là sai lệch biên giới/định vị POI, chưa đủ căn cứ nhận là vị trí sạt. Chỉ lưu tham chiếu."
+    },
+    "194": {
+      "query": "Bua Xá, Mường Hung, Sông Mã, Sơn La",
+      "result": "Most trees Muong Hung History; Bản Huổi Bua",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "195": {
+      "query": "Văn Cơi, Mường Cơi, Phù Yên, Sơn La",
+      "result": "Muong Coi, Son La",
+      "note": "Chỉ có xã Mường Cơi, không có bản Văn Cơi; không dùng tâm xã."
+    },
+    "196": {
+      "query": "Sào Và, Nà Nghịu, Sông Mã, Sơn La",
+      "result": "Sao Va, Nà Ngựu, Song Ma, Son La",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "197": {
+      "query": "Nà Hin, Nà Nghịu, Sông Mã, Sơn La",
+      "result": "Nà Hin, Nà Ngựu, Song Ma, Son La",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "198": {
+      "query": "Pơ Nang, Tân Hợp, Mộc Châu, Sơn La",
+      "result": "Pơ Nang, Tân Hợp, Tan Yen, Son La",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "199": {
+      "query": "Suối Chanh, Tân Hợp, Mộc Châu, Sơn La",
+      "result": "Suối Chanh, Tân Hợp, Tan Yen, Son La",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "200": {
+      "query": "Nhà văn hóa bản khoa, Mường Khoa, Bắc Yên, Sơn La",
+      "result": "Nhà văn hóa bản khoa, Tạ Khoa, Sơn La",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "97": {
+      "query": "Quốc lộ 4H, Điện Biên",
+      "result": "khối 4, tt. Mường Ảng, Muong Ang, Dien Bien",
+      "note": "Earth trả khối 4, không phải QL4H; không đủ mốc định vị các lý trình nguồn."
+    },
+    "98": {
+      "query": "Quốc lộ 4H, Điện Biên",
+      "result": "khối 4, tt. Mường Ảng, Muong Ang, Dien Bien",
+      "note": "Earth trả khối 4, không phải QL4H; không đủ mốc định vị các lý trình nguồn."
+    },
+    "108": {
+      "query": "Quốc lộ 4H, Điện Biên",
+      "result": "khối 4, tt. Mường Ảng, Muong Ang, Dien Bien",
+      "note": "Earth trả khối 4, không phải QL4H; không đủ mốc định vị các lý trình nguồn."
+    },
+    "111": {
+      "query": "Quốc lộ 4H, Điện Biên",
+      "result": "khối 4, tt. Mường Ảng, Muong Ang, Dien Bien",
+      "note": "Earth trả khối 4, không phải QL4H; không đủ mốc định vị các lý trình nguồn."
+    },
+    "112": {
+      "query": "Quốc lộ 4H, Điện Biên",
+      "result": "khối 4, tt. Mường Ảng, Muong Ang, Dien Bien",
+      "note": "Earth trả khối 4, không phải QL4H; không đủ mốc định vị các lý trình nguồn."
+    },
+    "107": {
+      "query": "Đường tỉnh 150, Mường Chà, Điện Biên",
+      "result": "Muong Cha; Trụ Sở Liên Cơ huyện Mường Chà",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    },
+    "45": {
+      "query": "Km41+800 đường tỉnh 129, Sìn Hồ, Lai Châu",
+      "result": "Lai Chau Province Police; Cửa hàng OCCOP; Sở Khoa học và Công nghệ",
+      "note": "Kết quả tại thành phố Lai Châu, không khớp đoạn ĐT129; loại."
+    },
+    "61": {
+      "query": "Km333+300 quốc lộ 32, Lai Châu",
+      "result": "Connection error; Refresh data Reload",
+      "note": "Hai lượt Earth báo lỗi kết nối cho truy vấn này; chưa có kết quả định vị."
+    },
+    "110": {
+      "query": "Km180 quốc lộ 12, Điện Biên",
+      "result": "Sở Xây dựng tỉnh Điện Biên; Mốc giới số 0; Cầu Lai Hà",
+      "note": "Chưa thấy kết quả khớp bản/đoạn đường; không dùng tâm xã hoặc kết quả tìm kiếm tổng quát."
+    }
+  },
+  "points": {
+    "3": {
+      "lat": 22.19758725,
+      "lon": 103.438822,
+      "place": "Nà Cuổi",
+      "radius": 3000,
+      "level": "village",
+      "note": "Earth ghi Nam Ma, nguồn ghi Căn Co; cần đối chiếu địa giới cũ/mới. Đây chỉ là mốc bản.",
+      "plus": ""
+    },
+    "9": {
+      "lat": 22.6059375,
+      "lon": 103.16493750000001,
+      "place": "Cửa khẩu Quốc tế Ma Lù Thàng",
+      "radius": 2000,
+      "level": "road_corridor",
+      "note": "Mốc cửa khẩu, nguồn là trạm kiểm soát Km1; chưa xác định chính xác trạm/vết sạt.",
+      "plus": "J547+9X"
+    },
+    "10": {
+      "lat": 22.55174035,
+      "lon": 103.19397921,
+      "place": "Pu Tô",
+      "radius": 4000,
+      "level": "village",
+      "note": "Nguồn ghi Pô Tô; dùng bản Pu Tô làm mốc gần đúng, chưa định vị bốt thu phí.",
+      "plus": ""
+    },
+    "11": {
+      "lat": 22.35649565,
+      "lon": 103.3213949,
+      "place": "Lùng Thàng",
+      "radius": 10000,
+      "level": "road_corridor",
+      "note": "Mốc đầu khu vực Lùng Thàng; chưa truy vết đường đến Lùng Cù.",
+      "plus": ""
+    },
+    "14": {
+      "lat": 22.272637500000002,
+      "lon": 103.300765625,
+      "place": "TRƯỜNG mầm non Sáng Tùng",
+      "radius": 3000,
+      "level": "village",
+      "note": "Mốc trường mang tên bản; Earth ghi Tủa Sín Chải, nguồn ghi Tả Ngảo, cần rà địa giới.",
+      "plus": "78F2+382"
+    },
+    "15": {
+      "lat": 22.61403065,
+      "lon": 103.33244565,
+      "place": "Sín Chải",
+      "radius": 3000,
+      "level": "village",
+      "note": "Earth ghi Khong Lao, nguồn ghi Mù Sang; giữ ghi chú địa giới cũ/mới.",
+      "plus": ""
+    },
+    "18": {
+      "lat": 22.414087499999997,
+      "lon": 103.18929687500001,
+      "place": "Trạm y tế xã Trung Chải",
+      "radius": 15000,
+      "level": "road_corridor",
+      "note": "Mốc trong xã Trung Chải; QL4H Km336+950/970 chưa được khớp trên ảnh. Bán kính rộng, không phải điểm vết sạt.",
+      "plus": "C57Q+JPM"
+    },
+    "29": {
+      "lat": 22.414087499999997,
+      "lon": 103.18929687500001,
+      "place": "Trạm y tế xã Trung Chải",
+      "radius": 15000,
+      "level": "road_corridor",
+      "note": "Mốc trong xã Trung Chải; QL4H Km336+950/970 chưa được khớp trên ảnh. Bán kính rộng, không phải điểm vết sạt.",
+      "plus": "C57Q+JPM"
+    },
+    "21": {
+      "lat": 22.219012499999998,
+      "lon": 103.629390625,
+      "place": "Nhà Văn Hoá Thèn Thầu",
+      "radius": 5000,
+      "level": "road_corridor",
+      "note": "Tham chiếu bản Thèn Thầu trên mô tả tuyến; chưa khớp Km7+850–7+900.",
+      "plus": "6J9H+JQ2"
+    },
+    "23": {
+      "lat": 22.432937499999994,
+      "lon": 103.3485625,
+      "place": "Can tỷ 2",
+      "radius": 5000,
+      "level": "road_corridor",
+      "note": "Hàng 42 nêu Can Tỷ 2 ở Km17+340; dùng làm mốc cho khoảng Km17 ĐT129. Hàng 23 ghi xã Phìn Hồ khác Ma Quai; cần kiểm tra.",
+      "plus": "C8MX+5C"
+    },
+    "42": {
+      "lat": 22.432937499999994,
+      "lon": 103.3485625,
+      "place": "Can tỷ 2",
+      "radius": 5000,
+      "level": "road_corridor",
+      "note": "Hàng 42 nêu Can Tỷ 2 ở Km17+340; dùng làm mốc cho khoảng Km17 ĐT129. Hàng 23 ghi xã Phìn Hồ khác Ma Quai; cần kiểm tra.",
+      "plus": "C8MX+5C"
+    },
+    "80": {
+      "lat": 22.432937499999994,
+      "lon": 103.3485625,
+      "place": "Can tỷ 2",
+      "radius": 10000,
+      "level": "road_corridor",
+      "note": "Tham chiếu khu vực Km17+340 của hàng 42; các lý trình Km13+400–13+770 cách khoảng 4 km theo tên tuyến, chưa khớp trắc dọc/lý trình. Không nội suy tọa độ.",
+      "plus": "C8MX+5C"
+    },
+    "81": {
+      "lat": 22.432937499999994,
+      "lon": 103.3485625,
+      "place": "Can tỷ 2",
+      "radius": 10000,
+      "level": "road_corridor",
+      "note": "Tham chiếu khu vực Km17+340 của hàng 42; các lý trình Km13+400–13+770 cách khoảng 4 km theo tên tuyến, chưa khớp trắc dọc/lý trình. Không nội suy tọa độ.",
+      "plus": "C8MX+5C"
+    },
+    "82": {
+      "lat": 22.432937499999994,
+      "lon": 103.3485625,
+      "place": "Can tỷ 2",
+      "radius": 10000,
+      "level": "road_corridor",
+      "note": "Tham chiếu khu vực Km17+340 của hàng 42; các lý trình Km13+400–13+770 cách khoảng 4 km theo tên tuyến, chưa khớp trắc dọc/lý trình. Không nội suy tọa độ.",
+      "plus": "C8MX+5C"
+    },
+    "27": {
+      "lat": 22.25469676,
+      "lon": 103.23962429,
+      "place": "Đèo Làng Mô",
+      "radius": 10000,
+      "level": "road_corridor",
+      "note": "Mốc đèo/bản Làng Mô, chưa khớp lý trình ĐT128.",
+      "plus": ""
+    },
+    "43": {
+      "lat": 22.25469676,
+      "lon": 103.23962429,
+      "place": "Đèo Làng Mô",
+      "radius": 10000,
+      "level": "road_corridor",
+      "note": "Mốc đèo/bản Làng Mô, chưa khớp lý trình ĐT128.",
+      "plus": ""
+    },
+    "31": {
+      "lat": 22.47159745,
+      "lon": 102.43214615,
+      "place": "Gia Tè",
+      "radius": 15000,
+      "level": "road_corridor",
+      "note": "Hàng 38 nêu bản Gia Tè tại Km196+050 QL4H. Các hàng khác chỉ dùng chung mốc đoạn tuyến; độ lệch lý trình tối đa khoảng 10 km, chưa xác minh trên ảnh.",
+      "plus": ""
+    },
+    "38": {
+      "lat": 22.47159745,
+      "lon": 102.43214615,
+      "place": "Gia Tè",
+      "radius": 5000,
+      "level": "road_corridor",
+      "note": "Hàng 38 nêu bản Gia Tè tại Km196+050 QL4H. Các hàng khác chỉ dùng chung mốc đoạn tuyến; độ lệch lý trình tối đa khoảng 10 km, chưa xác minh trên ảnh.",
+      "plus": ""
+    },
+    "41": {
+      "lat": 22.47159745,
+      "lon": 102.43214615,
+      "place": "Gia Tè",
+      "radius": 6000,
+      "level": "road_corridor",
+      "note": "Hàng 38 nêu bản Gia Tè tại Km196+050 QL4H. Các hàng khác chỉ dùng chung mốc đoạn tuyến; độ lệch lý trình tối đa khoảng 10 km, chưa xác minh trên ảnh.",
+      "plus": ""
+    },
+    "46": {
+      "lat": 22.47159745,
+      "lon": 102.43214615,
+      "place": "Gia Tè",
+      "radius": 8000,
+      "level": "road_corridor",
+      "note": "Hàng 38 nêu bản Gia Tè tại Km196+050 QL4H. Các hàng khác chỉ dùng chung mốc đoạn tuyến; độ lệch lý trình tối đa khoảng 10 km, chưa xác minh trên ảnh.",
+      "plus": ""
+    },
+    "47": {
+      "lat": 22.47159745,
+      "lon": 102.43214615,
+      "place": "Gia Tè",
+      "radius": 6000,
+      "level": "road_corridor",
+      "note": "Hàng 38 nêu bản Gia Tè tại Km196+050 QL4H. Các hàng khác chỉ dùng chung mốc đoạn tuyến; độ lệch lý trình tối đa khoảng 10 km, chưa xác minh trên ảnh.",
+      "plus": ""
+    },
+    "71": {
+      "lat": 22.47159745,
+      "lon": 102.43214615,
+      "place": "Gia Tè",
+      "radius": 15000,
+      "level": "road_corridor",
+      "note": "Hàng 38 nêu bản Gia Tè tại Km196+050 QL4H. Các hàng khác chỉ dùng chung mốc đoạn tuyến; độ lệch lý trình tối đa khoảng 10 km, chưa xác minh trên ảnh.",
+      "plus": ""
+    },
+    "72": {
+      "lat": 22.47159745,
+      "lon": 102.43214615,
+      "place": "Gia Tè",
+      "radius": 15000,
+      "level": "road_corridor",
+      "note": "Hàng 38 nêu bản Gia Tè tại Km196+050 QL4H. Các hàng khác chỉ dùng chung mốc đoạn tuyến; độ lệch lý trình tối đa khoảng 10 km, chưa xác minh trên ảnh.",
+      "plus": ""
+    },
+    "32": {
+      "lat": 22.52563925,
+      "lon": 102.4782157,
+      "place": "bản Xi Nê",
+      "radius": 7000,
+      "level": "road_corridor",
+      "note": "Hàng 73 nêu bản Xi Nế tại Km218+750 QL4H; mốc Xi Nê dùng cho cụm Km217–219, chưa định vị từng vết sạt.",
+      "plus": ""
+    },
+    "73": {
+      "lat": 22.52563925,
+      "lon": 102.4782157,
+      "place": "bản Xi Nê",
+      "radius": 7000,
+      "level": "road_corridor",
+      "note": "Hàng 73 nêu bản Xi Nế tại Km218+750 QL4H; mốc Xi Nê dùng cho cụm Km217–219, chưa định vị từng vết sạt.",
+      "plus": ""
+    },
+    "75": {
+      "lat": 22.52563925,
+      "lon": 102.4782157,
+      "place": "bản Xi Nê",
+      "radius": 7000,
+      "level": "road_corridor",
+      "note": "Hàng 73 nêu bản Xi Nế tại Km218+750 QL4H; mốc Xi Nê dùng cho cụm Km217–219, chưa định vị từng vết sạt.",
+      "plus": ""
+    },
+    "34": {
+      "lat": 22.75641535,
+      "lon": 103.3159877,
+      "place": "Sín Chải, Sì Lở Lầu",
+      "radius": 3000,
+      "level": "village",
+      "note": "",
+      "plus": ""
+    },
+    "37": {
+      "lat": 22.3524175,
+      "lon": 103.70115285,
+      "place": "Chu Va",
+      "radius": 4000,
+      "level": "road_corridor",
+      "note": "Mốc bản Chu Va, chưa khớp Km87+750–87+860 QL4D.",
+      "plus": ""
+    },
+    "44": {
+      "lat": 22.12707535,
+      "lon": 103.5184407,
+      "place": "Hứa Cuổi",
+      "radius": 5000,
+      "level": "road_corridor",
+      "note": "Nguồn ghi Hua Cuổi, Earth ghi Hứa Cuổi; ứng viên tên gần giống trong Nậm Cuổi, cần xác nhận trước khi dùng phân tích.",
+      "plus": ""
+    },
+    "74": {
+      "lat": 22.3724375,
+      "lon": 103.75756249999999,
+      "place": "Rong May Glass Bridge",
+      "radius": 3000,
+      "level": "road_corridor",
+      "note": "Nguồn mô tả gần cầu kính Rồng Mây; đây là mốc cầu, không phải điểm khởi phát.",
+      "plus": "9QC5+X2"
+    },
+    "84": {
+      "lat": 22.3724375,
+      "lon": 103.75756249999999,
+      "place": "Rong May Glass Bridge",
+      "radius": 15000,
+      "level": "road_corridor",
+      "note": "Dùng cùng mốc QL4D của hàng 74 ở Km85+700; hàng 84 ở Km76+650 chênh khoảng 9 km lý trình. Bán kính rộng, chưa khớp đường thực tế.",
+      "plus": "9QC5+X2"
+    },
+    "77": {
+      "lat": 22.7610625,
+      "lon": 103.3443125,
+      "place": "Thủy điện TA PÁO HỒ 1A",
+      "radius": 2000,
+      "level": "reported_worksite",
+      "note": "Mốc công trình, chưa xác định vị trí mái dốc/khối trượt trong công trường.",
+      "plus": "Q86V+CP"
+    },
+    "83": {
+      "lat": 22.4518868,
+      "lon": 103.45977545,
+      "place": "bản Thèn Sín",
+      "radius": 5000,
+      "level": "road_corridor",
+      "note": "Mốc bản Thèn Sin; chưa khớp Km1+350 ĐT131.",
+      "plus": ""
+    },
+    "89": {
+      "lat": 22.0221875,
+      "lon": 103.932078125,
+      "place": "Bản sắp ngụa",
+      "radius": 4000,
+      "level": "road_corridor",
+      "note": "Mốc bản Sắp Ngụa; chưa khớp Km156+300 QL279.",
+      "plus": "2WCJ+VRG"
+    },
+    "90": {
+      "lat": 22.58495935,
+      "lon": 102.6909149,
+      "place": "bản Sà Hồ",
+      "radius": 3000,
+      "level": "village",
+      "note": "Nguồn ghi Xà Hồ, Earth ghi Sà Hồ; biến thể tên cần xác nhận.",
+      "plus": ""
+    },
+    "93": {
+      "lat": 21.5468024,
+      "lon": 103.3109343,
+      "place": "Hồng Sọt, Búng Lao",
+      "radius": 5000,
+      "level": "road_corridor",
+      "note": "Đã chọn Hồng Sọt thuộc Búng Lao; loại ứng viên cùng tên ở Ẳng Cang. Hai lý trình nguồn khác nhau, chưa xác định quan hệ/đổi lý trình.",
+      "plus": ""
+    },
+    "99": {
+      "lat": 21.5468024,
+      "lon": 103.3109343,
+      "place": "Hồng Sọt, Búng Lao",
+      "radius": 5000,
+      "level": "road_corridor",
+      "note": "Đã chọn Hồng Sọt thuộc Búng Lao; loại ứng viên cùng tên ở Ẳng Cang. Hai lý trình nguồn khác nhau, chưa xác định quan hệ/đổi lý trình.",
+      "plus": ""
+    },
+    "94": {
+      "lat": 21.5311542,
+      "lon": 103.36896655,
+      "place": "bản Bánh, Chiềng Sinh",
+      "radius": 4000,
+      "level": "road_corridor",
+      "note": "Mốc bản, chưa khớp Km11+300 QL279.",
+      "plus": ""
+    },
+    "100": {
+      "lat": 22.0288125,
+      "lon": 102.747796875,
+      "place": "Pa Tần Bridge",
+      "radius": 5000,
+      "level": "village",
+      "note": "Dùng cầu mang tên Pa Tần làm mốc khu vực bản, chưa xác định nhà/vị trí bị vùi lấp.",
+      "plus": "2PHX+G4F"
+    },
+    "101": {
+      "lat": 21.8908896,
+      "lon": 103.13089375,
+      "place": "Huổi Toòng",
+      "radius": 4000,
+      "level": "village",
+      "note": "Nguồn ghi Huổi Toóng 2, Earth chỉ ghi Huổi Toòng; chưa xác định phân bản số 2.",
+      "plus": ""
+    },
+    "102": {
+      "lat": 21.86294245,
+      "lon": 103.2894767,
+      "place": "Phiêng Đất B",
+      "radius": 5000,
+      "level": "road_corridor",
+      "note": "Mốc bản Phiêng Đất B, cụm Km436 QL6; cần đối chiếu địa giới Nậm Nèn/Pa Ham và lý trình.",
+      "plus": ""
+    },
+    "151": {
+      "lat": 21.86294245,
+      "lon": 103.2894767,
+      "place": "Phiêng Đất B",
+      "radius": 5000,
+      "level": "road_corridor",
+      "note": "Mốc bản Phiêng Đất B, cụm Km436 QL6; cần đối chiếu địa giới Nậm Nèn/Pa Ham và lý trình.",
+      "plus": ""
+    },
+    "103": {
+      "lat": 21.22858185,
+      "lon": 102.9159737,
+      "place": "Tay Trang, Na Ư",
+      "radius": 7000,
+      "level": "road_corridor",
+      "note": "Mốc địa danh Tây Trang ở Na Ư; chưa xác định riêng các vết sạt Km108+920–110+710. Không dùng làm 4 mẫu vị trí độc lập.",
+      "plus": ""
+    },
+    "104": {
+      "lat": 21.22858185,
+      "lon": 102.9159737,
+      "place": "Tay Trang, Na Ư",
+      "radius": 7000,
+      "level": "road_corridor",
+      "note": "Mốc địa danh Tây Trang ở Na Ư; chưa xác định riêng các vết sạt Km108+920–110+710. Không dùng làm 4 mẫu vị trí độc lập.",
+      "plus": ""
+    },
+    "105": {
+      "lat": 21.22858185,
+      "lon": 102.9159737,
+      "place": "Tay Trang, Na Ư",
+      "radius": 7000,
+      "level": "road_corridor",
+      "note": "Mốc địa danh Tây Trang ở Na Ư; chưa xác định riêng các vết sạt Km108+920–110+710. Không dùng làm 4 mẫu vị trí độc lập.",
+      "plus": ""
+    },
+    "106": {
+      "lat": 21.22858185,
+      "lon": 102.9159737,
+      "place": "Tay Trang, Na Ư",
+      "radius": 7000,
+      "level": "road_corridor",
+      "note": "Mốc địa danh Tây Trang ở Na Ư; chưa xác định riêng các vết sạt Km108+920–110+710. Không dùng làm 4 mẫu vị trí độc lập.",
+      "plus": ""
+    },
+    "109": {
+      "lat": 21.7605125,
+      "lon": 103.331984375,
+      "place": "Bản Co Ngựu",
+      "radius": 5000,
+      "level": "road_corridor",
+      "note": "Mốc bản Co Ngựu, cụm Km421 QL6; chưa xác định riêng hai năm/sự kiện.",
+      "plus": "Q86J+6Q5"
+    },
+    "137": {
+      "lat": 21.7605125,
+      "lon": 103.331984375,
+      "place": "Bản Co Ngựu",
+      "radius": 5000,
+      "level": "road_corridor",
+      "note": "Mốc bản Co Ngựu, cụm Km421 QL6; chưa xác định riêng hai năm/sự kiện.",
+      "plus": "Q86J+6Q5"
+    },
+    "114": {
+      "lat": 21.5852125,
+      "lon": 103.219015625,
+      "place": "Nhà Văn hóa Bản Co Hắm",
+      "radius": 3000,
+      "level": "village",
+      "note": "Mốc nhà văn hóa; Earth ghi bản Cáy/Nà Tấu, nguồn ghi Ngối Cáy; cần rà địa giới.",
+      "plus": "H6P9+3JJ"
+    },
+    "116": {
+      "lat": 21.51247015,
+      "lon": 103.3405137,
+      "place": "bản Búng",
+      "radius": 3000,
+      "level": "village",
+      "note": "",
+      "plus": ""
+    },
+    "118": {
+      "lat": 21.58244335,
+      "lon": 103.17310095,
+      "place": "Nậm Chan 1",
+      "radius": 3000,
+      "level": "village",
+      "note": "Nguồn ghi bản Chan 1, Earth ghi Nậm Chan 1 thuộc Mường Đăng; cần xác nhận biến thể tên.",
+      "plus": ""
+    },
+    "121": {
+      "lat": 21.52817305,
+      "lon": 103.1737491,
+      "place": "Đèo Tằng Quái",
+      "radius": 5000,
+      "level": "road_corridor",
+      "note": "Mốc đèo, chưa khớp riêng Km43+210 QL279.",
+      "plus": ""
+    },
+    "134": {
+      "lat": 21.2714192,
+      "lon": 103.2784795,
+      "place": "Háng Pu Si",
+      "radius": 3000,
+      "level": "village",
+      "note": "Nguồn Háng Pú Xi, Earth Háng Pu Si thuộc Phì Nhừ/Xa Dung; cần xác nhận biến thể tên và địa giới.",
+      "plus": ""
+    },
+    "139": {
+      "lat": 21.9894123,
+      "lon": 103.29017395,
+      "place": "Cáng Phình",
+      "radius": 7000,
+      "level": "road_corridor",
+      "note": "Mốc một đầu tuyến Đèo Gió – Bản Phô – Cáng Phình; Earth ghi Lao Xả Phình/Sin Chai, nguồn ghi Sính Phình, cần kiểm tra địa giới và Km16+450.",
+      "plus": ""
+    },
+    "160": {
+      "lat": 21.87946065,
+      "lon": 103.3283365,
+      "place": "Phi Dinh 1",
+      "radius": 5000,
+      "level": "village_cluster",
+      "note": "Nguồn chỉ ghi Phi Dinh; Earth có Phi Dinh 1 và 2. Dùng Phi Dinh 1 làm mốc cụm, chưa xác nhận thôn/đường cụ thể.",
+      "plus": ""
+    },
+    "162": {
+      "lat": 21.8696435,
+      "lon": 103.3413076,
+      "place": "Đông Phi 2",
+      "radius": 5000,
+      "level": "village_cluster",
+      "note": "Nguồn ghi Đông Phi; Earth có Đông Phi 1 và 2. Dùng mốc cụm Đông Phi 2, không gán thành điểm sạt chính xác.",
+      "plus": ""
+    },
+    "165": {
+      "lat": 21.751812500000003,
+      "lon": 103.258015625,
+      "place": "Pu Xi Commune People's Committee",
+      "radius": 7000,
+      "level": "road_corridor",
+      "note": "Mốc cuối đường QL6 đi trụ sở UBND Pú Xi cũ; chưa định vị điểm hỏng trên đường.",
+      "plus": "Q725+P6C"
+    },
+    "166": {
+      "lat": 21.7758204,
+      "lon": 103.3005166,
+      "place": "Hua Mức",
+      "radius": 7000,
+      "level": "road_corridor",
+      "note": "Mốc một đầu tuyến Hua Mức – Hát Láu, chưa tìm điểm sạt cụ thể.",
+      "plus": ""
+    },
+    "167": {
+      "lat": 21.6005198,
+      "lon": 103.05334575,
+      "place": "Huổi Chan 2",
+      "radius": 4000,
+      "level": "road_corridor",
+      "note": "Mốc bản, chưa xác định đoạn đường liên bản bị sạt.",
+      "plus": ""
+    },
+    "168": {
+      "lat": 22.0584375,
+      "lon": 103.4244375,
+      "place": "Cầu treo Pa Phông",
+      "radius": 7000,
+      "level": "road_corridor",
+      "note": "Mốc đầu đường cầu Pa Phông – trung tâm thôn Cộng Hòa; chưa xác định điểm sạt trên tuyến.",
+      "plus": "3C5F+9Q"
+    },
+    "169": {
+      "lat": 22.08915905,
+      "lon": 103.41074465,
+      "place": "Pê Răng Ky",
+      "radius": 5000,
+      "level": "road_corridor",
+      "note": "Mốc cụm Pê Răng Ky, chưa xác định đường nối cụm Căn Hồ.",
+      "plus": ""
+    },
+    "173": {
+      "lat": 21.8726205,
+      "lon": 103.71144175,
+      "place": "Nậm Tấu",
+      "radius": 3000,
+      "level": "village",
+      "note": "Nguồn ghi Nặm Tấu; Earth ghi Nậm Tấu, Chiềng Khay.",
+      "plus": ""
+    },
+    "174": {
+      "lat": 21.9367125,
+      "lon": 103.62717187500002,
+      "place": "Khu Nà Mùn - Dự án trồng Mắc Ca - LVSL",
+      "radius": 5000,
+      "level": "village",
+      "note": "Mốc khu Nà Mùn, không phải vết sạt/nhà bị tác động.",
+      "plus": "WJPG+MVM"
+    },
+    "175": {
+      "lat": 21.817562499999998,
+      "lon": 103.6579375,
+      "place": "Nhà văn hoá bản khóp",
+      "radius": 3000,
+      "level": "village",
+      "note": "Nguồn ghi Khốp, Earth ghi khóp; mốc nhà văn hóa bản.",
+      "plus": "RM95+25"
+    },
+    "176": {
+      "lat": 21.7981875,
+      "lon": 103.65964062500001,
+      "place": "Nhà văn hóa Bản Xa",
+      "radius": 3000,
+      "level": "village",
+      "note": "",
+      "plus": "QMX5+7VC"
+    },
+    "177": {
+      "lat": 21.7886875,
+      "lon": 103.66348437500001,
+      "place": "Nhà văn hóa bản giôn",
+      "radius": 3000,
+      "level": "village",
+      "note": "",
+      "plus": "QMQ7+F9H"
+    },
+    "178": {
+      "lat": 21.730562499999998,
+      "lon": 103.70843749999999,
+      "place": "Bản nà mạt Mường giôn Sơn la",
+      "radius": 3000,
+      "level": "village",
+      "note": "",
+      "plus": "PPJ5+69"
+    },
+    "187": {
+      "lat": 21.602312500000004,
+      "lon": 103.68242187500002,
+      "place": "Bến thuyền Búa Bon",
+      "radius": 4000,
+      "level": "village",
+      "note": "Dùng bến thuyền mang tên bản làm mốc, chưa xác định nhà/vết sạt.",
+      "plus": "JM2J+WXF"
+    },
+    "196": {
+      "lat": 21.09314885,
+      "lon": 103.75720025,
+      "place": "Sao Va",
+      "radius": 3000,
+      "level": "village",
+      "note": "Nguồn Sào Và/Nà Nghịu, Earth Sao Va/Nà Ngựu; cần đối chiếu tên cũ.",
+      "plus": ""
+    },
+    "197": {
+      "lat": 21.0722066,
+      "lon": 103.73509875,
+      "place": "Nà Hin",
+      "radius": 3000,
+      "level": "village",
+      "note": "Earth ghi Nà Ngựu, nguồn Nà Nghịu; cần đối chiếu địa giới/tên cũ.",
+      "plus": ""
+    },
+    "198": {
+      "lat": 21.0295519,
+      "lon": 104.5879984,
+      "place": "Pơ Nang",
+      "radius": 3000,
+      "level": "village",
+      "note": "",
+      "plus": ""
+    },
+    "199": {
+      "lat": 21.01907665,
+      "lon": 104.63477615,
+      "place": "Suối Chanh",
+      "radius": 3000,
+      "level": "village",
+      "note": "",
+      "plus": ""
+    },
+    "200": {
+      "lat": 21.2060625,
+      "lon": 104.297734375,
+      "place": "Nhà văn hóa bản khoa",
+      "radius": 3000,
+      "level": "village",
+      "note": "Mốc nhà văn hóa bản Khoa; Earth ghi Tạ Khoa, nguồn Mường Khoa, cần rà địa giới.",
+      "plus": "674X+C3H"
+    }
+  },
+  "references": {
+    "1": {
+      "lat": 22.367387500000003,
+      "lon": 102.619359375,
+      "place": "Nhà văn hóa bản cô lô hồ",
+      "plus": "9J89+XP5"
+    },
+    "26": {
+      "lat": 22.098537500000003,
+      "lon": 103.16860937500002,
+      "place": "Trạm Lê Lợi - Nậm Nhùn trên QL12",
+      "plus": "35X9+CC9"
+    },
+    "28": {
+      "lat": 22.098537500000003,
+      "lon": 103.16860937500002,
+      "place": "Trạm Lê Lợi - Nậm Nhùn trên QL12",
+      "plus": "35X9+CC9"
+    },
+    "39": {
+      "lat": 22.098537500000003,
+      "lon": 103.16860937500002,
+      "place": "Trạm Lê Lợi - Nậm Nhùn trên QL12",
+      "plus": "35X9+CC9"
+    },
+    "92": {
+      "lat": 21.81246015,
+      "lon": 102.76216515,
+      "place": "Nà Hỳ",
+      "plus": ""
+    },
+    "115": {
+      "lat": 21.5775945,
+      "lon": 103.19904335,
+      "place": "bản Sáng, Ngối Cáy",
+      "plus": ""
+    },
+    "117": {
+      "lat": 21.8442713,
+      "lon": 103.35287335,
+      "place": "bản Báng 2",
+      "plus": ""
+    },
+    "123": {
+      "lat": 21.851762500000003,
+      "lon": 103.122609375,
+      "place": "Đèo Ma Thi Hồ trên QL12",
+      "plus": "V42F+P25"
+    },
+    "159": {
+      "lat": 22.039037500000003,
+      "lon": 103.43460937500001,
+      "place": "Trạm Y tế xã Huổi Só",
+      "plus": "2CQM+JR9"
+    },
+    "193": {
+      "lat": 20.887687500000002,
+      "lon": 103.87156249999998,
+      "place": "Trạm kiểm soát biên phòng Bua Hin",
+      "radius": 4000,
+      "level": "village",
+      "note": "Mốc trong khu vực Bua Hin, chưa xác định nhà/vết sạt.",
+      "plus": "VVQC+3J"
+    }
+  }
+}
