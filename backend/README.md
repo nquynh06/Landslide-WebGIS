@@ -54,7 +54,7 @@ Fixtures mở transaction và rollback trên DB kiểm thử, sử dụng bản 
 | Thư mục | Trách nhiệm |
 |---|---|
 | `app/core/` | Settings, SQLAlchemy engine và session |
-| `app/models/` | ORM ánh xạ 10 bảng PostgreSQL/PostGIS |
+| `app/models/` | ORM ánh xạ 13 bảng PostgreSQL/PostGIS |
 | `app/schemas/` | Query, response, validation và phân trang |
 | `app/repositories/` | Truy vấn, lọc và sắp xếp |
 | `app/services/` | Tra tài nguyên và ghép chi tiết cảnh báo |

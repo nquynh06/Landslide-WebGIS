@@ -87,7 +87,7 @@ Stores metadata about GIS datasets used by the system.
 | description | TEXT | Layer description |
 | created_at | TIMESTAMPTZ | Creation timestamp |
 
-The actual raster and vector files are stored outside the database. This table only manages their metadata and locations.
+Raster files and original source files remain outside the database. Selected vector geometries used for spatial queries or map publishing are stored in PostGIS; this table records their metadata and, where applicable, their source or raster file locations.
 
 ### 4.4 rubric_criteria
 
@@ -207,7 +207,7 @@ Recommended indexes:
 - B-tree indexes on foreign keys.
 - B-tree index on rainfall_records.observed_at.
 - B-tree index on alerts.issued_at and alerts.status.
-- GiST spatial indexes on geometry columns such as study_areas.geom and landslide_events.geom.
+- GiST spatial indexes on geometry columns such as country.geom, districts_4_provinces.geom, study_area_4_provinces.geom, study_areas.geom and landslide_events.geom.
 
 Spatial indexes support efficient spatial queries such as finding landslide events within a province or identifying which study area contains a rainfall location.
 
@@ -215,7 +215,7 @@ Spatial indexes support efficient spatial queries such as finding landslide even
 
 1. Store large raster datasets as external GeoTIFF files.
 2. Store raster metadata and file paths in gis_layers and susceptibility_maps.
-3. Store vector geometries in PostGIS when spatial queries are required.
+3. Store selected vector geometries in PostGIS when spatial queries or database-backed map publishing are required; retain source files for provenance.
 4. Keep rainfall observations and forecasts distinguishable.
 5. Preserve source information and data retrieval timestamps.
 6. Maintain susceptibility map versions for reproducibility.
@@ -238,4 +238,4 @@ Spatial indexes support efficient spatial queries such as finding landslide even
 
 The second column of each association has a reverse lookup index. Baseline geometry columns have GiST indexes. The development seed creates four province rows and one `study_region` for the sample map covering all four provinces. Area type and name identify a study area. Within one study area, map name and version identify a map release. Boundaries and event dates may be null until verified. Development fixtures reserve negative IDs and belong only in development or test databases.
 
-The M2 application role has SELECT on the ten application tables. The migration role owns the schema objects. The baseline and subsequent revisions live under `backend/migrations/`. [Setup and verification](../database/README.md)
+The M2 application role has SELECT on the ten baseline application tables. Revisions `0002` and `0003` register the imported `country`, `districts_4_provinces` and `study_area_4_provinces` spatial tables, bringing the read-only application catalog to thirteen tables. The migration role owns the schema objects. The baseline and subsequent revisions live under `backend/migrations/`. [Setup and verification](../database/README.md)

@@ -5,11 +5,57 @@ from sqlalchemy import (
     BigInteger, CheckConstraint, Column, Date, DateTime, ForeignKey, Index, Integer,
     Numeric, String, Text, UniqueConstraint, func,
 )
+from sqlalchemy.dialects.postgresql import DOUBLE_PRECISION
 from sqlalchemy.orm import DeclarativeBase, deferred
 
 
 class Base(DeclarativeBase):
     pass
+
+
+class CountryBoundary(Base):
+    __tablename__ = "country"
+    id = Column(Integer, primary_key=True)
+    geom = Column(Geometry("POLYGON", srid=32648, spatial_index=False))
+    objectid = Column("OBJECTID", Integer)
+    f_code = Column(String)
+    province = Column("Province", String)
+    district = Column("District", String)
+    pop_2009 = Column("Pop_2009", DOUBLE_PRECISION)
+    code_re = Column("Code_re", String)
+    __table_args__ = (
+        Index("sidx_country_geom", "geom", postgresql_using="gist"),
+    )
+
+
+class DistrictBoundary(Base):
+    __tablename__ = "districts_4_provinces"
+    id = Column(Integer, primary_key=True)
+    geom = Column(Geometry("POLYGON", srid=32648, spatial_index=False))
+    objectid = Column("OBJECTID", Integer)
+    f_code = Column(String)
+    province = Column("Province", String)
+    district = Column("District", String)
+    pop_2009 = Column("Pop_2009", DOUBLE_PRECISION)
+    code_re = Column("Code_re", String)
+    __table_args__ = (
+        Index("sidx_districts_4_provinces_geom", "geom", postgresql_using="gist"),
+    )
+
+
+class StudyAreaBoundary(Base):
+    __tablename__ = "study_area_4_provinces"
+    id = Column(Integer, primary_key=True)
+    geom = Column(Geometry("POLYGON", srid=4326, spatial_index=False))
+    objectid = Column("OBJECTID", Integer)
+    f_code = Column(String)
+    province = Column("Province", String)
+    district = Column("District", String)
+    pop_2009 = Column("Pop_2009", DOUBLE_PRECISION)
+    code_re = Column("Code_re", String)
+    __table_args__ = (
+        Index("sidx_study_area_4_provinces_geom", "geom", postgresql_using="gist"),
+    )
 
 
 class StudyArea(Base):

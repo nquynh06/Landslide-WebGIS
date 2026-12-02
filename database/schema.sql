@@ -4,6 +4,46 @@ BEGIN;
 SET LOCAL search_path TO public;
 CREATE EXTENSION IF NOT EXISTS postgis;
 
+CREATE TABLE country (
+    id INTEGER PRIMARY KEY,
+    geom geometry(Polygon,32648),
+    "OBJECTID" INTEGER,
+    f_code VARCHAR,
+    "Province" VARCHAR,
+    "District" VARCHAR,
+    "Pop_2009" DOUBLE PRECISION,
+    "Code_re" VARCHAR
+);
+
+CREATE INDEX sidx_country_geom ON country USING gist (geom);
+
+CREATE TABLE districts_4_provinces (
+    id INTEGER PRIMARY KEY,
+    geom geometry(Polygon,32648),
+    "OBJECTID" INTEGER,
+    f_code VARCHAR,
+    "Province" VARCHAR,
+    "District" VARCHAR,
+    "Pop_2009" DOUBLE PRECISION,
+    "Code_re" VARCHAR
+);
+
+CREATE INDEX sidx_districts_4_provinces_geom ON districts_4_provinces USING gist (geom);
+
+CREATE TABLE study_area_4_provinces (
+    id INTEGER PRIMARY KEY,
+    geom geometry(Polygon,4326),
+    "OBJECTID" INTEGER,
+    f_code VARCHAR,
+    "Province" VARCHAR,
+    "District" VARCHAR,
+    "Pop_2009" DOUBLE PRECISION,
+    "Code_re" VARCHAR
+);
+
+CREATE INDEX sidx_study_area_4_provinces_geom
+    ON study_area_4_provinces USING gist (geom);
+
 CREATE TABLE study_areas (
     id BIGSERIAL PRIMARY KEY,
     name VARCHAR(150) NOT NULL,
@@ -154,7 +194,8 @@ CREATE INDEX ix_alert_rainfall_records_rainfall_record_id ON alert_rainfall_reco
 DO $$
 BEGIN
     IF to_regrole('landslide_user') IS NOT NULL THEN
-        GRANT SELECT ON study_areas, data_sources, gis_layers, rubric_criteria,
+        GRANT SELECT ON country, districts_4_provinces, study_area_4_provinces,
+            study_areas, data_sources, gis_layers, rubric_criteria,
             susceptibility_maps, landslide_events, rainfall_records, alerts,
             gis_layer_study_areas, alert_rainfall_records TO landslide_user;
     END IF;
