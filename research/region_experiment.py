@@ -190,8 +190,18 @@ def select_inventory(raw, radius_m):
     return selected, excluded
 
 
+def configured_gis(args):
+    config_path = ROOT / 'configs/default.json'
+    config = json.loads(config_path.read_text(encoding='utf-8-sig'))
+    directory = getattr(args, 'gis_dir', None)
+    aoi = getattr(args, 'aoi', None)
+    return GIS(directory if directory is not None else config_path.parent / config['gis_dir'],
+               aoi if aoi is not None else config['aoi']), config
+
+
 def prepare(args):
-    radius_m = analysis_radius(ANALYSIS_RADIUS_M)
+    explicit_radius = getattr(args, 'radius_m', None)
+    radius_m = analysis_radius(ANALYSIS_RADIUS_M if explicit_radius is None else explicit_radius)
     source = normalize_event_dates(read_csv(args.input))
     raw, source_excluded = select_inventory(source, radius_m)
     print(f'Source filter: 0 < uncertainty_m < {radius_m:g} m; '
@@ -202,9 +212,7 @@ def prepare(args):
         raise ValueError('No inventory rows satisfy the source uncertainty filter; no output written.')
     if not 0 < args.coverage <= 1:
         raise ValueError('--coverage must be in (0, 1].')
-    config_path = ROOT / 'configs/default.json'
-    config = json.loads(config_path.read_text(encoding='utf-8-sig'))
-    gis = GIS(config_path.parent / config['gis_dir'], config['aoi'])
+    gis, config = configured_gis(args)
     # All known events remain exclusions, even when the training source filter removes them.
     known = read_csv(args.known_inventory)
     selected_inventory = raw.copy()
@@ -397,9 +405,7 @@ def predict(args):
     spatial = feature_contract(manifest)[1] if bundle['schema'] == CMORPH_SCHEMA else manifest
     needs_rain = RAIN_FEATURE in bundle['features']
     radius_m = analysis_radius(manifest['analysis_radius_m'])
-    config_path = ROOT / 'configs/default.json'
-    config = json.loads(config_path.read_text(encoding='utf-8-sig'))
-    gis = GIS(config_path.parent / config['gis_dir'], config['aoi'])
+    gis, _ = configured_gis(args)
     if gis.fingerprint() != manifest['gis']:
         raise ValueError('GIS fingerprint differs from the trained regional model.')
     points = read_csv(args.input)
@@ -443,6 +449,9 @@ def main():
     prep.add_argument('--known-inventory', type=Path, default=ROOT.parent.parent /
                       'outputs/20261201-resume/inventory_all503_geolocation_working.csv')
     prep.add_argument('--coverage', type=float, default=.9)
+    prep.add_argument('--radius-m', type=float, help='Override ANALYSIS_RADIUS_M for this prepare run.')
+    prep.add_argument('--gis-dir', type=Path)
+    prep.add_argument('--aoi')
     prep.add_argument('--output', type=Path, required=True)
     fit = subs.add_parser('train')
     fit.add_argument('--dataset', type=Path, required=True)
@@ -452,6 +461,8 @@ def main():
     pred.add_argument('--input', type=Path, required=True)
     pred.add_argument('--model', type=Path, required=True)
     pred.add_argument('--output', type=Path, required=True)
+    pred.add_argument('--gis-dir', type=Path)
+    pred.add_argument('--aoi')
     args = parser.parse_args()
     if args.output.exists():
         raise FileExistsError(f'Output already exists: {args.output}; choose a new version.')

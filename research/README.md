@@ -2,7 +2,9 @@
 
 Thư mục làm việc cho workflow đã thống nhất: chuẩn bị inventory, định vị, tạo mẫu đối chứng, lấy thuộc tính GIS, chia train/valid/test theo nhóm không gian, huấn luyện và đánh giá model.
 
-**Pipeline hiện hành:** classifier dùng 47 thống kê GIS, hoặc **48 biến khi dataset có CMORPH** (thêm `rain_24h_mm`); train/predict tự nhận đúng schema. Sửa `ANALYSIS_RADIUS_M` trong `region_experiment.py` để vừa lọc nguồn theo **`0 < uncertainty_m < ANALYSIS_RADIUS_M`**, vừa đặt bán kính GIS của mẫu dương/đối chứng. Code hiện đặt 3500 m và loại cả các hàng đúng 3500 m. Không có model B và bán kính không là feature.
+**Chạy dễ hơn bằng config:** sửa đường dẫn trong [configs/workflow.json](configs/workflow.json), rồi nhấp đúp [workflow.cmd](workflow.cmd) để mở menu. Chọn kiểm tra đường dẫn/prepare/ghép mưa/train/predict riêng từng bước; không tự train sau prepare. Mọi đường dẫn tương đối tính từ `research/`. Xem [PIPELINE.md, phần 0](PIPELINE.md#0-chạy-bằng-một-file-config-và-menu). Config train mặc định dùng bộ CMORPH 186 hàng đang có; chưa chạy train thật trong đợt thêm menu.
+
+**Pipeline hiện hành:** classifier dùng 47 thống kê GIS, hoặc **48 biến khi dataset có CMORPH** (thêm `rain_24h_mm`); train/predict tự nhận đúng schema. Đặt `prepare.radius_m` trong `workflow.json` để vừa lọc nguồn theo **`0 < uncertainty_m < radius_m`**, vừa đặt bán kính GIS của mẫu dương/đối chứng. Mặc định là 3500 m, loại cả hàng đúng 3500 m. CLI thủ công vẫn có `--radius-m` hoặc giá trị dự phòng `ANALYSIS_RADIUS_M`. Không có model B và bán kính không là feature.
 
 Schema mới là `regional-fixed-radius-v2`; manifest lưu bán kính và điều kiện lọc. Train đọc bán kính từ dataset; predict đọc từ model, không phụ thuộc biến đã sửa sau đó. [PIPELINE.md](PIPELINE.md) là hướng dẫn tự chạy từng bước và đặt thư mục output. Dataset/model `fixed5km_v1` và `region_radius_v1` là lịch sử, không tương thích hợp đồng lọc v2. Người dùng đã chạy các bộ processed mới; đợt đối chiếu ngày không chạy GIS/train.
 
@@ -24,6 +26,8 @@ Dùng [inventory sạch](data/interim/inventory_5km_cleaned.csv) 423 hàng. Outp
 ## Cấu trúc thư mục và các file hiện tại
 
 Phần cây kiểm kê bên dưới là snapshot trước bước CMORPH. Bổ sung hiện tại gồm `cmorph_rainfall.py`, `tests/test_cmorph_rainfall.py`, cache `data/raw/rainfall/cmorph/`, bảng ngày `data/interim/cmorph_daily_regions.csv` và bản processed `data/processed/r3500_cmorph_v1/`. Cache sinh theo từng giờ; danh sách file thực tế nằm trong `source_files.csv` của output, không cập nhật thủ công hàng nghìn tên file vào cây này.
+
+Launcher/config mới: `workflow.cmd`, `workflow.py`, `configs/workflow.json`, `tests/test_workflow.py`. `run.ps1 workflow` là cầu nối sang QGIS Python; các lệnh cũ vẫn được giữ.
 
 Bản kiểm kê ngày **02/12/2026**: **2,146 file**, **233 thư mục con**, gồm file ẩn và artifact bị ignore. Cây chính liệt kê tất cả file ngoài `.deps/`; **2,033 file thư viện** được liệt kê trong mục mở rộng. Đã cập nhật các bản processed người dùng tạo và bản đối chiếu ngày; đợt rà ngày không chạy train.
 

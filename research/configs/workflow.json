@@ -1,0 +1,33 @@
+{
+  "runtime": {
+    "qgis_python": "C:/Program Files/QGIS 4.2.3/bin/python-qgis.bat"
+  },
+  "gis": {
+    "directory": "../../QGIS/ie402",
+    "aoi": "study_area_4_provinces.geojson"
+  },
+  "prepare": {
+    "inventory": "data/interim/inventory_5km_cleaned.csv",
+    "known_inventory": "../../outputs/20261201-resume/inventory_all503_geolocation_working.csv",
+    "radius_m": 3500,
+    "coverage": 0.9,
+    "output": "data/processed/r3500_dates_v2"
+  },
+  "rainfall": {
+    "input": "data/processed/r3500_dates_reviewed_v1",
+    "output": "data/processed/r3500_cmorph_v2",
+    "cache": "data/raw/rainfall/cmorph",
+    "daily": "data/interim/cmorph_daily_regions_v2.csv",
+    "workers": 4
+  },
+  "train": {
+    "dataset": "data/processed/r3500_cmorph_v1",
+    "output": "models/r3500_cmorph_v1",
+    "reports": "reports/r3500_cmorph_v1"
+  },
+  "predict": {
+    "input": "data/interim/query_rain.csv",
+    "model": "models/r3500_cmorph_v1/model.joblib",
+    "output": "reports/r3500_cmorph_v1/query_predictions.csv"
+  }
+}

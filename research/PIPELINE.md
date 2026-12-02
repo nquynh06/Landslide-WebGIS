@@ -2,15 +2,59 @@
 
 Tài liệu này hướng dẫn bạn tự chạy. Việc cập nhật code/tài liệu **không tạo dataset hoặc huấn luyện model mới**. Các thư mục `fixed5km_v1` và `region_radius_v1` đang có là artifact lịch sử; không ghi đè hoặc đổi tên để dùng như phiên bản mới.
 
-**Trạng thái code hiện tại:** `prepare` tự chuẩn hóa ngày và xử lý GIS. `train` và `predict` vẫn dùng **47 feature GIS**, chưa có lượng mưa hoặc API thời tiết. Các cột ngày mới là metadata để kiểm tra và phục vụ bước ghép mưa sau này; model hiện tại chưa dự báo theo thời hạn 24 giờ.
+**Cách chạy được khuyên dùng:** chỉnh [configs/workflow.json](configs/workflow.json), rồi nhấp đúp **[workflow.cmd](workflow.cmd)** để chọn bước từ menu. Không cần gõ các đường dẫn trong PowerShell. Các lệnh dài bên dưới vẫn dùng được nếu bạn muốn điều khiển từng tham số.
 
-**Bản ngày đã đối chiếu nguồn ngày 02/12/2026:** `data/processed/r3500_dates_reviewed_v1/` đã có sẵn 190 hàng, giữ nguyên GIS/split của `r3500_dates_v1` và bổ sung căn cứ ngày. Khi làm tiếp trên bản này, đặt `$RunId = 'r3500_dates_reviewed_v1'`, đặt lại ba biến thư mục theo bước 2 rồi đi thẳng tới bước 4; **không chạy prepare lại vào thư mục đó**. Xem [kết quả rà ngày](reports/date_review_20261202/README.md). Bản này chưa được train trong đợt rà ngày.
+**Trạng thái code:** `prepare` xử lý GIS và chuẩn hóa ngày; `cmorph_rainfall.py` ghép mưa lịch sử; trainer/predict nhận **47 GIS hoặc 48 biến GIS + mưa** theo schema. API dự báo thời tiết chưa tích hợp. Bản GIS reviewed hiện có 190 hàng; bản CMORPH hiện có 186 hàng. Config mặc định trỏ train vào bản CMORPH có sẵn, không chạy lại prepare/ghép mưa trước khi train.
 
 Chạy lần lượt các bước bên dưới. Dừng sau bước 4 nếu bạn chỉ muốn process và kiểm tra dữ liệu; bước 5 là lệnh train riêng do bạn chủ động chạy.
 
+## 0. Chạy bằng một file config và menu
+
+1. Mở `configs/workflow.json` bằng VS Code, sửa các đường dẫn cần dùng rồi lưu.
+2. Nhấp đúp `workflow.cmd` trong `research/`. Chọn `1` để xem đường dẫn có/thiếu và output đã tồn tại hay chưa.
+3. Chọn đúng một bước: `2` prepare, `3` ghép mưa, `4` train, `5` predict; `0` để thoát. Menu đọc lại config sau mỗi lựa chọn nên có thể sửa file khi menu đang mở.
+
+| Mục trong config | Bạn chỉnh gì |
+|---|---|
+| `runtime.qgis_python` | Đường dẫn `python-qgis.bat` trên máy. Nếu đã đặt `LANDSLIDE_QGIS_PYTHON`, biến môi trường này được ưu tiên. |
+| `gis.directory`, `gis.aoi` | Thư mục raster và tên/đường dẫn AOI dùng cho prepare/predict. |
+| `prepare` | CSV inventory, bảng nguồn loại đối chứng, bán kính `radius_m`, coverage và thư mục dataset mới. |
+| `rainfall` | Dataset đã review ngày, thư mục mới có mưa, cache, CSV mưa ngày và số luồng tải. |
+| `train` | Dataset muốn train, thư mục model và thư mục báo cáo. |
+| `predict` | CSV truy vấn, file model và file kết quả. |
+
+**Mọi đường dẫn tương đối trong `workflow.json` đều tính từ `research/`**, không tính từ `configs/` hoặc thư mục đang mở PowerShell. Có thể dùng đường dẫn tuyệt đối. Dùng dấu `/` trong JSON, ví dụ `D:/data/inventory.csv`; nếu dùng `\` phải viết `\\`. JSON không hỗ trợ comment.
+
+Ví dụ chỉ muốn train bộ CMORPH đang có thì chỉnh mục này, sau đó chọn `4` trong menu:
+
+```json
+"train": {
+  "dataset": "data/processed/r3500_cmorph_v1",
+  "output": "models/r3500_cmorph_v1",
+  "reports": "reports/r3500_cmorph_v1"
+}
+```
+
+Các bước có input/output **riêng**, không tự chạy dây chuyền hoặc tự chuyển sang dataset mới nhất. Mặc định prepare xuất `r3500_dates_v2`, ghép mưa vẫn lấy bản **đã review ngày** `r3500_dates_reviewed_v1` và xuất `r3500_cmorph_v2`, còn train đang trỏ bản có sẵn `r3500_cmorph_v1`. Nếu bạn muốn train bản mới sau khi ghép, sửa `train.dataset` sang thư mục mới đó. Sau prepare cần review ngày trước khi chọn nguồn ghép mưa; không prepare đè lên bản reviewed.
+
+Output đã tồn tại sẽ bị chặn trước khi chạy; đổi tên phiên bản trong config khi muốn chạy lại. Cache mưa có thể tái sử dụng. Thông số chia block/seed/tỷ lệ split vẫn nằm trong `configs/default.json`; các đường dẫn khi dùng menu lấy từ `workflow.json`. `prepare.radius_m` chỉ điều khiển prepare; train/predict tiếp tục đọc bán kính từ dataset/model đã lưu.
+
+Predict cần có model sau khi bạn train và CSV truy vấn do bạn chuẩn bị; việc menu check báo thiếu hai input này trước lần train/predict đầu tiên là bình thường. Đợt thêm config chỉ chạy kiểm thử và xem lệnh, không process, tải mưa hoặc train trên inventory thật.
+
+Nếu thích dùng lệnh ngắn, từ `research/` có thể chạy:
+
+```powershell
+.\workflow.cmd check
+.\workflow.cmd prepare --dry-run
+.\workflow.cmd rainfall --dry-run
+.\workflow.cmd train --dry-run
+```
+
+`--dry-run` chỉ hiện lệnh và đường dẫn đã resolve, không chạy bước xử lý. Bỏ cờ này để chạy đúng bước đã chọn. `run.ps1 test`, `run.ps1 setup` và CLI cũ vẫn giữ nguyên cách dùng.
+
 ## 1. Một biến điều khiển lọc nguồn và bán kính GIS
 
-Mở [region_experiment.py](region_experiment.py), sửa duy nhất biến:
+Khi dùng menu, sửa `prepare.radius_m` trong `workflow.json`. Nếu chạy CLI thủ công mà không truyền `--radius-m`, giá trị dự phòng vẫn là biến trong [region_experiment.py](region_experiment.py):
 
 ```python
 ANALYSIS_RADIUS_M = 3500  # Giá trị hiện tại trong code, đơn vị mét

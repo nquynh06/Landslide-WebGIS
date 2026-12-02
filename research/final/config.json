@@ -1,0 +1,7 @@
+{
+  "qgis_python": "C:/Program Files/QGIS 4.2.3/bin/python-qgis.bat",
+  "gis_directory": "../../../QGIS/ie402",
+  "aoi": "study_area_4_provinces.geojson",
+  "input": "input/query.csv",
+  "output": "output/predictions.csv"
+}

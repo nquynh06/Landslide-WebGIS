@@ -1,0 +1,13 @@
+{
+  "verified_on": "2026-12-03",
+  "model_identical_to_source": true,
+  "source_model_sha256": "3522c30a5d453eab5bb525d0e0c3ae6bf4c44bc27fdbd449f11b0d64028772e8",
+  "coefficient_predictions_checked": 186,
+  "coefficient_max_absolute_score_error": 0.0,
+  "gis_coordinate_predictions_checked": 36,
+  "gis_max_absolute_score_error": 7.827072323607354e-15,
+  "gis_changed_labels": 0,
+  "prediction_csv_float_precision": "round_trip",
+  "launcher_check": "predict.ps1 -Check succeeded",
+  "refitted": false
+}

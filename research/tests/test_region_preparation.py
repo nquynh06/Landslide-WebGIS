@@ -66,6 +66,22 @@ def test_empty_selection_stops_before_opening_gis(monkeypatch, tmp_path):
     assert not output.exists()
 
 
+@pytest.mark.parametrize('radius', [3000, 0])
+def test_explicit_prepare_radius_overrides_code_default_before_gis(monkeypatch, tmp_path, radius):
+    monkeypatch.setattr(experiment, 'ANALYSIS_RADIUS_M', 5000)
+    monkeypatch.setattr(experiment, 'read_csv', lambda path: inventory([3000, 3500]))
+    monkeypatch.setattr(experiment, 'GIS', lambda *args: pytest.fail('GIS must not open for invalid/empty radius selection'))
+    with pytest.raises(ValueError, match='No inventory|ANALYSIS_RADIUS_M'):
+        experiment.prepare(Namespace(input=tmp_path/'in.csv', radius_m=radius, coverage=.9, output=tmp_path/'out'))
+
+
+def test_gis_directory_and_aoi_can_be_supplied_by_workflow(monkeypatch, tmp_path):
+    from types import SimpleNamespace
+    monkeypatch.setattr(experiment, 'GIS', lambda root, aoi: SimpleNamespace(root=root, aoi=aoi))
+    gis, _ = experiment.configured_gis(Namespace(gis_dir=tmp_path/'GIS có dấu', aoi='custom.geojson'))
+    assert gis.root == tmp_path/'GIS có dấu' and gis.aoi == 'custom.geojson'
+
+
 def test_duplicate_or_missing_ids_are_not_silently_filtered():
     source = inventory([1000, 2000])
     source.loc[1, 'record_id'] = source.loc[0, 'record_id']
