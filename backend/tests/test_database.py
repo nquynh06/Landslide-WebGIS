@@ -15,9 +15,18 @@ def test_schema_and_indexes(db):
         assert inspector.get_pk_constraint(name)["constrained_columns"] == [col.name for col in table.primary_key]
     rows = db.execute(text("""
         SELECT f_table_name, type, srid FROM geometry_columns
-        WHERE f_table_schema='public' AND f_table_name IN ('landslide_events', 'study_areas')
+        WHERE f_table_schema='public' AND f_table_name IN (
+            'landslide_events', 'study_areas', 'country', 'districts_4_provinces',
+            'study_area_4_provinces'
+        )
     """))
-    assert set(rows) == {("study_areas", "MULTIPOLYGON", 32648), ("landslide_events", "GEOMETRY", 32648)}
+    assert set(rows) == {
+        ("study_areas", "MULTIPOLYGON", 32648),
+        ("landslide_events", "GEOMETRY", 32648),
+        ("country", "POLYGON", 32648),
+        ("districts_4_provinces", "POLYGON", 32648),
+        ("study_area_4_provinces", "POLYGON", 4326),
+    }
     assert db.scalar(text("SELECT ST_IsValid(ST_Transform(ST_SetSRID(ST_Point(103,22),4326),32648))"))
 
 

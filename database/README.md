@@ -1,6 +1,6 @@
 # PostgreSQL/PostGIS cho Landslide-WebGIS
 
-[`schema.sql`](schema.sql) tạo 8 bảng nghiệp vụ, 2 bảng nối và các index. [`seed.sql`](seed.sql) nạp dữ liệu mẫu cho môi trường phát triển. Bạn có thể dựng DB bằng pgAdmin theo các bước dưới đây hoặc dùng PowerShell từ gốc repo theo mục 1–3.
+[`schema.sql`](schema.sql) tạo các bảng nghiệp vụ, ba bảng vector ranh giới `country`, `districts_4_provinces` và `study_area_4_provinces`, hai bảng nối và các index. [`seed.sql`](seed.sql) nạp dữ liệu mẫu cho môi trường phát triển. Bạn có thể dựng DB bằng pgAdmin theo các bước dưới đây hoặc dùng PowerShell từ gốc repo theo mục 1–3.
 
 ## Dựng database bằng pgAdmin 4
 
@@ -63,7 +63,7 @@ psql -X -v ON_ERROR_STOP=1 -U landslide_user -d landslide_webgis -c "SELECT name
 
 Truy vấn cuối trả về Lai Châu, Điện Biên, Sơn La và Yên Bái. Có thể chạy lại seed để kiểm tra các lệnh INSERT đều báo `INSERT 0 0`.
 
-Nếu quản lý database bằng Alembic, dùng role `landslide_owner` qua `DB_USER` và `DB_PASSWORD` trong terminal chạy migration, hoặc cấu hình riêng `MIGRATION_DATABASE_URL`. Trên DB trống ở bước 1, chạy `python -m alembic upgrade head` từ `backend/` thay cho lệnh chạy `schema.sql`, sau đó chạy `seed.sql`. Với DB đã dựng bằng SQL, chỉ dùng `python -m alembic stamp 0001` sau khi đã đối chiếu schema với revision 0001. [Hướng dẫn backend](../backend/README.md)
+Nếu quản lý database bằng Alembic, dùng role `landslide_owner` qua `DB_USER` và `DB_PASSWORD` trong terminal chạy migration, hoặc cấu hình riêng `MIGRATION_DATABASE_URL`. Trên DB trống ở bước 1, chạy `python -m alembic upgrade head` từ `backend/` thay cho lệnh chạy `schema.sql`, sau đó chạy `seed.sql`. Với DB đã dựng từ SQL baseline, stamp revision `0001`, rồi chạy `python -m alembic upgrade head`; migration `0002` sẽ tạo hoặc kiểm tra hai bảng ranh giới đã import từ QGIS. Với DB đã dựng từ phiên bản `schema.sql` mới nhất, chỉ stamp `head` sau khi đã đối chiếu schema với các revision. [Hướng dẫn backend](../backend/README.md)
 
 ## 3. Database kiểm thử
 
