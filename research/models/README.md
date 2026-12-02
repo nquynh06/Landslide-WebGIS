@@ -1,6 +1,6 @@
 # Model và bộ tiền xử lý
 
-Lưu artifact huấn luyện theo phiên bản/run ID. Đã có pilot vùng `region_radius_v1/`: `model.joblib` là A1 Logistic Regression (48 feature), được chọn bằng validation AP trước khi chấm test. `validation.json`, `test.json`, `test_predictions.csv`, `feature_schema.json` và các bundle A0/A1/kiểm tra bán kính nằm trong cùng thư mục. Suy luận bằng `region_experiment.py predict` với tọa độ và bán kính được cung cấp; chưa tích hợp backend/WebGIS. [Lệnh chạy](../PIPELINE.md) và [kết quả/giới hạn](../../docs/ml_training_workflow.md#10-pilot-đã-chạy-ngày-02122026).
+Lưu artifact theo phiên bản/run ID. Model hiện hành `fixed5km_v1/model.joblib` là Random Forest với 47 feature GIS trong vùng cố định 5000 m, được chọn bằng validation AP trước khi chấm test. Có `validation.json`, `test.json`, `test_predictions.csv`, `feature_schema.json` và các bundle Dummy/LR/RF. Suy luận bằng `region_experiment.py predict`, chỉ cần tọa độ; tự áp dụng 5 km. Bundle `regional-radius-v1` cũ bị từ chối, không dùng lại model 48 chiều. Artifact `region_radius_v1/` giữ làm lịch sử. Chưa tích hợp WebGIS; [lệnh chạy](../PIPELINE.md) và [giới hạn pilot](../../docs/ml_training_workflow.md).
 
 Với **CLI tại điểm cũ**, mỗi lệnh `train --output models/<run_id>` tạo:
 

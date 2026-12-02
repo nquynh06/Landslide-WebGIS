@@ -1,27 +1,25 @@
 # Hướng dẫn chạy pipeline
 
-**Cập nhật mục tiêu ngày 02/12/2026:** [workflow hiện hành](../docs/ml_training_workflow.md) bỏ model B, giữ classifier A theo bán kính nguồn riêng của từng điểm. [Inventory sạch](data/interim/inventory_5km_cleaned.csv) có **423 hàng**. Dataset sinh mới đặt `analysis_radius_m = uncertainty_m` cho mẫu dương; cột 5000 kế thừa trong CSV sạch không được dùng ép tất cả về 5 km.
+## CLI hiện hành: một model cho vùng cố định 5 km
 
-Ứng viên A1 có **48 feature**: 47 thống kê GIS trong vùng riêng và bán kính vùng. So với A0 dùng cùng 47 thống kê nhưng không có cột bán kính, trên cùng mẫu/split/model và validation AP; thêm kiểm tra phụ chỉ dùng bán kính. Đối chứng có bán kính gán theo phân bố dương train. Chỉ kết luận cải thiện sau thí nghiệm. Khi suy luận, cung cấp tọa độ **và bán kính**; không có model dự đoán bán kính.
+[Workflow](../docs/ml_training_workflow.md) hiện dùng một classifier, 47 thống kê GIS trong vòng **5000 m** cho cả hai nhãn và lúc suy luận. `uncertainty_m` không là feature; không có model B hoặc bước dự đoán bán kính. Schema mới `regional-fixed5km-v1` từ chối dataset/bundle bán kính riêng cũ.
 
-## CLI vùng đã triển khai và chạy pilot
+Dataset mới `data/processed/fixed5km_v1/` có 215 mẫu báo cáo và 215 đối chứng; mẫu dương bị loại thêm khi vùng 5 km giao ranh phân tập (190 hàng) hoặc coverage dưới 90% (18 hàng). Có 312/86/32 hàng train/valid/test và không chung ô AOI qua ranh tập. Artifact `region_radius_v1` vẫn giữ làm lịch sử, không dùng cho suy luận 5 km.
 
-`region_experiment.py` là CLI riêng cho feature vùng 47/48 chiều. Đã chạy pilot với 260 vùng báo cáo và 260 đối chứng; A1 Logistic Regression được chọn bằng validation AP. [Kết quả và giới hạn](../docs/ml_training_workflow.md#10-pilot-đã-chạy-ngày-02122026) ghi rõ cải thiện nhẹ, test 46 hàng và đối chứng chưa xác nhận âm thật.
-
-Mở PowerShell trong `research/`. Chọn thư mục đầu ra **mới**; các thư mục `region_radius_v1` đã có, không ghi đè:
+Mở PowerShell trong `research/`; các thư mục v1 đã có, chọn phiên bản mới để tái tạo:
 
 ```powershell
 $RegionalPython = 'C:\Program Files\QGIS 4.2.3\bin\python-qgis.bat'
-& $RegionalPython region_experiment.py prepare --output data/processed/region_radius_v2
-& $RegionalPython region_experiment.py train --dataset data/processed/region_radius_v2 --output models/region_radius_v2
-& $RegionalPython region_experiment.py predict --input data/interim/query_regions.csv --model models/region_radius_v1/model.joblib --output reports/query_regions.csv
+& $RegionalPython region_experiment.py prepare --output data/processed/fixed5km_v2
+& $RegionalPython region_experiment.py train --dataset data/processed/fixed5km_v2 --output models/fixed5km_v2
+& $RegionalPython region_experiment.py predict --input data/interim/query_points.csv --model models/fixed5km_v1/model.joblib --output reports/query_fixed5km.csv
 ```
 
-CSV suy luận cần `record_id,longitude,latitude,analysis_radius_m`. Bán kính được cung cấp trong 500–5000 m. Không tự suy ra bán kính và không dùng cột 5000 kế thừa thay cho bán kính nguồn. Trả `score`, `predicted_label`, `prediction_status`, thống kê vùng và coverage; điểm không hợp lệ để trống. Chỉ nạp joblib do mình tạo/tin cậy; phiên bản sklearn và fingerprint GIS phải khớp bundle.
+CSV suy luận chỉ cần `record_id,longitude,latitude`; tự dùng 5000 m. Nếu có cột `analysis_radius_m`, giá trị phải là 5000, giá trị khác trả không hợp lệ thay vì âm thầm dùng model sai phạm vi. Trả `score`, `predicted_label`, `prediction_status`, `analysis_radius_m=5000`, feature và coverage. Ngoài AOI/thiếu GIS/đầu vào sai: điểm trống. Chỉ nạp joblib tự tạo/tin cậy; schema, feature, phiên bản sklearn và fingerprint GIS phải khớp.
 
-Prepare đọc mặc định inventory sạch và bảng làm việc đầy đủ 503 hàng ngoài repo để loại đối chứng. Có thể chỉ định `--input`, `--known-inventory`, `--coverage` (mặc định 0.9). Bảng nguồn này phải đi kèm khi tái tạo ở máy khác. Script dùng block/seed/split/GIS của `configs/default.json`, bảo vệ footprint thực tế, giữ mỗi lớp 1:1 trong từng tập; lưu dataset, các mẫu loại, manifest và checksum. Model selection chỉ dùng validation; test chấm sau khi ghi quyết định chọn. Pilot mới có Dummy/LR/RF, chưa chạy GBDT/MLP hoặc tích hợp backend/WebGIS.
+Prepare đọc inventory sạch và bảng làm việc đầy đủ 503 hàng ngoài repo để loại đối chứng; có thể chỉ định `--input`, `--known-inventory`, `--coverage` (mặc định 0.9). Lưu dataset/manifest/checksum, không ghi đè phiên bản cũ. Dùng GIS/block/seed/split từ `configs/default.json`; mẫu đối chứng 1:1 trong từng tập, cùng vùng 5 km. Train so Dummy/LR/RF, chọn bằng validation AP và ngưỡng F1, lưu lựa chọn trước khi chấm test. Các tập đã được dùng trong pilot bán kính riêng trước đó nên kết quả mới là thăm dò, không phải kiểm định ngoài hoàn toàn mới. Chưa tích hợp backend/WebGIS hoặc thử GBDT/MLP vùng.
 
-**Phần từ Môi trường trở xuống mô tả CLI tại điểm cũ** qua `run.ps1`, schema 37 chiều và kiểm tra `point_supported`/`initiation`; không thay thế các lệnh vùng ở trên. Không tự bật cờ duyệt tại điểm. Những đoạn 374 hàng/tọa độ trống là lịch sử, không phải nội dung CSV hiện tại.
+**Phần từ Môi trường trở xuống là CLI tại điểm cũ** qua `run.ps1`, schema 37 chiều; không thay thế lệnh fixed5km ở trên. Các đoạn 374 hàng/tọa độ trống là trạng thái lịch sử. Không tự bật cờ duyệt tại điểm để chạy flow vùng.
 
 ## Môi trường
 

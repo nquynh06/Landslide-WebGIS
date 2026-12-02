@@ -38,10 +38,8 @@ Các tệp đối chiếu trong [reports/inventory_cleanup_5km_20261202/](../../
 
 Các CSV sinh mới và báo cáo đang được `.gitignore` loại khỏi Git theo quy tắc hiện có; cần bàn giao kèm các tệp này khi chuyển dữ liệu sang máy khác. Code tái tạo: [clean_inventory_5km.py](../../clean_inventory_5km.py).
 
-## Dữ liệu cho classifier theo bán kính riêng
+## Dữ liệu cho classifier vùng cố định 5 km
 
-Theo [workflow hiện hành](../../../docs/ml_training_workflow.md), bỏ model B và chỉ giữ classifier A. Nhãn là `label`; `uncertainty_m` xác định vùng trích GIS và cung cấp feature bán kính ứng viên cho mẫu dương. Đây vẫn là mức bất định nguồn, chưa phải sai số đo thực địa hoặc phạm vi ảnh hưởng sạt lở.
+[Workflow hiện hành](../../../docs/ml_training_workflow.md) dùng một classifier với 47 feature GIS trong vòng **5000 m** cho cả mẫu dương, đối chứng và suy luận. Không có model B, không dùng bán kính nguồn như feature hoặc để thay đổi phạm vi trích. `uncertainty_m` giữ nguyên làm metadata và dùng giới hạn vị trí khi loại đối chứng; `analysis_radius_m=5000` trong CSV sạch phù hợp flow này.
 
-Dataset sinh mới đặt `analysis_radius_m = uncertainty_m` cho từng mẫu dương; không dùng cột 5000 kế thừa để lấy GIS cho mọi hàng và không sửa CSV sạch. Đối chứng có `analysis_radius_m` gán theo phân bố dương train, không giả tạo `uncertainty_m` hoặc một nhãn hồi quy mới.
-
-Thử A0 với 47 thống kê vùng và A1 với cùng 47 thống kê cộng bán kính, trên cùng dataset/split để đo cải thiện. Kiểm tra phụ chỉ dùng bán kính giúp phát hiện thiên lệch lấy mẫu/nguồn. Suy luận cần tọa độ và bán kính được cung cấp, không có bước tự đoán bán kính. Đã triển khai `region_experiment.py` và chạy pilot: giữ 260 mẫu dương đủ coverage/phạm vi tập, thêm 260 đối chứng; kết quả và giới hạn ở [workflow](../../../docs/ml_training_workflow.md#10-pilot-đã-chạy-ngày-02122026). CSV sạch vẫn giữ nguyên.
+Dataset mới `fixed5km_v1` giữ 215 mẫu dương đủ coverage/phạm vi phân tập, thêm 215 đối chứng cùng bán kính 5000 m. CSV sạch 423 hàng không bị sửa; 190/18 vùng bị tách thêm do giao ranh/coverage được lưu trong dataset mới. Pilot bán kính riêng `region_radius_v1` giữ làm lịch sử, không dùng làm model 5 km.
