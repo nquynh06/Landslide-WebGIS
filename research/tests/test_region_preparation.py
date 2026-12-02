@@ -1,4 +1,4 @@
-"""Source-filter tests only; no GIS processing or model fitting."""
+"""Source/date preparation tests; GIS and model fitting are mocked."""
 from argparse import Namespace
 import json
 
@@ -140,3 +140,121 @@ def test_predict_uses_saved_radius_not_current_constant_without_gis(monkeypatch,
     predicted = pd.read_csv(output)
     assert predicted.loc[0, 'analysis_radius_m'] == 3500
     assert predicted.loc[0, 'score'] == pytest.approx(.6)
+
+
+@pytest.mark.parametrize('text,start,end,precision,eligible', [
+    ('Khoảng 15 giờ 30 ngày 24/06/2018', '2018-06-24', '2018-06-24', 'day', True),
+    ('Sáng09/09/2024', '2024-09-09', '2024-09-09', 'day', True),
+    ('2024-02-29', '2024-02-29', '2024-02-29', 'day', True),
+    ('ngày 9 tháng 9 năm 2024', '2024-09-09', '2024-09-09', 'day', True),
+    ('Trong hai ngày 24–25/06/2018', '2018-06-24', '2018-06-25', 'range', False),
+    ('Đêm 24 rạng sáng 25/06/2018', '2018-06-24', '2018-06-25', 'range', False),
+    ('Đêm15 đến sáng16/08/2021', '2021-08-15', '2021-08-16', 'range', False),
+    ('Đêm 16, rạng sáng 17/07/2026', '2026-07-16', '2026-07-17', 'range', False),
+    ('Đêm 31/10 đến sáng 01/11/2021', '2021-10-31', '2021-11-01', 'range', False),
+    ('28/09–01/10/2025', '2025-09-28', '2025-10-01', 'range', False),
+    ('31/12/2023–01/01/2024', '2023-12-31', '2024-01-01', 'range', False),
+    ('Đầu tháng 06/2022', '2022-06-01', '2022-06-30', 'month', False),
+    ('Tháng 02/2024', '2024-02-01', '2024-02-29', 'month', False),
+    ('Tháng 06–07/2018', '2018-06-01', '2018-07-31', 'range', False),
+    ('Trong năm 2020', '2020-01-01', '2020-12-31', 'year', False),
+])
+def test_date_normalization_preserves_calendar_precision(text, start, end, precision, eligible):
+    row = experiment.normalize_event_date(text)
+    assert row['event_date_start'] == start
+    assert row['event_date_end'] == end
+    assert row['event_date_precision'] == precision
+    assert row['event_date_status'] == 'ok'
+    assert row['event_date_daily_eligible'] is eligible
+
+
+@pytest.mark.parametrize('text,status', [
+    ('Ghi nhận ngày 11/07/2019', 'report_time'),
+    ('Đợt bão 06–17/09/2024 (thời gian báo cáo tổng hợp)', 'report_time'),
+    ('Kiểm tra hiện trường chiều 11/09/2024 trong bão số 3', 'report_time'),
+    ('Năm 2018 (nguồn ghi 10/1/2018)', 'needs_review'),
+    ('Đợt mưa từ 20/08/2020', 'needs_review'),
+    ('Đợt mưa đến 27/07/2021', 'needs_review'),
+    ('Đêm 13/07/2024', 'needs_review'),
+    ('23/07/2017; giờ đăng và giờ sự kiện không nhất quán', 'needs_review'),
+    ('Khoảng13 giờ ngày31/07/2024 theo nội dung; trang cập nhật19/08', 'needs_review'),
+    ('12/07/2020 và 17 giờ 15 ngày 24/07/2020', 'multiple_dates'),
+    ('15–17/08/2020 và sáng 25/05/2022', 'multiple_dates'),
+    ('17 và 31/07/2024', 'multiple_dates'),
+    ('Năm 2018 và năm 2020', 'multiple_dates'),
+    ('Tháng 09/2024; hiện trạng còn được ghi nhận tháng 04/2025', 'multiple_dates'),
+    ('31/02/2024', 'invalid_date'),
+    ('29/02/2023', 'invalid_date'),
+    ('25–24/06/2018', 'invalid_date'),
+    ('không rõ thời gian', 'needs_review'),
+    ('', 'missing'), (None, 'missing'), (np.nan, 'missing'),
+])
+def test_ambiguous_or_invalid_dates_are_not_daily_labels(text, status):
+    row = experiment.normalize_event_date(text)
+    assert row['event_date_status'] == status
+    assert row['event_date_daily_eligible'] is False
+    if status in ('multiple_dates', 'invalid_date', 'missing'):
+        assert row['event_date_start'] == row['event_date_end'] == ''
+
+
+def test_normalizing_frame_preserves_source_and_does_not_date_controls():
+    source = pd.DataFrame({'reported_time': ['Sáng 09/09/2024', '09/09/2024'],
+                          'label': [1, 0]}, index=[4, 7])
+    before = source.copy(deep=True)
+    result = experiment.normalize_event_dates(source)
+    pd.testing.assert_frame_equal(source, before)
+    assert result.reported_time.equals(source.reported_time)
+    assert result.index.tolist() == [4, 7]
+    assert result.loc[4, 'event_date_daily_eligible']
+    assert result.loc[7, 'event_date_status'] == 'not_assigned_control'
+    assert result.loc[7, 'event_date_start'] == ''
+    assert not result.loc[7, 'event_date_daily_eligible']
+    assert experiment.normalize_event_dates(pd.DataFrame()).empty
+
+
+def test_prepare_carries_dates_to_outputs_without_gis(monkeypatch, tmp_path):
+    from types import SimpleNamespace
+
+    source = inventory([500, 1000, 2000, 4000])
+    source['reported_time'] = ['09/09/2024', '08–09/09/2024', 'Ghi nhận đến 09/09/2024', 'Trong năm 2020']
+    for column in ['province', 'source_batch', 'label_source', 'site_id', 'event_id']:
+        source[column] = ''
+    source['longitude'], source['latitude'] = 103., 22.
+    source_path = tmp_path / 'input.csv'
+    source.to_csv(source_path, index=False, encoding='utf-8-sig')
+    before = source_path.read_bytes()
+    fake_gis = SimpleNamespace(to_grid=SimpleNamespace(TransformPoint=lambda x, y: (x, y, 0)),
+        gt=(0, 1, 0, 0, 0, -1), block_id=lambda *args: 'mock',
+        blocks=lambda *args: [], fingerprint=lambda: {})
+    monkeypatch.setattr(experiment, 'ANALYSIS_RADIUS_M', 3500)
+    monkeypatch.setattr(experiment, 'GIS', lambda *args: fake_gis)
+    monkeypatch.setattr(experiment, 'partition', lambda frame, *args, **kwargs:
+                        (frame.assign(split=list(experiment.SPLITS)), {}))
+    monkeypatch.setattr(experiment, 'allocation_grid', lambda *args: None)
+
+    def fake_extract(gis, row, *args):
+        return {**row, **{name: 0. for name in experiment.REGION_FEATURES}, 'region_status': 'ok'}
+
+    background = pd.DataFrame([fake_extract(None, dict(record_id=f'c{i}', label=0, split=split,
+        cell_id=f'c{i}', block_id=f'c{i}', analysis_radius_m=3500))
+        for i, split in enumerate(experiment.SPLITS)])
+    monkeypatch.setattr(experiment, 'extract_region', fake_extract)
+    monkeypatch.setattr(experiment, 'controls', lambda *args, **kwargs: (background, {}))
+    monkeypatch.setattr(experiment, 'check_splits', lambda *args: None)
+    monkeypatch.setattr(experiment, 'verify_footprints', lambda *args: {})
+    monkeypatch.setattr(experiment, 'split_summary', lambda *args: {'counts': {}})
+    output = tmp_path / 'processed'
+    experiment.prepare(Namespace(input=source_path, known_inventory=source_path, coverage=.9, output=output))
+    selected = experiment.read_csv(output / 'selected_inventory.csv')
+    dataset = experiment.read_csv(output / 'dataset.csv')
+    excluded = experiment.read_csv(output / 'excluded_positives.csv')
+    assert len(selected) == 3 and len(dataset) == 6 and len(excluded) == 1
+    assert selected.reported_time.tolist() == source.reported_time.tolist()[:3]
+    assert dataset.loc[dataset.label.eq(1), 'event_date_status'].tolist() == ['ok', 'ok', 'report_time']
+    assert dataset.loc[dataset.label.eq(0), 'event_date_status'].eq('not_assigned_control').all()
+    assert excluded.loc[0, 'event_date_precision'] == 'year'
+    manifest = json.loads((output / 'manifest.json').read_text(encoding='utf-8'))
+    assert manifest['event_date_normalization']['selected_daily_eligible'] == 1
+    assert manifest['event_date_normalization']['date_filter_applied'] is False
+    assert manifest['input_features'] == experiment.REGION_FEATURES
+    assert source_path.read_bytes() == before

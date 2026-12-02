@@ -1,8 +1,12 @@
 """Filter inventory by the configured radius, then prepare/train/predict regions."""
 import argparse
+from calendar import monthrange
+from datetime import date
 import json
 from pathlib import Path
+import re
 import sys
+import unicodedata
 
 ROOT = Path(__file__).resolve().parent
 sys.path[:0] = [str(ROOT / 'src'), str(ROOT / '.deps')]
@@ -27,6 +31,122 @@ from landslide_research.regions import (
 REGION_SCHEMA = 'regional-fixed-radius-v2'
 # Change this value only: source uncertainty must be strictly smaller than this radius.
 ANALYSIS_RADIUS_M = 3500
+
+EVENT_DATE_COLUMNS = [
+    'event_date_start', 'event_date_end', 'event_date_precision',
+    'event_date_status', 'event_date_daily_eligible', 'event_date_note',
+]
+
+
+def normalize_event_date(value):
+    """Conservative calendar dates only; bounds are inclusive local dates, not times."""
+    result = dict(zip(EVENT_DATE_COLUMNS, ['', '', 'unknown', 'missing', False, 'empty_reported_time']))
+    if value is None or pd.isna(value) or not str(value).strip():
+        return result
+    text = ''.join(c for c in unicodedata.normalize('NFKD', str(value).lower())
+                   if not unicodedata.combining(c)).replace('đ', 'd')
+    text = re.sub('[–—−]', '-', text)
+    # Parenthesised source/publication dates must not override the stated precision.
+    main = re.sub(r'\([^)]*\)', '', text)
+    main = re.sub(r'(\d{1,2})\s*thang\s*(\d{1,2})\s*nam\s*(\d{4})', r'\1/\2/\3', main)
+    connector = r'(?:-|den|toi|rang\s*sang|,\s*rang\s*sang)\s*(?:(?:sang|trua|chieu|toi)\s*)?'
+    candidates = []
+
+    def add_match(match, kind):
+        numbers = tuple(map(int, match.groups()))
+        if kind == 'full_range':
+            d1, m1, y1, d2, m2, y2 = numbers
+            start, end = date(y1, m1, d1), date(y2, m2, d2)
+            precision = 'range'
+        elif kind == 'shared_year':
+            d1, m1, d2, m2, year = numbers
+            start, end = date(year, m1, d1), date(year, m2, d2)
+            precision = 'range'
+        elif kind == 'shared_month':
+            d1, d2, month, year = numbers
+            start, end = date(year, month, d1), date(year, month, d2)
+            precision = 'range'
+        elif kind in ('day', 'iso_day'):
+            day, month, year = numbers if kind == 'day' else numbers[::-1]
+            start = end = date(year, month, day)
+            precision = 'day'
+        elif kind == 'month_range':
+            m1, m2, year = numbers
+            start, end = date(year, m1, 1), date(year, m2, monthrange(year, m2)[1])
+            precision = 'range'
+        elif kind == 'month':
+            month, year = numbers
+            start, end = date(year, month, 1), date(year, month, monthrange(year, month)[1])
+            precision = 'month'
+        else:
+            year, = numbers
+            start, end = date(year, 1, 1), date(year, 12, 31)
+            precision = 'year'
+        if start > end:
+            raise ValueError('Reversed date interval')
+        candidates.append((start.isoformat(), end.isoformat(), precision))
+        return ' ' * len(match.group())
+
+    # Consume intervals before individual dates so "24-25/06/2018" stays an interval.
+    patterns = [
+        ('full_range', rf'(\d{{1,2}})/(\d{{1,2}})/(\d{{4}})\s*{connector}(\d{{1,2}})/(\d{{1,2}})/(\d{{4}})'),
+        ('shared_year', rf'(\d{{1,2}})/(\d{{1,2}})\s*{connector}(\d{{1,2}})/(\d{{1,2}})/(\d{{4}})'),
+        ('shared_month', rf'(\d{{1,2}})\s*{connector}(\d{{1,2}})/(\d{{1,2}})/(\d{{4}})'),
+        ('day', r'(\d{1,2})/(\d{1,2})/(\d{4})'),
+        ('iso_day', r'(\d{4})-(\d{2})-(\d{2})'),
+        ('month_range', r'thang\s*(\d{1,2})\s*-\s*(\d{1,2})/(\d{4})'),
+        ('month', r'(?:thang|dau|giua|cuoi)\s*(\d{1,2})/(\d{4})'),
+        ('year', r'nam\s*(\d{4})'),
+    ]
+    remaining = main
+    try:
+        for kind, pattern in patterns:
+            remaining = re.sub(r'(?<![\d/])' + pattern + r'(?![\d/])',
+                               lambda match: add_match(match, kind), remaining)
+    except (ValueError, OverflowError):
+        result.update(event_date_status='invalid_date', event_date_note='invalid_or_reversed_calendar_date')
+        return result
+    if not candidates:
+        result.update(event_date_status='needs_review', event_date_note='unrecognised_date_expression')
+        return result
+    if (len(candidates) != 1 or re.search(r'(?<!\d)(?:19|20)\d{2}(?!\d)', remaining)
+            or re.search(r'\d\s+va\s+', remaining)):
+        result.update(event_date_status='multiple_dates', event_date_note='multiple_or_unresolved_event_dates')
+        return result
+    start, end, precision = candidates[0]
+    result.update(event_date_start=start, event_date_end=end, event_date_precision=precision,
+                  event_date_status='ok', event_date_note='parsed_calendar_bounds')
+    if re.search(r'ghi\s*nhan|kiem tra hien truong|bao cao tong hop', text):
+        result.update(event_date_status='report_time', event_date_note='report_or_observation_time_not_confirmed_onset')
+    elif re.search(r'khong nhat quan|can doi chieu|chua ro ngay khoi phat|cap nhat|nguon ghi', text):
+        result.update(event_date_status='needs_review', event_date_note='source_time_requires_review')
+    elif re.search(r'\d{1,2}/\d{1,2}', remaining):
+        result.update(event_date_status='needs_review', event_date_note='additional_partial_date')
+    elif precision == 'day' and re.search(r'\b(?:tu|den|truoc)\b', main):
+        result.update(event_date_start='' if re.search(r'\b(?:den|truoc)\b', main) else start,
+                      event_date_end='' if re.search(r'\btu\b', main) else end,
+                      event_date_precision='range', event_date_status='needs_review',
+                      event_date_note='open_interval')
+    elif precision == 'day' and re.search(r'\bdem\s*\d', main):
+        result.update(event_date_status='needs_review', event_date_note='night_may_cross_calendar_days')
+    result['event_date_daily_eligible'] = (result['event_date_status'] == 'ok'
+                                           and result['event_date_precision'] == 'day')
+    return result
+
+
+def normalize_event_dates(frame):
+    """Preserve reported_time and rows; uncertain dates never become daily labels."""
+    frame = frame.copy()
+    if 'reported_time' not in frame:
+        frame['reported_time'] = ''
+    values = [normalize_event_date(value) for value in frame.reported_time]
+    for column in EVENT_DATE_COLUMNS:
+        frame[column] = [value[column] for value in values]
+    if 'label' in frame:
+        controls_mask = pd.to_numeric(frame.label, errors='coerce').eq(0)
+        frame.loc[controls_mask, EVENT_DATE_COLUMNS] = [
+            '', '', 'unknown', 'not_assigned_control', False, 'spatial_control_has_no_event_date']
+    return frame
 
 
 def read_csv(path):
@@ -68,10 +188,12 @@ def select_inventory(raw, radius_m):
 
 def prepare(args):
     radius_m = analysis_radius(ANALYSIS_RADIUS_M)
-    source = read_csv(args.input)
+    source = normalize_event_dates(read_csv(args.input))
     raw, source_excluded = select_inventory(source, radius_m)
     print(f'Source filter: 0 < uncertainty_m < {radius_m:g} m; '
           f'kept {len(raw)}/{len(source)}, excluded {len(source_excluded)}.', flush=True)
+    print(f'Event date statuses (selected): {raw.event_date_status.value_counts().to_dict()}; '
+          f'daily eligible: {int(raw.event_date_daily_eligible.sum())}.', flush=True)
     if raw.empty:
         raise ValueError('No inventory rows satisfy the source uncertainty filter; no output written.')
     if not 0 < args.coverage <= 1:
@@ -92,7 +214,8 @@ def prepare(args):
     allocation = allocation_grid(gis, regions)
     print('Extracting positive regions...', flush=True)
     keep = ['record_id', 'longitude', 'latitude', 'province', 'source_batch', 'uncertainty_m',
-            'analysis_radius_m', 'label', 'label_source', 'site_id', 'event_id', 'split', 'block_id']
+            'analysis_radius_m', 'label', 'label_source', 'site_id', 'event_id', 'split', 'block_id',
+            'reported_time'] + EVENT_DATE_COLUMNS
     sampled = pd.DataFrame([extract_region(gis, row, args.coverage, allocation)
                             for row in raw[keep].to_dict('records')])
     sampled['exclusion_stage'] = np.where(sampled.region_status.eq('ok'), '', 'regional_gis')
@@ -102,6 +225,7 @@ def prepare(args):
     print(f'Positive statuses: {sampled.region_status.value_counts().to_dict()}', flush=True)
     background, attempts = controls(gis, positives, known, allocation, regions,
                                     coverage_min=args.coverage, seed=config['seed'])
+    background = normalize_event_dates(background)
     dataset = pd.concat([positives, background], ignore_index=True)
     check_splits(dataset)
     overlaps = verify_footprints(gis, dataset)
@@ -122,6 +246,13 @@ def prepare(args):
         known_inventory_sha256=file_hash(args.known_inventory), known_exclusion_rows=len(known),
         dataset_sha256=file_hash(path), input_positives=len(source),
         after_uncertainty_filter=len(raw), source_filter_excluded=len(source_excluded),
+        event_date_normalization=dict(version=1, timezone='Asia/Ho_Chi_Minh',
+            bounds='inclusive local calendar dates; no clock time inferred',
+            columns=EVENT_DATE_COLUMNS, date_filter_applied=False,
+            selected_statuses=raw.event_date_status.value_counts().to_dict(),
+            selected_daily_eligible=int(raw.event_date_daily_eligible.sum()),
+            retained_positive_statuses=positives.event_date_status.value_counts().to_dict(),
+            controls='undated spatial pseudo-absence; not ready for rainfall training'),
         positive_statuses=pd.concat([source_excluded.region_status, sampled.region_status]).value_counts().to_dict(),
         gis_positive_statuses=sampled.region_status.value_counts().to_dict(),
         regions=regions, summary=split_summary(dataset), cross_split_shared_aoi_cells=overlaps,
