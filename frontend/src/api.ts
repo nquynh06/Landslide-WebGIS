@@ -5,6 +5,7 @@ import type {
   PredictionStatus,
   ProvinceCollection,
   RainfallForecast,
+  LithologyCollection,
 } from "./types";
 
 interface ApiErrorBody {
@@ -58,6 +59,14 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export function getProvinceBoundaries(): Promise<ProvinceCollection> {
   return request<ProvinceCollection>("/boundaries/provinces");
+}
+
+export function getStudyOutline(): Promise<ProvinceCollection> {
+  return request<ProvinceCollection>("/boundaries/study-area");
+}
+
+export function getLithologyGeometry(): Promise<LithologyCollection> {
+  return request<LithologyCollection>("/boundaries/lithology");
 }
 
 export function getPredictionStatus(): Promise<PredictionStatus> {

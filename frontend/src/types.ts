@@ -15,6 +15,16 @@ export interface ProvinceCollection {
   features: ProvinceFeature[];
 }
 
+export interface LithologyCollection {
+  type: "FeatureCollection";
+  features: Array<{
+    type: "Feature";
+    id: string;
+    geometry: ProvinceFeature["geometry"];
+    properties: { litho_id: number | null; litho: string | null; xx: string | null };
+  }>;
+}
+
 export interface PredictionStatus {
   status: "ready" | "unavailable";
   model_configured: boolean;

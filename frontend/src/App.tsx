@@ -14,11 +14,13 @@ import {
   Waves,
 } from "lucide-react";
 
-import { ApiError, getPredictionStatus, getProvinceBoundaries, getRainfallForecast, submitPrediction } from "./api";
+import { ApiError, getPredictionStatus, getProvinceBoundaries, getRainfallForecast, submitPrediction, getLithologyGeometry } from "./api";
 import { GEOSERVER_LAYERS } from "./config";
 import { Map3D, type MapLocation } from "./Map3D";
 import type { MapErrorSource, TerrainSource } from "./map-services";
-import type { PredictionResult, PredictionStatus, ProvinceCollection, RainfallForecast } from "./types";
+import type { PredictionResult, PredictionStatus, ProvinceCollection, RainfallForecast, LithologyCollection } from "./types";
+import { defaultTerrainDisplay } from "./terrain-display";
+import { TerrainControls, TerrainLegend } from "./TerrainControls";
 import { lastForecastDate, rainfallResultNote, vietnamDate } from "./rainfall";
 
 function statusText(status: string): string {
@@ -51,6 +53,24 @@ export function App() {
   const [terrainStatus, setTerrainStatus] = useState<"loading" | "ready" | "fallback">("loading");
   const [terrainSource, setTerrainSource] = useState<TerrainSource>("ellipsoid");
   const [mapErrors, setMapErrors] = useState<Partial<Record<MapErrorSource, string>>>({});
+  const [terrainDisplay, setTerrainDisplay] = useState({ ...defaultTerrainDisplay });
+  const [lithology, setLithology] = useState<LithologyCollection | null>(null);
+  const [geologyStatus, setGeologyStatus] = useState("");
+
+  useEffect(() => {
+    if (terrainDisplay.mode !== "geology" || lithology) return;
+    let active = true;
+    setGeologyStatus("Đang tải địa chất bề mặt…");
+    void getLithologyGeometry().then(data => {
+      if (active) {
+        setLithology(data);
+        setGeologyStatus(data.features.length ? "" : "Chưa có dữ liệu GLiM trong cơ sở dữ liệu.");
+      }
+    }).catch((error: unknown) => {
+      if (active) setGeologyStatus(error instanceof Error ? error.message : "Không tải được GLiM. Chọn lại chế độ để thử lại.");
+    });
+    return () => { active = false; };
+  }, [terrainDisplay.mode, lithology]);
 
   const provinces = useMemo(
     () => boundaries?.features.map((feature) => feature.properties.province) ?? [],
@@ -308,17 +328,20 @@ export function App() {
                 id="wms-layer"
                 value={activeWmsLayer}
                 onChange={(event) => setActiveWmsLayer(event.target.value)}
-                disabled={!GEOSERVER_LAYERS.length}
+                disabled={!GEOSERVER_LAYERS.length || (terrainDisplay.mode !== "osm" && terrainDisplay.mode !== "satellite")}
               >
                 <option value="">Ranh giới hành chính</option>
                 {GEOSERVER_LAYERS.map((layer) => <option key={layer} value={layer}>{layer}</option>)}
               </select>
               <ChevronDown size={16} aria-hidden="true" />
             </div>
+            {terrainDisplay.mode !== "osm" && terrainDisplay.mode !== "satellite" && <p className="field-note">Chuyển về OSM hoặc ảnh vệ tinh để hiển thị lớp phủ WMS.</p>}
             {!GEOSERVER_LAYERS.length && (
               <p className="field-note">Cấu hình lớp đã Publish trong <code>frontend/.env</code> để bật raster WMS.</p>
             )}
           </section>
+
+          <TerrainControls value={terrainDisplay} onChange={setTerrainDisplay} geologyStatus={geologyStatus} />
 
           <div className="data-status">
             <div className="data-status-heading">DỮ LIỆU THEO THỜI GIAN</div>
@@ -401,6 +424,8 @@ export function App() {
             selectedProvince={selectedProvince}
             selectedLocation={selectedLocation}
             activeWmsLayer={activeWmsLayer}
+            display={terrainDisplay}
+            lithology={lithology}
             onLocationPick={pickLocation}
             onTerrainStatus={(status, source) => {
               setTerrainStatus(status);
@@ -415,14 +440,14 @@ export function App() {
               <span className="map-context-pin"><MapPin size={15} /></span>
               <span>
                 <strong>{selectedProvince || "Tây Bắc Việt Nam"}</strong>
-                <small>EPSG:4326 · Cao độ hiển thị ×2.5</small>
+                <small>EPSG:4326 · Cao độ hiển thị ×{terrainDisplay.exaggeration}</small>
               </span>
             </div>
           </div>
           <div className="map-top-right">
             <span className={`terrain-indicator ${terrainStatus}`}>
               <span className="terrain-dot" />
-              {terrainStatus === "ready" ? "ĐỊA HÌNH 3D · ×2.5" : terrainStatus === "loading" ? "ĐANG TẢI ĐỊA HÌNH" : "GLOBE 3D · CHƯA CÓ TERRAIN"}
+              {terrainStatus === "ready" ? `ĐỊA HÌNH 3D · ×${terrainDisplay.exaggeration}` : terrainStatus === "loading" ? "ĐANG TẢI ĐỊA HÌNH" : "GLOBE 3D · CHƯA CÓ TERRAIN"}
             </span>
           </div>
           <div className="map-alerts" role="status">
@@ -435,6 +460,7 @@ export function App() {
             <span className="map-help-symbol"><Crosshair size={14} /></span>
             <span>Kéo trái để di chuyển · Kéo giữa/Ctrl+trái để nghiêng · Cuộn để zoom</span>
           </div>
+          <TerrainLegend display={terrainDisplay} lithology={lithology} />
           <div className="map-legend">
             <span className="legend-swatch" />
             <span>Phạm vi nghiên cứu</span>
@@ -443,7 +469,7 @@ export function App() {
             <span>Điểm đã chọn</span>
           </div>
           <div className="map-attribution">
-            © OpenStreetMap · {terrainStatus === "loading" ? "Đang tải cao độ" : terrainSource === "local" ? "Địa hình: DEM địa phương" : terrainSource === "esri" ? "Địa hình © Esri WorldElevation3D" : "Chưa có dữ liệu cao độ"} · Dữ liệu ranh giới: PostGIS
+            {terrainDisplay.mode === "osm" ? "© OpenStreetMap · " : terrainDisplay.mode === "satellite" ? "Nguồn ảnh: Esri World Imagery · " : terrainDisplay.mode === "geology" ? "GLiM · Hartmann & Moosdorf · " : ""}{terrainStatus === "loading" ? "Đang tải cao độ" : terrainSource === "local" ? "Địa hình: DEM địa phương" : terrainSource === "esri" ? "Địa hình © Esri WorldElevation3D" : "Chưa có dữ liệu cao độ"} · Dữ liệu ranh giới: PostGIS
           </div>
         </section>
       </div>

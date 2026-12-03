@@ -37,6 +37,8 @@ Các bước theo [tài liệu cài Windows chính thức](https://docs.geoserve
 
 Ranh giới tỉnh từ BE và dự đoán không phụ thuộc GeoServer. WMS không thay thế terrain 3D: ảnh DEM qua WMS là lớp ảnh, không phải tileset cao độ Cesium.
 
+Trong FE, cuộn panel trái xuống **HIỂN THỊ ĐỊA HÌNH** để chọn OSM, **Ảnh vệ tinh · Esri World Imagery**, màu theo cao độ, địa hình một tông hoặc GLiM bề mặt; bật đường đồng mức, đổi phóng đại và màu đế. Có lựa chọn **Chi tiết / Nhẹ**, bật/tắt ánh sáng nổi địa hình và nút **Xem nghiêng** / **Nhìn từ trên** trên bản đồ. Ảnh vệ tinh cần Internet, là ảnh ghép theo đợt chụp; cao độ vẫn dùng DEM hiện tại. Đế chỉ dùng trình bày, không phải mô hình địa tầng. Xem [các chế độ hiển thị và đế khối](docs/terrain_setup.md#4-chế-độ-hiển-thị-và-đế-khối). Sau khi cập nhật phần này cần restart BE để có API đường bao và GLiM mới.
+
 ### Cài dependencies và cấu hình môi trường
 
 Tạo môi trường Python 3.12, cài dependencies API và model. File requirements ở thư mục gốc tham chiếu `backend/requirements.txt`; dependencies frontend được cài riêng theo lockfile bằng `npm ci`.

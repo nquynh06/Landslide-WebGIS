@@ -16,6 +16,18 @@ The backend is responsible for:
 
 The backend is developed using FastAPI and PostgreSQL/PostGIS.
 
+### Display geometry endpoints
+
+These read-only endpoints return GeoJSON `FeatureCollection` directly (no `data` envelope), in EPSG:4326. They simplify display geometry at 100 m in EPSG:32648 without changing stored GIS/model sources.
+
+| GET endpoint | Content |
+|---|---|
+| `/api/v1/boundaries/provinces` | One dissolved feature per province; `properties.province` |
+| `/api/v1/boundaries/study-area` | Dissolved study-area outline, retaining holes and removing internal province borders; used for clipping and the display plinth |
+| `/api/v1/boundaries/lithology` | GLiM polygons grouped by `litho_id`, `litho`, and `xx`; used for surface geology colors |
+
+Empty sources return an empty feature list. These endpoints do not require GeoServer. GLiM geometry provides surface lithology, not subsurface strata or geological depth.
+
 > Rainfall, event, and alert catalog examples below describe API shapes only; they are not claims that operational records or warning rules are configured. Prediction rainfall comes from manual input or the separate Open-Meteo forecast service, not automatically from catalog rows.
 
 ## 2. General API Convention

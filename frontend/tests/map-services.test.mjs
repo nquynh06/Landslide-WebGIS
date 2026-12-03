@@ -6,7 +6,7 @@ test("working local terrain stays local without loading a second provider", asyn
   const { loadTerrain } = await import("../src/map-services.ts");
   const local = { name: "DEM" };
   t.mock.method(Cesium.Resource, "fetchJson", async () => ({ tiles: ["{z}/{x}/{y}.terrain"] }));
-  t.mock.method(Cesium.CesiumTerrainProvider, "fromUrl", async () => local);
+  const localLoader = t.mock.method(Cesium.CesiumTerrainProvider, "fromUrl", async () => local);
   const publicLoader = t.mock.method(Cesium.ArcGISTiledElevationTerrainProvider, "fromUrl", async () => {
     throw new Error("Should not fetch public terrain when local works.");
   });
@@ -14,6 +14,34 @@ test("working local terrain stays local without loading a second provider", asyn
   assert.equal(result.provider, local);
   assert.equal(result.source, "local");
   assert.equal(publicLoader.mock.callCount(), 0);
+  assert.equal(localLoader.mock.calls[0].arguments[1]?.requestVertexNormals, true);
+});
+
+test("satellite imagery uses the credited public Esri service with feature identification disabled", async (t) => {
+  const services = await import("../src/map-services.ts");
+  const provider = { credit: new Cesium.Credit("Esri source attribution") };
+  const loader = t.mock.method(Cesium.ArcGisMapServerImageryProvider, "fromUrl", async () => provider);
+  assert.equal(await services.loadSatelliteImagery(), provider);
+  assert.match(loader.mock.calls[0].arguments[0], /^https:\/\/services\.arcgisonline\.com\/ArcGIS\/rest\/services\/World_Imagery\/MapServer$/);
+  assert.equal(loader.mock.calls[0].arguments[1].enablePickFeatures, false);
+});
+
+test("satellite recovery observes successful tiles while preserving failures and throttled requests", async (t) => {
+  const { loadSatelliteImagery } = await import("../src/map-services.ts");
+  let state = "throttled", successes = 0;
+  const image = {};
+  const provider = { requestImage() {
+    if (state === "throttled") return undefined;
+    if (state === "failure") return Promise.reject(new Error("Tile unavailable"));
+    return Promise.resolve(image);
+  } };
+  t.mock.method(Cesium.ArcGisMapServerImageryProvider, "fromUrl", async () => provider);
+  const loaded = await loadSatelliteImagery(() => successes++);
+  assert.equal(loaded.requestImage(), undefined);
+  state = "failure"; await assert.rejects(loaded.requestImage(), /Tile unavailable/);
+  assert.equal(successes, 0);
+  state = "success"; assert.equal(await loaded.requestImage(), image);
+  assert.equal(successes, 1);
 });
 
 test("terrain local unavailable falls back to Esri and reports its actual source", async (t) => {

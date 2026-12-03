@@ -76,7 +76,31 @@ VITE_CESIUM_TERRAIN_URL=http://127.0.0.1:8001/tilesets/dem
 
 Nếu tắt terrain server hoặc URL sai, FE thử Esri; nếu Esri cũng lỗi thì dùng địa cầu không có cao độ. Vì có fallback, nhìn thấy núi chưa đủ chứng minh đang dùng DEM local: kiểm tra nguồn hiển thị và request tới cổng 8001.
 
-## 4. Lỗi thường gặp
+## 4. Chế độ hiển thị và đế khối
+
+Trong panel bên trái, cuộn xuống **HIỂN THỊ ĐỊA HÌNH**:
+
+- **Bản đồ nền OSM**: nền đường và địa danh, hỗ trợ lớp phủ WMS.
+- **Ảnh vệ tinh · Esri World Imagery**: ảnh núi rừng, sông và khu dân cư phủ lên cùng terrain DEM. Cần Internet; không cần cài thêm hoặc nhập khóa cho endpoint công khai đang cấu hình. Đây là ảnh ghép theo đợt chụp, không phải ảnh trực tiếp. Giữ nguyên phần ghi công nguồn ảnh trên bản đồ.
+- **Màu theo cao độ**: chọn bảng màu tự nhiên, xanh–vàng–đỏ hoặc thang xám; chú giải ghi mét thực.
+- **Địa hình một tông**: chọn màu bề mặt để quan sát hình dáng địa hình và ánh sáng.
+- **Địa chất bề mặt · GLiM**: màu theo nhóm loại đá, đọc từ PostGIS qua BE; không cần bật GeoServer cho chế độ này.
+
+Chọn **Chi tiết toàn vùng** để giữ mức chi tiết cao hơn khi kéo camera ra xa; dùng nút **Toàn vùng** để xem cả bốn tỉnh. Chờ nhãn **Đang tải chi tiết địa hình…** biến mất trước khi đánh giá. Chế độ này yêu cầu tải nhiều tile và dùng nhiều bộ nhớ hơn; chọn **Nhẹ** nếu máy bị lag. FE giới hạn vùng tải theo khung bao khu vực nghiên cứu, tắt cơ chế giảm chi tiết theo sương mù ở chế độ chi tiết, và tăng cache tile chưa dùng từ 40 lên 160. Đây là mục tiêu cache, không phải giới hạn cứng tổng bộ nhớ GPU.
+
+Có thể bật/tắt **Chiếu sáng nổi địa hình** để so sánh hiệu ứng ánh sáng xiên từ tây bắc. FE yêu cầu đọc normals đã có trong tileset nhằm chiếu sáng theo sườn núi; không cần tạo lại terrain. Chi tiết nhỏ vẫn bị giới hạn bởi DEM 250 m nguồn và số pixel trên màn hình, không thể giữ mọi chi tiết ở bất kỳ khoảng cách nào.
+
+Có thể bật đường đồng mức với khoảng cao đều 100/250/500 m, thay đổi phóng đại từ ×1 đến ×5, bật/tắt và chọn màu đế. Đế đang là tính năng thử nghiệm, mặc định tắt; cần kiểm tra tiếp hiện tượng vùng tối che bề mặt ở góc nghiêng trên GPU. Nếu gặp hiện tượng này, bỏ chọn đế. Dùng **Xem nghiêng** hoặc **Nhìn từ trên** để đặt lại góc quan sát theo tỉnh đang chọn. Thay đổi màu không đổi vị trí camera hay dữ liệu model.
+
+Kiểm tra nguồn ảnh vệ tinh từ `frontend/` bằng `node tests/live-satellite.mjs` (metadata, ghi công, CORS và một tile JPEG thật); lệnh không kiểm tra GPU. WMS có thể bật trên nền OSM hoặc ảnh vệ tinh.
+
+Đế có vách theo đường bao ngoài đã hòa tan ranh giới các tỉnh, đáy hiển thị ở cao độ −2000 m. Đây là phần minh họa, **không phải thông tin địa tầng hoặc độ sâu địa chất**. Vách lấy mẫu DEM cách nhau tối đa 250 m và khớp lại với địa hình đang được tải; chỉ tải tối đa bốn tile đồng thời. Không phải tạo lại terrain để đổi màu hoặc bật đế.
+
+Sau khi cập nhật BE, restart để có hai API `GET /api/v1/boundaries/study-area` và `GET /api/v1/boundaries/lithology`. Có thể kiểm tra dữ liệu/hình học từ `frontend/` bằng `node tests/live-terrain-block.mjs`; lệnh này không kiểm tra hình ảnh GPU.
+
+Để kiểm tra tải chi tiết toàn vùng, chạy `node tests/live-regional-terrain.mjs` từ `frontend/`: lệnh tải và giải mã tất cả tile hiện có ở mức 10–11 trong khung bao nghiên cứu, tối đa bốn request đồng thời. Sau cập nhật script terrain server, cần dừng/bật lại server 8001 để áp dụng hàng chờ 64 kết nối, tránh từ chối các request đến dồn khi zoom toàn vùng. Chỉ chạy một terrain server trên cổng này.
+
+## 5. Lỗi thường gặp
 
 | Hiện tượng | Cách xử lý |
 |---|---|
@@ -85,7 +109,9 @@ Nếu tắt terrain server hoặc URL sai, FE thử Esri; nếu Esri cũng lỗi
 | `Output already exists` | Dùng lại bộ hiện có hoặc chọn thư mục phiên bản mới |
 | `layer.json` trả 404 | Kiểm tra `data/terrain/dem/layer.json` tồn tại và root server là `data/terrain` |
 | Có metadata nhưng tile 404 | Kiểm tra đã chép đủ toàn bộ bộ tiles, gồm cả hai root tile |
+| Tile đôi lúc bị từ chối kết nối khi kéo ra xa | Dùng bản terrain server mới và restart cổng 8001; kiểm tra không chạy nhiều tiến trình trùng dịch vụ. Bản mới tăng hàng chờ kết nối để nhận các đợt request tile |
 | Vẫn hiện Esri | Kiểm tra server 8001, `.env.local`, rồi restart FE |
 | WebGL bị gián đoạn | Dùng chế độ nhẹ; khi đó cao độ bị tắt. Xem [kiểm tra render FE](../frontend/README.md#regression-checks) |
+| Nghiêng camera báo `eastIndicesNorthToSouth` / `northIndicesWestToEast` hoặc tên cạnh tương tự | FE đã có bản vá lỗi inverse clipping của Cesium. Dừng FE, chạy lại `npm run dev -- --force` trong `frontend/`, rồi **Ctrl+Shift+R**. Xem [kiểm thử nghiêng terrain](../frontend/README.md#regression-checks). Không cần tạo lại terrain hay import lại DEM |
 
 Định dạng được mô tả trong [đặc tả quantized-mesh của Cesium](https://github.com/CesiumGS/quantized-mesh).

@@ -83,6 +83,9 @@ class TerrainRequestHandler(BaseHTTPRequestHandler):
 
 
 class TerrainHTTPServer(ThreadingHTTPServer):
+    # Whole-region terrain refinement can queue requests faster than the accept loop runs.
+    request_queue_size = 64
+
     def __init__(
         self,
         server_address: tuple[str, int],

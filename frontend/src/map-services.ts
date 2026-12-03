@@ -1,10 +1,26 @@
 import * as Cesium from "cesium";
 
 export type TerrainSource = "local" | "esri" | "ellipsoid";
-export type MapErrorSource = "webgl" | "terrain" | "basemap" | "boundaries" | "wms";
+export type MapErrorSource = "webgl" | "terrain" | "basemap" | "boundaries" | "wms" | "block" | "lithology" | "satellite";
 
 const publicTerrainUrl =
   "https://elevation3d.arcgis.com/arcgis/rest/services/WorldElevation3D/Terrain3D/ImageServer";
+
+export const satelliteImageryUrl = "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer";
+
+export async function loadSatelliteImagery(onTileSuccess?: () => void) {
+  // The ArcGIS provider reads the service's current source credits from its metadata.
+  const provider = await Cesium.ArcGisMapServerImageryProvider.fromUrl(satelliteImageryUrl, { enablePickFeatures: false });
+  if (onTileSuccess) {
+    const requestImage = provider.requestImage;
+    provider.requestImage = (...args: Parameters<typeof requestImage>) => {
+      const request = requestImage.apply(provider, args);
+      // Preserve undefined when Cesium throttles; successful later tiles can clear transient errors.
+      return request?.then(image => { onTileSuccess(); return image; });
+    };
+  }
+  return provider;
+}
 
 export function renderMapFrame(viewer: Cesium.Viewer, gl: WebGLRenderingContext | WebGL2RenderingContext) {
   const { clientWidth: width, clientHeight: height } = viewer.canvas;
@@ -48,7 +64,7 @@ export async function loadTerrain(localUrl: string): Promise<{
       const resource = new Cesium.Resource({ url: localUrl });
       resource.appendForwardSlash();
       await Cesium.Resource.fetchJson({ url: resource.getDerivedResource({ url: "layer.json" }).url });
-      return { provider: await Cesium.CesiumTerrainProvider.fromUrl(localUrl), source: "local" };
+      return { provider: await Cesium.CesiumTerrainProvider.fromUrl(localUrl, { requestVertexNormals: true }), source: "local" };
     } catch {
       // A stopped local tile server should not prevent loading public elevation.
     }

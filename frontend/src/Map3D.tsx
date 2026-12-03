@@ -2,8 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import * as Cesium from "cesium";
 
 import { CESIUM_TERRAIN_URL, GEOSERVER_WMS_URL } from "./config";
-import { createMapWithinBudget, loadTerrain, pickMapLocation, recoverMapOnce, renderMapFrame, updateSelectedLocation, type MapErrorSource, type TerrainSource } from "./map-services";
-import type { ProvinceCollection } from "./types";
+import { createMapWithinBudget, loadTerrain, loadSatelliteImagery, pickMapLocation, recoverMapOnce, renderMapFrame, updateSelectedLocation, type MapErrorSource, type TerrainSource } from "./map-services";
+import type { ProvinceCollection, LithologyCollection } from "./types";
+import { getStudyOutline } from "./api";
+import { defaultTerrainDisplay, terrainMaterial, configureTerrainRendering, lithologyStyle, type TerrainDisplay } from "./terrain-display";
+import { sampleBlockBoundary, createTerrainBlock } from "./terrain-block";
 
 export interface MapLocation {
   longitude: number;
@@ -15,12 +18,12 @@ interface Map3DProps {
   selectedProvince: string;
   selectedLocation: MapLocation | null;
   activeWmsLayer: string;
+  display?: TerrainDisplay;
+  lithology?: LithologyCollection | null;
   onLocationPick: (location: MapLocation) => void;
   onTerrainStatus: (status: "loading" | "ready" | "fallback", source?: TerrainSource) => void;
   onMapError: (message: string, source?: MapErrorSource) => void;
 }
-
-const terrainExaggeration = 2.5;
 
 function collectPositions(value: unknown, positions: Array<[number, number]>): void {
   if (!Array.isArray(value)) return;
@@ -83,6 +86,7 @@ function flyToProvince(
   viewer: Cesium.Viewer,
   boundaries: ProvinceCollection,
   province: string | null,
+  pitchDegrees = -75,
 ): void {
   const positions: Array<[number, number]> = [];
   for (const feature of boundaries.features) {
@@ -92,37 +96,9 @@ function flyToProvince(
   }
   if (!positions.length) return;
 
-  const longitudes = positions.map((position) => position[0]!);
-  const latitudes = positions.map((position) => position[1]!);
-  const west = Math.min(...longitudes);
-  const east = Math.max(...longitudes);
-  const south = Math.min(...latitudes);
-  const north = Math.max(...latitudes);
-  const centerLongitude = (west + east) / 2;
-  const centerLatitude = (south + north) / 2;
-  const latitudeSpan = (north - south) * 111_000;
-  const longitudeSpan =
-    (east - west) *
-    111_000 *
-    Math.cos(Cesium.Math.toRadians(centerLatitude));
-  const altitude = Math.max(100_000, Math.max(latitudeSpan, longitudeSpan));
-  const pitch = Cesium.Math.toRadians(-75);
-  const cameraLatitude =
-    centerLatitude -
-    altitude / Math.tan(Math.abs(pitch)) / 111_000;
-
-  viewer.camera.setView({
-    destination: Cesium.Cartesian3.fromDegrees(
-      centerLongitude,
-      cameraLatitude,
-      altitude,
-    ),
-    orientation: {
-      heading: 0,
-      pitch,
-      roll: 0,
-    },
-  });
+  const sphere = Cesium.BoundingSphere.fromPoints(positions.map(([longitude, latitude]) => Cesium.Cartesian3.fromDegrees(longitude, latitude, 1000)));
+  viewer.camera.viewBoundingSphere(sphere, new Cesium.HeadingPitchRange(0, Cesium.Math.toRadians(pitchDegrees), Math.max(100000, sphere.radius * 3)));
+  viewer.camera.lookAtTransform(Cesium.Matrix4.IDENTITY);
   viewer.scene.requestRender();
 }
 
@@ -134,9 +110,21 @@ export function Map3D({
   onLocationPick,
   onTerrainStatus,
   onMapError,
+  display = defaultTerrainDisplay,
+  lithology,
 }: Map3DProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<Cesium.Viewer | null>(null);
+  const osmRef = useRef<Cesium.ImageryLayer | null>(null);
+  const [outline, setOutline] = useState<ProvinceCollection | null>(null);
+  const [loadedTerrain, setLoadedTerrain] = useState<Cesium.TerrainProvider | null>(null);
+  const [blockSamples, setBlockSamples] = useState<{
+    outline: ProvinceCollection; provider: Cesium.TerrainProvider;
+    polygons: Awaited<ReturnType<typeof sampleBlockBoundary>>;
+  } | null>(null);
+  const [blockLoading, setBlockLoading] = useState(false);
+  const [satelliteStatus, setSatelliteStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [terrainPending, setTerrainPending] = useState(0);
   const [contextVersion, setContextVersion] = useState(0);
   const [graphicsStatus, setGraphicsStatus] = useState<"ready" | "lost" | "error">("ready");
   const [lightMode, setLightMode] = useState(false);
@@ -186,6 +174,9 @@ export function Map3D({
       return;
     }
     viewerRef.current = viewer;
+    setLoadedTerrain(null);
+    setTerrainPending(0);
+    const removeTileProgress = viewer.scene.globe.tileLoadProgressEvent.addEventListener((count: number) => setTerrainPending(count));
     setGraphicsStatus("ready");
     onMapErrorRef.current("", "webgl");
     onMapErrorRef.current("", "basemap");
@@ -249,10 +240,8 @@ export function Map3D({
     frameId = requestAnimationFrame(renderFrame);
     viewer.scene.highDynamicRange = false;
     viewer.scene.postProcessStages.fxaa.enabled = false;
-    viewer.scene.globe.maximumScreenSpaceError = 4;
     viewer.scene.globe.tileCacheSize = 40;
-    viewer.scene.globe.enableLighting = true;
-    viewer.scene.verticalExaggeration = terrainExaggeration;
+    viewer.scene.verticalExaggeration = defaultTerrainDisplay.exaggeration;
     viewer.scene.skyBox = undefined;
     viewer.scene.skyAtmosphere = undefined;
     viewer.scene.backgroundColor = Cesium.Color.fromCssColorString("#e8eee8");
@@ -271,7 +260,7 @@ export function Map3D({
     osmProvider.errorEvent.addEventListener((error) => {
       if (active) onMapErrorRef.current(`Không tải được nền bản đồ: ${error.message}`, "basemap");
     });
-    viewer.imageryLayers.addImageryProvider(osmProvider);
+    osmRef.current = viewer.imageryLayers.addImageryProvider(osmProvider);
 
     onMapErrorRef.current("", "terrain");
     const terrain = lightMode
@@ -281,6 +270,7 @@ export function Map3D({
       .then(({ provider, source }) => {
         if (!active) return;
         viewer.terrainProvider = provider;
+        setLoadedTerrain(source === "ellipsoid" ? null : provider);
         viewer.scene.globe.depthTestAgainstTerrain = source !== "ellipsoid";
         viewer.scene.requestRender();
         onTerrainStatusRef.current(source === "ellipsoid" ? "fallback" : "ready", source);
@@ -304,14 +294,28 @@ export function Map3D({
       active = false;
       clearTimeout(recoveryTimer);
       cancelAnimationFrame(frameId);
+      removeTileProgress();
       removeRenderError();
       canvas.removeEventListener("webglcontextlost", onContextLost);
       canvas.removeEventListener("webglcontextrestored", onContextRestored);
       clickHandler.destroy();
       viewer.destroy();
       viewerRef.current = null;
+      osmRef.current = null;
     };
   }, [contextVersion, lightMode]);
+
+  useEffect(() => {
+    if (!boundaries || lightMode) return;
+    let active = true;
+    setOutline(null);
+    void getStudyOutline().then(collection => {
+      if (active) setOutline(collection);
+    }).catch((error: unknown) => {
+      if (active) onMapErrorRef.current(`Không tải được đường bao đế: ${error instanceof Error ? error.message : String(error)}`, "block");
+    });
+    return () => { active = false; };
+  }, [boundaries, lightMode]);
 
   useEffect(() => {
     const viewer = viewerRef.current;
@@ -320,8 +324,11 @@ export function Map3D({
     if (lightMode) return;
 
     try {
+      const polygons = clippingPolygons(outline?.features.length ? outline : boundaries);
+      // Bound quadtree traversal as well as clipping pixels, especially in regional detail mode.
+      viewer.scene.globe.cartographicLimitRectangle = Cesium.Rectangle.fromCartesianArray(polygons.flatMap(polygon => polygon.positions));
       viewer.scene.globe.clippingPolygons = new Cesium.ClippingPolygonCollection({
-        polygons: clippingPolygons(boundaries),
+        polygons,
         inverse: true,
       });
       viewer.scene.requestRender();
@@ -331,7 +338,149 @@ export function Map3D({
         "boundaries",
       );
     }
-  }, [boundaries, contextVersion, lightMode]);
+    return () => {
+      if (!viewer.isDestroyed()) {
+        const clipping = viewer.scene.globe.clippingPolygons;
+        if (clipping) clipping.enabled = false;
+        viewer.scene.globe.cartographicLimitRectangle = Cesium.Rectangle.MAX_VALUE;
+        viewer.scene.requestRender();
+      }
+    };
+  }, [boundaries, outline, contextVersion, lightMode]);
+
+  useEffect(() => {
+    const viewer = viewerRef.current;
+    if (viewer) configureTerrainRendering(viewer.scene, display, lightMode);
+  }, [display.quality, display.reliefLighting, display.mode, contextVersion, lightMode]);
+
+  useEffect(() => {
+    const viewer = viewerRef.current;
+    onMapErrorRef.current("", "satellite");
+    if (!viewer || display.mode !== "satellite") return;
+    let active = true;
+    let removeTileError: (() => void) | undefined;
+    setSatelliteStatus("loading");
+    const layer = Cesium.ImageryLayer.fromProviderAsync(loadSatelliteImagery(() => {
+      if (!active) return;
+      setSatelliteStatus("ready");
+      onMapErrorRef.current("", "satellite");
+    }));
+    const fail = () => {
+      if (!active) return;
+      setSatelliteStatus("error");
+      onMapErrorRef.current("Không tải được ảnh vệ tinh Esri. Kiểm tra Internet hoặc chọn lại chế độ để thử lại.", "satellite");
+      viewer.scene.requestRender();
+    };
+    const removeError = layer.errorEvent.addEventListener(fail);
+    const removeReady = layer.readyEvent.addEventListener((provider: Cesium.ImageryProvider) => {
+      if (!active) return;
+      removeTileError = provider.errorEvent.addEventListener(fail);
+      setSatelliteStatus("ready");
+      viewer.scene.requestRender();
+    });
+    // Insert below WMS overlays and let the provider supply its source attribution.
+    viewer.imageryLayers.add(layer, 0);
+    viewer.scene.requestRender();
+    return () => {
+      active = false;
+      removeReady(); removeError(); removeTileError?.();
+      if (!viewer.isDestroyed()) {
+        viewer.imageryLayers.remove(layer, true);
+        viewer.scene.requestRender();
+      }
+    };
+  }, [display.mode, contextVersion, lightMode]);
+
+  useEffect(() => {
+    const viewer = viewerRef.current;
+    if (!viewer) return;
+    if (osmRef.current) osmRef.current.show = display.mode === "osm";
+    const material = terrainMaterial({ ...display, exaggeration: lightMode ? 1 : display.exaggeration });
+    viewer.scene.globe.material = material;
+    viewer.scene.requestRender();
+    return () => {
+      if (!viewer.isDestroyed()) viewer.scene.globe.material = undefined;
+      if (material && !material.isDestroyed()) material.destroy();
+    };
+  }, [display.mode, display.palette, display.surfaceColor, display.contours, display.contourSpacing, display.exaggeration, contextVersion, lightMode]);
+
+  useEffect(() => {
+    const viewer = viewerRef.current;
+    if (!viewer) return;
+    viewer.scene.verticalExaggeration = lightMode ? 1 : display.exaggeration;
+    viewer.scene.requestRender();
+  }, [display.exaggeration, contextVersion, lightMode]);
+
+  useEffect(() => {
+    onMapErrorRef.current("", "block");
+    if (!outline || !loadedTerrain || lightMode || !display.showBase) { setBlockLoading(false); return; }
+    if (blockSamples?.outline === outline && blockSamples.provider === loadedTerrain) return;
+    let active = true;
+    const controller = new AbortController();
+    setBlockLoading(true);
+    void sampleBlockBoundary(outline, loadedTerrain, controller.signal).then(polygons => {
+      if (active) { setBlockSamples({ outline, provider: loadedTerrain, polygons }); setBlockLoading(false); }
+    }).catch((error: unknown) => {
+      if (active) {
+        setBlockLoading(false);
+        onMapErrorRef.current(`Chưa tạo được đế địa hình: ${error instanceof Error ? error.message : String(error)}`, "block");
+      }
+    });
+    return () => { active = false; controller.abort(); };
+  }, [outline, loadedTerrain, display.showBase, lightMode, blockSamples]);
+
+  useEffect(() => {
+    const viewer = viewerRef.current;
+    if (!viewer || !display.showBase || lightMode || viewer.terrainProvider !== loadedTerrain || blockSamples?.provider !== loadedTerrain || blockSamples?.outline !== outline || !blockSamples) return;
+    const block = createTerrainBlock(viewer, blockSamples.polygons, display.exaggeration, display.baseColor);
+    let active = true;
+    void viewer.dataSources.add(block.source).then(() => {
+      if (!active && !viewer.isDestroyed()) void viewer.dataSources.remove(block.source, true);
+    });
+    // The closed plinth replaces exposed skirts; restore them when the plinth is hidden.
+    viewer.scene.globe.showSkirts = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const scheduleRefresh = () => { clearTimeout(timer); timer = setTimeout(block.refresh, 300); };
+    const removeMove = viewer.camera.moveEnd.addEventListener(scheduleRefresh);
+    const removeLoad = viewer.scene.globe.tileLoadProgressEvent.addEventListener(scheduleRefresh);
+    const removeFirstRender = viewer.scene.postRender.addEventListener(() => { removeFirstRender(); scheduleRefresh(); });
+    viewer.scene.requestRender();
+    return () => {
+      active = false;
+      clearTimeout(timer); removeMove(); removeLoad(); removeFirstRender();
+      if (!viewer.isDestroyed()) {
+        viewer.scene.globe.showSkirts = true;
+        void viewer.dataSources.remove(block.source, true);
+        viewer.scene.requestRender();
+      }
+    };
+  }, [blockSamples, loadedTerrain, outline, display.showBase, display.exaggeration, display.baseColor, contextVersion, lightMode]);
+
+  useEffect(() => {
+    const viewer = viewerRef.current;
+    onMapErrorRef.current("", "lithology");
+    if (!viewer || display.mode !== "geology" || !lithology) return;
+    let active = true;
+    let source: Cesium.GeoJsonDataSource | undefined;
+    void Cesium.GeoJsonDataSource.load(lithology, { clampToGround: true, stroke: Cesium.Color.TRANSPARENT, strokeWidth: 0 }).then(data => {
+      if (!active) { data.entities.removeAll(); return; }
+      source = data;
+      for (const entity of data.entities.values) {
+        if (entity.polygon) {
+          const properties = entity.properties?.getValue(Cesium.JulianDate.now());
+          entity.polygon.material = new Cesium.ColorMaterialProperty(Cesium.Color.fromCssColorString(lithologyStyle(properties).color).withAlpha(0.88));
+          entity.polygon.outline = new Cesium.ConstantProperty(false);
+        }
+      }
+      void viewer.dataSources.add(data).then(() => {
+        if (!active && !viewer.isDestroyed()) void viewer.dataSources.remove(data, true);
+      });
+      viewer.scene.requestRender();
+    }).catch((error: unknown) => {
+      if (active) onMapErrorRef.current(`Không vẽ được địa chất: ${error instanceof Error ? error.message : String(error)}`, "lithology");
+    });
+    return () => { active = false; if (source && !viewer.isDestroyed()) void viewer.dataSources.remove(source, true); };
+  }, [display.mode, lithology, contextVersion, lightMode]);
 
   useEffect(() => {
     const viewer = viewerRef.current;
@@ -343,11 +492,13 @@ export function Map3D({
       clampToGround: true,
       stroke: Cesium.Color.fromCssColorString("#80a99a"),
       strokeWidth: 2,
-      fill: Cesium.Color.fromCssColorString("#64a98a").withAlpha(0.13),
+      fill: Cesium.Color.TRANSPARENT,
     }).then((dataSource) => {
       if (!active) return;
       source = dataSource;
-      void viewer.dataSources.add(dataSource);
+      void viewer.dataSources.add(dataSource).then(() => {
+        if (!active && !viewer.isDestroyed()) void viewer.dataSources.remove(dataSource, true);
+      });
       viewer.scene.requestRender();
     }).catch((error: unknown) => {
       if (active) {
@@ -399,12 +550,13 @@ export function Map3D({
       return;
     }
     imagery.alpha = 0.72;
+    imagery.show = display.mode === "osm" || display.mode === "satellite";
     return () => {
       active = false;
       removeErrorListener?.();
       if (!viewer.isDestroyed()) viewer.imageryLayers.remove(imagery, true);
     };
-  }, [activeWmsLayer, contextVersion, lightMode]);
+  }, [activeWmsLayer, display.mode, contextVersion, lightMode]);
 
   useEffect(() => {
     const viewer = viewerRef.current;
@@ -414,6 +566,14 @@ export function Map3D({
 
   return <>
     <div className="map-canvas" ref={containerRef} aria-label="Bản đồ địa hình 3D" />
+    {terrainPending > 0 && <div className="map-terrain-progress" role="status">Đang tải {display.quality === "detail" && !lightMode ? "chi tiết " : ""}địa hình… ({terrainPending})</div>}
+    {display.mode === "satellite" && <div className="map-imagery-status" role="status">{satelliteStatus === "loading" ? "Đang tải nguồn ảnh vệ tinh…" : satelliteStatus === "error" ? "Ảnh vệ tinh đang gặp lỗi tải" : "Ảnh vệ tinh Esri · ảnh ghép theo đợt chụp"}</div>}
+    <div className="map-view-actions">
+      <button type="button" onClick={() => { if (viewerRef.current && boundaries) flyToProvince(viewerRef.current, boundaries, null, -35); }}>Toàn vùng</button>
+      <button type="button" onClick={() => { if (viewerRef.current && boundaries) flyToProvince(viewerRef.current, boundaries, selectedProvince || null, -25); }}>Xem nghiêng</button>
+      <button type="button" onClick={() => { if (viewerRef.current && boundaries) flyToProvince(viewerRef.current, boundaries, selectedProvince || null, -90); }}>Nhìn từ trên</button>
+    </div>
+    {display.showBase && <div className="block-note" role="status">{lightMode || !loadedTerrain ? "Đế tạm tắt khi chưa có cao độ" : blockLoading ? "Đang dựng đế địa hình…" : blockSamples?.outline === outline && blockSamples?.provider === loadedTerrain ? "Đế minh họa · không biểu diễn địa tầng" : "Chưa có đế địa hình"}</div>}
     {(graphicsStatus !== "ready" || lightMode) && <div className="map-recovery" role="status">
       <span>{graphicsStatus !== "ready" ? "Bản đồ bị gián đoạn đồ họa." : "Đang dùng chế độ nhẹ, tạm tắt cao độ. Vẫn có thể chọn điểm và dự đoán."}</span>
       <button type="button" onClick={() => {

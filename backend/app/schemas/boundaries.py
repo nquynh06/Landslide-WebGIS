@@ -17,3 +17,15 @@ class ProvinceFeature(BaseModel):
 class ProvinceFeatureCollection(BaseModel):
     type: Literal["FeatureCollection"]
     features: list[ProvinceFeature]
+
+
+class LithologyFeature(BaseModel):
+    type: Literal["Feature"]
+    id: str
+    geometry: dict[str, Any]
+    properties: dict[str, str | int | None]
+
+
+class LithologyFeatureCollection(BaseModel):
+    type: Literal["FeatureCollection"]
+    features: list[LithologyFeature]

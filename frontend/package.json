@@ -4,14 +4,17 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "postinstall": "node scripts/patch-cesium-terrain.mjs",
+    "predev": "node scripts/patch-cesium-terrain.mjs",
     "dev": "vite --host 127.0.0.1",
+    "prebuild": "node scripts/patch-cesium-terrain.mjs",
     "build": "tsc -b && vite build",
     "preview": "vite preview --host 127.0.0.1",
     "typecheck": "tsc -b",
     "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
-    "cesium": "^1.148.0",
+    "cesium": "1.148.0",
     "lucide-react": "^0.468.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"

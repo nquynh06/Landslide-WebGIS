@@ -3,6 +3,8 @@ from contextlib import closing
 from http.client import HTTPConnection
 import json
 from threading import Thread
+from concurrent.futures import ThreadPoolExecutor
+import socket
 
 import pytest
 
@@ -73,3 +75,27 @@ def test_rejects_traversal_and_does_not_allow_other_origins(terrain_http):
     assert request("/tilesets/%2e%2e/layer.json")[0] == 404
     _, headers, _ = request("/tilesets/dem/layer.json", origin="http://untrusted.example")
     assert "Access-Control-Allow-Origin" not in headers
+
+
+def test_accepts_a_burst_while_the_render_clients_are_waiting_for_tiles(tmp_path):
+    # Hold off accepting to reproduce the connection backlog during a whole-region load.
+    server = TerrainHTTPServer(("127.0.0.1", 0), tmp_path, set())
+    def connect(_):
+        client = socket.socket()
+        client.settimeout(0.4)
+        try:
+            client.connect(server.server_address)
+            return client
+        except OSError:
+            client.close()
+            return None
+    clients = []
+    try:
+        with ThreadPoolExecutor(max_workers=16) as pool:
+            clients = list(pool.map(connect, range(16)))
+        assert all(clients), "Terrain server refused pending tile connections during a burst"
+    finally:
+        for client in clients:
+            if client is not None:
+                client.close()
+        server.server_close()
