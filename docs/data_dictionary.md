@@ -4,7 +4,7 @@
 
 This document describes the geographic and environmental datasets used in the Landslide-WebGIS project.
 
-The datasets are used for GIS preprocessing, landslide susceptibility analysis, spatial visualization, and rainfall-based warning support.
+The current prediction uses the fixed-5-km model's GIS feature schema. Rainfall and historical-event datasets are retained as future integration/validation placeholders and do not affect current predictions.
 
 ## 2. Spatial Reference Configuration
 
@@ -115,7 +115,7 @@ All selected soil layers are standardized to:
 - Data type: Float32.
 - NoData: -9999.
 
-The final set of soil variables used in susceptibility scoring will be selected based on scientific relevance and potential correlation between variables.
+The current model's exact soil inputs are defined by its research feature schema; this inventory is not a rubric or a set of weighted-overlay scores.
 
 ### 3.6. Transportation Data
 
@@ -174,9 +174,9 @@ The final set of soil variables used in susceptibility scoring will be selected 
 | Storage | PostgreSQL |
 | Temporal Information | Observation or forecast timestamp |
 | Spatial Information | Coordinates or weather location |
-| Usage | Dynamic rainfall-based warning |
+| Usage | Future rainfall integration; not currently used by the model or an operational warning engine |
 
-Rainfall records must retain their source, location, timestamp, unit, and data type.
+When rainfall integration is implemented, records must retain their source, location, timestamp, unit, and data type.
 
 ### 3.9. Historical Landslide Events
 
@@ -187,14 +187,14 @@ Rainfall records must retain their source, location, timestamp, unit, and data t
 | Format | Vector / CSV |
 | Geometry | Point or Polygon |
 | Temporal Information | Event date |
-| Usage | Map visualization and susceptibility validation |
+| Usage | Future map visualization/validation; no operational event dataset is currently configured |
 
-The availability and quality of historical event data must be documented before using it for validation.
+The availability and quality of historical event data must be documented before using it for validation. Event history is not a current model input.
 
 ## 4. Common Data Quality Requirements
 
 - All analysis rasters must use the same CRS.
-- All weighted overlay rasters must share the same grid alignment.
+- GIS raster inputs used together must follow the alignment requirements of their processing/model workflow.
 - Raster NoData values must be handled consistently.
 - Vector geometry validity should be checked.
 - Units and scale factors must be documented.

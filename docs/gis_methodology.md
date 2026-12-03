@@ -1,10 +1,12 @@
-# Phương pháp GIS và Rubric - bản nháp ngày 30/11/2026
+# GIS và model sạt lở — kiểm kê dữ liệu, rubric đã ngừng sử dụng
+
+> **Trạng thái hiện tại:** Rubric, bảng điểm/trọng số và weighted overlay không còn là phương pháp của đồ án. Không dùng các lớp điểm/ngưỡng trong bản ghi lịch sử bên dưới để tạo kết quả. Luồng hiện hành là model vùng cố định 5 km với 47 đặc trưng GIS; xem [quy trình model](ml_training_workflow.md). Nội dung cũ bên dưới chỉ lưu lại kiểm kê và khảo sát dữ liệu ngày 30/11/2026.
 
 ## Phạm vi đã thực hiện
 
 Theo yêu cầu sử dụng toàn bộ dữ liệu hiện có, đã phân tích đủ 12 raster và 3 vector trong `QGIS/ie402`, đồng thời ghi nhận bộ 374 địa điểm sạt lở, TIFF mưa và project `QGIS/tesst2.qgz` hiện tại. Các đường dẫn này tương đối từ thư mục môn học, phía trên repo.
 
-Kết quả và căn cứ: [Rubric nháp](rubric_and_weights.md), [nguồn địa hình/khoảng cách/mưa](research/2026-11-30-rubric-primary-sources.md), [nguồn đất/địa chất/lớp phủ](research/2026-11-30-soil-geology-landcover-sources.md). Đây là phân tích và bản nháp phương pháp; chưa tạo raster điểm hoặc LSI chính thức.
+Ghi chú nguồn lịch sử: [địa hình/khoảng cách/mưa](research/2026-11-30-rubric-primary-sources.md), [đất/địa chất/lớp phủ](research/2026-11-30-soil-geology-landcover-sources.md). Các ghi chú này chỉ lưu căn cứ khảo sát; không phải phương pháp dự đoán hiện hành và chưa tạo raster điểm hoặc LSI chính thức.
 
 ## Quy trình đã chạy
 
@@ -16,19 +18,13 @@ Kết quả và căn cứ: [Rubric nháp](rubric_and_weights.md), [nguồn đị
 6. Tính Pearson mô tả của 10 biến liên tục trên 619.828 ô cùng hợp lệ; không tính tương quan số học từ ID GLiM/WorldCover và không dùng kết quả này như kiểm định nhân quả/độc lập.
 7. Đếm pixel trong 25 lớp địa hình/khoảng cách ứng viên, kiểm tra tính bao phủ và ngưỡng nửa kín. Tách mốc tham khảo tài liệu, cách điều chỉnh dự án và điểm kịch bản; chưa dùng chúng làm raster điểm chính thức.
 
-## Tái lập
+## Khả năng tái lập của khảo sát lịch sử
 
-Chạy từ thư mục môn học bằng môi trường Python của QGIS:
+Các số liệu kiểm kê trong tài liệu này là kết quả khảo sát ngày 30/11/2026. Bộ dữ liệu đầu vào và các sản phẩm đầu ra được lưu ngoài repository; script dùng cho lần kiểm kê đó đã được gỡ. Vì vậy, checkout hiện tại không thể chạy lại chính xác khảo sát này.
 
-```text
-python-qgis.bat Landslide-WebGIS/qgis/processing/analyze_rubric_inputs.py
-```
+## Khuyến nghị trong bản nháp cũ
 
-Kết quả: `outputs/20261130-landslide-rubric/input_analysis.json`, `province_statistics.csv`, `soil_descriptive_quantiles.csv`. Môi trường đã chạy: GDAL 3.13.3, Python 3.12.15, NumPy 2.4.6. Checksum đầu vào được lưu trong JSON.
-
-Thư mục đầu ra còn chứa `draft_rules.json`, `all_data_roles.csv`, `draft_rubric_classes.csv`, workbook 12 sheet và báo cáo PDF. Các script trong `_build` tái lập bảng lớp và sản phẩm từ kết quả phân tích; đây là dữ liệu khảo sát cố định, không tự cập nhật khi sửa khoảng lớp trong Excel. Muốn đổi ngưỡng phải sửa cấu hình, chạy lại bước đếm và dựng sản phẩm.
-
-## Nguyên tắc cho bước tiếp theo
+Các ý dưới đây thuộc đề xuất Rubric/Weighted Overlay trước đây, chỉ được giữ để tham khảo lịch sử; không phải yêu cầu triển khai hiện hành.
 
 - Giữ project QGIS hiện tại. Chỉ cập nhật đường dẫn lớp nếu cần, không yêu cầu tạo project khác hoặc xử lý lại toàn bộ dữ liệu đã bàn giao.
 - Giữ đủ sáu thuộc tính đất; clay/sand/silt nằm trong cùng khối texture, cùng SOC/BDOD/CFVO dùng một ngân sách trọng số nhóm đất. Không cộng sáu trọng số đầy đủ như sáu nguồn bằng chứng độc lập.

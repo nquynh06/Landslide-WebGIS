@@ -1,0 +1,19 @@
+from typing import Any, Literal
+
+from pydantic import BaseModel
+
+
+class ProvinceProperties(BaseModel):
+    province: str
+
+
+class ProvinceFeature(BaseModel):
+    type: Literal["Feature"]
+    id: str
+    geometry: dict[str, Any]
+    properties: ProvinceProperties
+
+
+class ProvinceFeatureCollection(BaseModel):
+    type: Literal["FeatureCollection"]
+    features: list[ProvinceFeature]

@@ -1,5 +1,7 @@
 # GIS–Backend Integration Contract — Landslide-WebGIS
 
+> Current integration uses PostGIS boundaries and raster inputs, FastAPI feature extraction, and GeoServer WMS. The fixed-5-km model is not yet connected for scoring. Rainfall, event history, alerts, and the old rubric/weighted-overlay handover are not prediction inputs.
+
 ## 1. Purpose
 
 This document defines how GIS outputs are delivered from the QGIS workflow to the backend development team.
@@ -21,9 +23,7 @@ Responsible for:
 - Clipping data to the study area.
 - Reprojecting and aligning raster datasets.
 - Deriving slope and distance layers.
-- Creating factor classification and scoring outputs.
-- Performing weighted overlay.
-- Exporting final susceptibility maps.
+- Providing aligned raster/vector inputs and importing the 12 analysis rasters into PostGIS Raster.
 - Providing metadata and source documentation.
 - Identifying which outputs are final and which are intermediate.
 
@@ -33,8 +33,8 @@ Responsible for:
 - Creating PostgreSQL/PostGIS database structures.
 - Managing GIS layer metadata.
 - Importing required vector datasets into PostGIS.
-- Registering raster file paths and metadata.
-- Configuring access to raster/map services.
+- Verifying that PostGIS contains all runtime raster inputs.
+- Exposing feature extraction through the API; keeping scoring disabled until source provenance can be validated.
 - Building APIs to expose GIS metadata and spatial information.
 - Integrating rainfall records and warning logic after requirements are finalized.
 
@@ -54,7 +54,7 @@ The main GIS analysis CRS is:
 
 Vector data received from external sources may use another CRS. The actual CRS must be recorded and transformed where necessary.
 
-The final susceptibility map and its input factor rasters must use the agreed analysis grid.
+The GIS inputs used by the current model must satisfy the schema and alignment requirements in the research feature-extraction pipeline. Do not infer a current weighted-overlay scoring workflow from the raster grid requirements below.
 
 ## 4. Raster Integration Requirements
 
@@ -74,9 +74,15 @@ Every final raster delivered to the backend team must have:
 - Relative file path.
 - Unit and interpretation of pixel values.
 
+The GeoTIFFs remain source/exchange files. Runtime feature extraction reads database-stored rasters from `raster_data`, not local TIFF paths. The database must have the `postgis_raster` extension and these 12 single-band tables, all EPSG:32648, 250 m, in the same grid and stored in-database:
+
+`elevation`, `slope`, `distance_roads`, `distance_rivers`, `clay`, `sand`, `silt`, `soc`, `bdod`, `cfvo`, `lithology`, `landcover`.
+
+The AOI is `public.study_area_4_provinces`. Backend readiness checks the extension, table metadata, alignment, in-database bands, and AOI table before feature extraction.
+
 ### 4.1 Raster Grid Alignment
 
-Factor rasters used in weighted overlay must have compatible:
+Raster inputs used together by the GIS feature-extraction workflow must have compatible:
 - CRS.
 - Pixel size.
 - Extent.
@@ -130,40 +136,19 @@ Required vectors may include:
 
 Not every source vector must be imported into PostGIS. Import only datasets needed for application queries, spatial filtering or display through the selected architecture.
 
-## 6. Susceptibility Map Handover
+## 6. Model Runtime Handover
 
-The GIS developer must provide the following information when delivering a susceptibility map:
+`POST /api/v1/predictions/features` extracts the fixed-5-km, 47-feature vector directly from the PostGIS raster tables when coverage is at least 90%. It can be used to verify database access independently of model training. The score endpoint remains unavailable because there is no trained model and no adapter to validate that the PostGIS raster fingerprint matches model provenance. Do not configure local raster paths or bypass this validation.
 
-| Field | Description |
-|---|---|
-| Map name | Human-readable map name |
-| Version | Map version |
-| Raster path | Final GeoTIFF path |
-| CRS | Coordinate reference system |
-| Resolution | Pixel size |
-| Method | Weighted Overlay or finalized method |
-| Score range | Actual minimum and maximum score |
-| Class legend | Final class names and boundaries |
-| Factor list | Factors included in the analysis |
-| Weights | Final factor weights |
-| NoData | NoData value |
-| Generated date | Date of generation |
-| Limitations | Known data and methodological limitations |
-
-The class boundaries and labels must be taken from the finalized GIS methodology. Backend developers must not invent or reinterpret them.
-
-The database stores map metadata and file references. The raster pixels remain in the external GeoTIFF file.
+When scoring is enabled in the future, the score will represent relative susceptibility for the fixed 5 km region, not a calibrated probability or an official warning. Rainfall, historical events, and the selected date are not model inputs.
 
 ## 7. Map Serving Contract
 
-The map-serving implementation is not yet finalized.
-
-Candidate architecture:
-- GeoServer or another compatible map service publishes raster and vector layers.
-- FastAPI manages application logic, metadata and warning information.
-- React and Leaflet consume map-service URLs and backend APIs.
-
-The team must choose and document the map service before implementing production map URLs.
+Current development architecture:
+- GeoServer publishes raster/vector layers using WMS.
+- FastAPI returns dissolved province boundaries as GeoJSON and reads 47 raster-derived features from PostGIS.
+- React and CesiumJS consume the backend API and configured WMS layers.
+- CesiumJS uses a 3D terrain service and OpenStreetMap imagery; the frontend displays provider attribution.
 
 The backend should store or construct URLs from centralized configuration rather than hard-coding a developer's local address.
 
@@ -196,7 +181,7 @@ The backend developer uses this manifest to register GIS metadata. The manifest 
 
 ## 9. File Storage and Path Configuration
 
-Large raster files should be stored outside PostgreSQL.
+Original raster files may be retained outside PostgreSQL as source/provenance assets. The current backend runtime reads raster pixels from PostGIS Raster tables and must not depend on a developer's local filesystem.
 
 For development, the project may use a shared data directory:
 
@@ -210,15 +195,9 @@ Landslide-WebGIS/
 └── database/
 ```
 
-The actual directory structure must be agreed by the team.
+The source-file directory structure must be agreed by the team. Import required runtime rasters into `raster_data` using `raster2pgsql`; record the source filenames and checksums for future model-provenance validation.
 
-The backend should use configurable storage paths, for example:
-
-`GIS_DATA_ROOT`
-
-Do not hard-code absolute paths from an individual developer's computer.
-
-For deployment, the GIS data directory may be moved to a server volume or object storage. The database paths and map service configuration must then be updated accordingly.
+The API does not use a `GIS_DATA_ROOT` setting. For map display, GeoServer may publish its own configured data store; that is separate from the backend's database-based feature extraction.
 
 ## 10. Handover Checklist
 
@@ -237,10 +216,10 @@ For deployment, the GIS data directory may be moved to a server volume or object
 
 ### Backend Developer
 
-- [ ] Received files match the manifest.
-- [ ] File paths are configurable.
+- [ ] Imported raster tables match the documented source manifest.
+- [ ] Runtime raster bands are stored in PostGIS, not external file references.
 - [ ] Required vector layers are imported into PostGIS.
-- [ ] Raster metadata is registered.
+- [ ] Feature endpoint returns the expected 47 fields and enforces the common valid-cell mask/90% coverage.
 - [ ] Map service can access the final files.
 - [ ] API responses match `api_specification.md`.
 - [ ] Spatial queries are tested.
@@ -268,16 +247,18 @@ If the API contract or database structure changes:
 |---|---|
 | Main analysis CRS | EPSG:32648 |
 | Main raster resolution | 250 m |
-| Raster format | GeoTIFF |
-| Raster storage | External files |
+| Raster source format | GeoTIFF |
+| Runtime raster storage | PostGIS Raster, schema `raster_data` |
 | Vector database | PostGIS |
 | Backend framework | FastAPI |
-| Frontend map library | React + Leaflet |
-| Map service | TBD |
-| Rainfall API provider | TBD |
-| Rainfall warning thresholds | TBD |
-| Final susceptibility score range | TBD |
-| Final susceptibility class boundaries | TBD |
+| Frontend map library | React + CesiumJS |
+| Map service | GeoServer WMS (local development configuration) |
+| Prediction model | Not connected; scores remain unavailable pending training and PostGIS fingerprint validation |
+| Prediction radius | Fixed 5000 m |
+| Model features | 47 GIS summaries/fractions extracted by FastAPI from PostGIS rasters |
+| Rainfall API provider | TBD; no current live data |
+| Historical landslide data | Not loaded into the application database |
+| Warning thresholds | Not defined; no operational warning engine |
 | Final GIS output directory | To be agreed |
 
 Pending items must be resolved before production integration, but they do not block the initial database and backend foundation.

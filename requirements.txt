@@ -1,0 +1,4 @@
+# Python runtime dependencies for the FastAPI backend.
+# PostGIS Raster processing runs in PostgreSQL; no Python raster package is needed by the API.
+# QGIS/research dependencies require a separate compatible QGIS Python runtime.
+-r backend/requirements.txt
