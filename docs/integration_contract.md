@@ -140,7 +140,7 @@ Not every source vector must be imported into PostGIS. Import only datasets need
 
 The frozen final LR is copied to backend/models/landslide_lr.joblib with schema, release, AOI and derived PostGIS fingerprints. POST /predictions/features extracts 47 GIS features at 3500 m. POST /predictions appends required rain_24h_mm and runs the full original pipeline and threshold after checking the runtime and complete PostGIS pixel/grid/AOI contract. Missing imports keep scoring unavailable.
 
-Rain is a finite, nonnegative number in mm, using the training daily convention UTC+7. It is supplied directly; the date does not fetch a provider. Event records and legacy rubric tables are not features. See [API contract](api_specification.md#310-final-lr-assessment), [backend setup](../backend/README.md), and [QGIS import](qgis_postgis_setup.md).
+Rain is a finite, nonnegative number in mm, using the training daily convention UTC+7. Manual mode uses the supplied amount. With `rainfall_source=open_meteo_forecast`, BE fetches Open-Meteo / ECMWF IFS for the selected date (today and the next two days), omits caller rainfall and returns forecast provenance. This grid-cell forecast differs from the CMORPH regional average used in training; its predictive performance is unvalidated. Event records and legacy rubric tables are not features. See [API contract](api_specification.md#310-final-lr-assessment), [rainfall setup](rainfall_setup.md), [backend setup](../backend/README.md), and [QGIS import](qgis_postgis_setup.md).
 
 ## 7. Map Serving Contract
 

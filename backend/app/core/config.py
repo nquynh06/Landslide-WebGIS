@@ -30,7 +30,7 @@ class Settings(BaseSettings):
     research_python: str = ""
     research_model_path: str = ""
     prediction_timeout_seconds: int = Field(default=180, ge=1, le=3600)
-    rainfall_provider: str = ""
+    rainfall_provider: str = "open_meteo"
     rainfall_api_key: SecretStr = SecretStr("")
 
     @property

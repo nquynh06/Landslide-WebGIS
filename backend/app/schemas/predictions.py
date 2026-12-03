@@ -1,15 +1,26 @@
 from datetime import date
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
+
+from app.schemas.rainfall_forecast import RainfallForecast
 
 
 class PredictionRequest(BaseModel):
     longitude: float = Field(ge=-180, le=180, allow_inf_nan=False)
     latitude: float = Field(ge=-90, le=90, allow_inf_nan=False)
     prediction_date: date
-    rain_24h_mm: float = Field(ge=0, allow_inf_nan=False, strict=True)
+    rain_24h_mm: float | None = Field(default=None, ge=0, allow_inf_nan=False, strict=True)
+    rainfall_source: Literal["manual", "open_meteo_forecast"] = "manual"
     province: str | None = Field(default=None, max_length=100)
+
+    @model_validator(mode="after")
+    def validate_rainfall(self):
+        if self.rainfall_source == "manual" and self.rain_24h_mm is None:
+            raise ValueError("rain_24h_mm is required for manual rainfall.")
+        if self.rainfall_source == "open_meteo_forecast" and self.rain_24h_mm is not None:
+            raise ValueError("Forecast rainfall is fetched by BE; omit rain_24h_mm.")
+        return self
 
 
 class PredictionFeaturesRequest(BaseModel):
@@ -44,6 +55,8 @@ class PredictionFeaturesOut(BaseModel):
 class PredictionOut(BaseModel):
     prediction_date: date
     rain_24h_mm: float = Field(ge=0, allow_inf_nan=False, strict=True)
+    rainfall_source: Literal["manual", "open_meteo_forecast"] = "manual"
+    rainfall_forecast: RainfallForecast | None = None
     province: str | None
     longitude: float
     latitude: float

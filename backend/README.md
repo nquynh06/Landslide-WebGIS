@@ -1,6 +1,6 @@
 # Landslide-WebGIS API
 
-FastAPI đọc 12 raster PostGIS, trích 47 biến GIS trong vùng **3.500 m**, ghép **rain_24h_mm**, rồi chạy model **Logistic Regression final**. Bundle đã đặt tại `models/landslide_lr.joblib`; không train lại. API mưa được để cho bước sau, hiện nhận lượng mưa trực tiếp từ FE/API.
+FastAPI đọc 12 raster PostGIS, trích 47 biến GIS trong vùng **3.500 m**, ghép **rain_24h_mm**, rồi chạy model **Logistic Regression final**. Bundle đã đặt tại `models/landslide_lr.joblib`; không train lại. Mưa có thể nhập tay hoặc tự lấy dự báo ngày từ Open-Meteo / ECMWF IFS; xem [hướng dẫn mưa dự báo](../docs/rainfall_setup.md).
 
 **Chưa import dữ liệu QGIS thì GIS sẽ unavailable.** Làm theo [hướng dẫn QGIS → PostGIS](../docs/qgis_postgis_setup.md). Backend không mở GeoTIFF khi phục vụ yêu cầu; chỉ đọc raster trong DB và fingerprint trong `models/`.
 
@@ -23,7 +23,8 @@ Tạo `.env` từ `.env.example` nếu chưa có; điền đúng kết nối Pos
 | RESEARCH_PYTHON | Python chứa đúng bộ thư viện ML và osgeo/GDAL; máy hiện tại dùng QGIS Python |
 | PREDICTION_TIMEOUT_SECONDS | Timeout mỗi lần gọi worker, mặc định 180 giây |
 | DB_COMMAND_TIMEOUT_SECONDS | Timeout mỗi truy vấn DB, mặc định 30 giây |
-| RAINFALL_PROVIDER / RAINFALL_API_KEY | Chưa dùng để lấy mưa cho dự đoán |
+| RAINFALL_PROVIDER | `open_meteo` hoặc trống; dự báo hôm nay và hai ngày tới, UTC+7 |
+| RAINFALL_API_KEY | Không dùng với Open-Meteo phi thương mại; để trống |
 
 `requirements-model.txt` cố định các phiên bản của release; đặc biệt sklearn **1.9.1**. Chỉ nạp bundle do nhóm tạo và tin cậy. `RESEARCH_ROOT` được giữ để tương thích cấu hình cũ, không còn xác định model mặc định.
 
@@ -56,6 +57,7 @@ Swagger: http://127.0.0.1:8000/docs. Chạy FE từ `frontend/` bằng `npm ci` 
 - `GET /api/v1/predictions/status`: kiểm tra checksum model, runtime sklearn, raster/grid/pixel/AOI và tile chồng lặp. `status=ready` khi cả ba cờ cấu hình đều true. Chưa import GIS thì trả `unavailable` kèm phần thiếu.
 - `POST /api/v1/predictions/features`: chỉ trích **47 biến GIS**, không cần mưa và không tính score. Bán kính 3500 m; điểm và tâm ô chứa điểm phải thuộc AOI; độ phủ hợp lệ chung ít nhất 90%.
 - `POST /api/v1/predictions`: trích GIS và chạy full LR pipeline cùng mưa đầu vào.
+- `GET /api/v1/rainfall/forecast?longitude=103.5&latitude=21.5&prediction_date=YYYY-MM-DD`: mưa dự báo ngày, không cần DB; cache theo điểm/ngày trong các khoảng 30 phút.
 
 ```powershell
 Invoke-RestMethod 'http://127.0.0.1:8000/api/v1/predictions/status'
@@ -64,7 +66,7 @@ Invoke-RestMethod -Method Post 'http://127.0.0.1:8000/api/v1/predictions' `
   -Body '{"longitude":103.5,"latitude":21.5,"prediction_date":"2026-12-03","province":"Son La","rain_24h_mm":25.5}'
 ```
 
-Mưa là tổng mưa ngày UTC+7 tính bằng mm; bắt buộc là số hữu hạn không âm, chấp nhận 0. Ngày chỉ mô tả lượng mưa được cung cấp, không tự truy vấn mưa. Đổi mưa có thể đổi score, còn chỉ đổi ngày với cùng các giá trị đầu vào thì không đổi score.
+Mưa nhập tay là tổng mưa ngày UTC+7 tính bằng mm; bắt buộc hữu hạn, không âm, chấp nhận 0. Giữ `rainfall_source=manual` (mặc định) để dùng hợp đồng cũ. Với `rainfall_source=open_meteo_forecast`, bỏ `rain_24h_mm`: BE tự lấy tổng mưa ngày được chọn và trả `rainfall_forecast` kèm provenance. Hỗ trợ hôm nay và hai ngày kế tiếp theo UTC+7. Ngày khác trả 422; upstream lỗi/thiếu dữ liệu trả `503 RAINFALL_UNAVAILABLE`, không thay bằng 0. Kết quả không lưu thành bản ghi quan trắc.
 
 Kết quả gồm `score`, `predicted_label`, `threshold`, `gis_coverage`, `analysis_radius_m=3500`, `rain_24h_mm`, `prediction_scope=susceptibility_with_input_rainfall`. Ngưỡng giữ nguyên **0.28839018936678334**; score chưa hiệu chuẩn thành xác suất sạt lở thực tế.
 

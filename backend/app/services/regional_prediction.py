@@ -38,7 +38,7 @@ def prediction_readiness(db: Session) -> dict:
         status='ready' if ready else 'unavailable', model_configured=model_configured,
         gis_configured=gis_configured, runtime_configured=runtime_configured,
         analysis_radius_m=ANALYSIS_RADIUS_M, prediction_scope=PREDICTION_SCOPE,
-        message='Final LR is ready; supply daily rainfall in mm.' if ready else 'Prediction unavailable: ' + ', '.join(missing) + '.',
+        message='Model LR final sẵn sàng; chọn mưa dự báo hoặc nhập lượng mưa thủ công.' if ready else 'Prediction unavailable: ' + ', '.join(missing) + '.',
     )
 
 

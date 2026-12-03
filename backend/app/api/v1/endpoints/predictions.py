@@ -13,6 +13,7 @@ from app.services.postgis_raster_features import (
     postgis_rasters_ready,
 )
 from app.services.regional_prediction import predict_region, prediction_readiness
+from app.services.rainfall_forecast import get_rainfall_forecast
 
 router = APIRouter(prefix="/predictions", tags=["Predictions"])
 
@@ -59,13 +60,18 @@ def get_prediction_features(payload: PredictionFeaturesRequest, db: PredictionDa
     responses={503: {"description": "Model or PostGIS inference runtime unavailable"}},
 )
 def create_prediction(payload: PredictionRequest, db: PredictionDatabase):
-    """Score final LR at 3.5 km with caller-supplied daily rainfall."""
-    result = predict_region(db, payload.longitude, payload.latitude, payload.rain_24h_mm)
+    """Score final LR with manual rainfall or BE-fetched daily forecast rainfall."""
+    forecast = (get_rainfall_forecast(payload.longitude, payload.latitude, payload.prediction_date)
+                if payload.rainfall_source == "open_meteo_forecast" else None)
+    rain = forecast.rain_24h_mm if forecast is not None else payload.rain_24h_mm
+    result = predict_region(db, payload.longitude, payload.latitude, rain)
     status = result["prediction_status"]
     supported = status == "ok"
     return {
         "prediction_date": payload.prediction_date,
-        "rain_24h_mm": payload.rain_24h_mm,
+        "rain_24h_mm": rain,
+        "rainfall_source": payload.rainfall_source,
+        "rainfall_forecast": forecast,
         "threshold": result.get("threshold"),
         "province": payload.province,
         "longitude": payload.longitude,
@@ -77,7 +83,8 @@ def create_prediction(payload: PredictionRequest, db: PredictionDatabase):
         "gis_coverage": result.get("gis_coverage"),
         "prediction_scope": "susceptibility_with_input_rainfall",
         "message": (
-            "Uses the supplied daily rainfall (mm); no rainfall API is fetched automatically."
+            ("Uses forecast daily precipitation from Open-Meteo / ECMWF IFS (UTC+7); forecast-input performance is not validated."
+             if forecast is not None else "Uses caller-supplied daily rainfall (mm).")
             if supported
             else "No score was produced because the location or GIS coverage is unsupported."
         ),

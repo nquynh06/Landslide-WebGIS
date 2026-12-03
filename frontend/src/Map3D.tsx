@@ -1,7 +1,8 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as Cesium from "cesium";
 
 import { CESIUM_TERRAIN_URL, GEOSERVER_WMS_URL } from "./config";
+import { createMapWithinBudget, loadTerrain, pickMapLocation, recoverMapOnce, renderMapFrame, updateSelectedLocation, type MapErrorSource, type TerrainSource } from "./map-services";
 import type { ProvinceCollection } from "./types";
 
 export interface MapLocation {
@@ -15,12 +16,10 @@ interface Map3DProps {
   selectedLocation: MapLocation | null;
   activeWmsLayer: string;
   onLocationPick: (location: MapLocation) => void;
-  onTerrainStatus: (status: "loading" | "ready" | "fallback") => void;
-  onMapError: (message: string) => void;
+  onTerrainStatus: (status: "loading" | "ready" | "fallback", source?: TerrainSource) => void;
+  onMapError: (message: string, source?: MapErrorSource) => void;
 }
 
-const defaultTerrainUrl =
-  "https://elevation3d.arcgis.com/arcgis/rest/services/WorldElevation3D/Terrain3D/ImageServer";
 const terrainExaggeration = 2.5;
 
 function collectPositions(value: unknown, positions: Array<[number, number]>): void {
@@ -138,7 +137,10 @@ export function Map3D({
 }: Map3DProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<Cesium.Viewer | null>(null);
-  const initialCameraTargetRef = useRef(false);
+  const [contextVersion, setContextVersion] = useState(0);
+  const [graphicsStatus, setGraphicsStatus] = useState<"ready" | "lost" | "error">("ready");
+  const [lightMode, setLightMode] = useState(false);
+  const recoveryAttempts = useRef(0);
   const onLocationPickRef = useRef(onLocationPick);
   const onTerrainStatusRef = useRef(onTerrainStatus);
   const onMapErrorRef = useRef(onMapError);
@@ -152,26 +154,103 @@ export function Map3D({
     if (!container) return;
 
     let active = true;
-    initialCameraTargetRef.current = false;
     onTerrainStatusRef.current("loading");
-    const viewer = new Cesium.Viewer(container, {
-      baseLayer: false,
-      baseLayerPicker: false,
-      animation: false,
-      timeline: false,
-      geocoder: false,
-      homeButton: false,
-      sceneModePicker: false,
-      navigationHelpButton: false,
-      fullscreenButton: false,
-      infoBox: false,
-      selectionIndicator: false,
-      terrainProvider: new Cesium.EllipsoidTerrainProvider(),
-      scene3DOnly: true,
-      requestRenderMode: true,
-      maximumRenderTimeChange: Infinity,
-    });
+    let viewer: Cesium.Viewer;
+    try {
+      viewer = createMapWithinBudget(container, () => new Cesium.Viewer(container, {
+        baseLayer: false,
+        baseLayerPicker: false,
+        animation: false,
+        timeline: false,
+        geocoder: false,
+        homeButton: false,
+        sceneModePicker: false,
+        navigationHelpButton: false,
+        fullscreenButton: false,
+        infoBox: false,
+        selectionIndicator: false,
+        terrainProvider: new Cesium.EllipsoidTerrainProvider(),
+        scene3DOnly: true,
+        requestRenderMode: true,
+        maximumRenderTimeChange: Infinity,
+        useDefaultRenderLoop: false,
+        showRenderLoopErrors: false,
+        useBrowserRecommendedResolution: true,
+        msaaSamples: 1,
+        orderIndependentTranslucency: false,
+        contextOptions: { webgl: { antialias: false, powerPreference: "default" } },
+      }));
+    } catch {
+      setGraphicsStatus("error");
+      onMapErrorRef.current("Không tạo được bản đồ WebGL. Thử tải lại bản đồ ở chế độ nhẹ.", "webgl");
+      return;
+    }
     viewerRef.current = viewer;
+    setGraphicsStatus("ready");
+    onMapErrorRef.current("", "webgl");
+    onMapErrorRef.current("", "basemap");
+    const canvas = viewer.canvas;
+    const gl = canvas.getContext("webgl2") ?? canvas.getContext("webgl");
+    let contextUnavailable = false;
+    let renderingFailed = false;
+    let frameId = 0;
+    let lastFrameTime = -Infinity;
+    let recoveryTimer: ReturnType<typeof setTimeout> | undefined;
+    const recover = () => {
+      clearTimeout(recoveryTimer);
+      if (!active) return;
+      recoverMapOnce(recoveryAttempts, () => {
+        setLightMode(true);
+        setContextVersion((version) => version + 1);
+      });
+    };
+    const onContextLost = (event: Event) => {
+      event.preventDefault();
+      if (!active) return;
+      // CSS size can remain positive while WebGL's drawing buffer becomes 0x0.
+      contextUnavailable = true;
+      setGraphicsStatus("lost");
+      onMapErrorRef.current("Đồ họa WebGL bị gián đoạn. Đang chờ trình duyệt khôi phục bản đồ.", "webgl");
+      // One bounded retry prevents an indefinitely blank map without a rebuild loop.
+      if (recoveryAttempts.current === 0) {
+        recoveryTimer = setTimeout(() => {
+          if (!active || !contextUnavailable) return;
+          recover();
+        }, 2000);
+      }
+    };
+    const onContextRestored = () => {
+      if (!active) return;
+      // Cesium's GPU resources must be rebuilt, not resumed on the old context.
+      recover();
+    };
+    canvas.addEventListener("webglcontextlost", onContextLost);
+    canvas.addEventListener("webglcontextrestored", onContextRestored);
+    const removeRenderError = viewer.scene.renderError.addEventListener((_scene, error: Error) => {
+      renderingFailed = true;
+      setGraphicsStatus("error");
+      onMapErrorRef.current(`Không thể vẽ bản đồ: ${error.message}`, "webgl");
+    });
+    const renderFrame = (frameTime: number) => {
+      if (!active || renderingFailed) return;
+      try {
+        if (!document.hidden && !contextUnavailable && gl && frameTime - lastFrameTime >= 1000 / 30) {
+          lastFrameTime = frameTime;
+          renderMapFrame(viewer, gl);
+        }
+      } catch (error: unknown) {
+        renderingFailed = true;
+        setGraphicsStatus("error");
+        onMapErrorRef.current(error instanceof Error ? error.message : "Không thể vẽ bản đồ.", "webgl");
+        return;
+      }
+      frameId = requestAnimationFrame(renderFrame);
+    };
+    frameId = requestAnimationFrame(renderFrame);
+    viewer.scene.highDynamicRange = false;
+    viewer.scene.postProcessStages.fxaa.enabled = false;
+    viewer.scene.globe.maximumScreenSpaceError = 4;
+    viewer.scene.globe.tileCacheSize = 40;
     viewer.scene.globe.enableLighting = true;
     viewer.scene.verticalExaggeration = terrainExaggeration;
     viewer.scene.skyBox = undefined;
@@ -190,52 +269,55 @@ export function Map3D({
       url: "https://tile.openstreetmap.org/",
     });
     osmProvider.errorEvent.addEventListener((error) => {
-      if (active) onMapErrorRef.current(`Không tải được nền bản đồ: ${error.message}`);
+      if (active) onMapErrorRef.current(`Không tải được nền bản đồ: ${error.message}`, "basemap");
     });
     viewer.imageryLayers.addImageryProvider(osmProvider);
 
-    const terrainProvider = CESIUM_TERRAIN_URL
-      ? Cesium.CesiumTerrainProvider.fromUrl(CESIUM_TERRAIN_URL)
-      : Cesium.ArcGISTiledElevationTerrainProvider.fromUrl(defaultTerrainUrl);
-    void terrainProvider
-      .then((provider) => {
+    onMapErrorRef.current("", "terrain");
+    const terrain = lightMode
+      ? Promise.resolve({ provider: new Cesium.EllipsoidTerrainProvider(), source: "ellipsoid" as const })
+      : loadTerrain(CESIUM_TERRAIN_URL);
+    void terrain
+      .then(({ provider, source }) => {
         if (!active) return;
         viewer.terrainProvider = provider;
-        viewer.scene.globe.depthTestAgainstTerrain = true;
+        viewer.scene.globe.depthTestAgainstTerrain = source !== "ellipsoid";
         viewer.scene.requestRender();
-        onTerrainStatusRef.current("ready");
+        onTerrainStatusRef.current(source === "ellipsoid" ? "fallback" : "ready", source);
+        if (source === "ellipsoid" && !lightMode) {
+          onMapErrorRef.current("Không tải được dữ liệu cao độ local hoặc Esri; bản đồ đang hiển thị địa cầu không có cao độ.", "terrain");
+        }
       })
       .catch(() => {
         if (!active) return;
-        onTerrainStatusRef.current("fallback");
-        onMapErrorRef.current("Không tải được dịch vụ địa hình; bản đồ đang dùng địa cầu 3D không có cao độ.");
+        onTerrainStatusRef.current("fallback", "ellipsoid");
+        onMapErrorRef.current("Không tải được dịch vụ địa hình; bản đồ đang dùng địa cầu 3D không có cao độ.", "terrain");
       });
 
     const clickHandler = new Cesium.ScreenSpaceEventHandler(viewer.scene.canvas);
     clickHandler.setInputAction((movement: Cesium.ScreenSpaceEventHandler.PositionedEvent) => {
-      const position = viewer.camera.pickEllipsoid(
-        movement.position,
-        viewer.scene.globe.ellipsoid,
-      );
-      if (!position) return;
-      const cartographic = Cesium.Cartographic.fromCartesian(position);
-      onLocationPickRef.current({
-        longitude: Number(Cesium.Math.toDegrees(cartographic.longitude).toFixed(6)),
-        latitude: Number(Cesium.Math.toDegrees(cartographic.latitude).toFixed(6)),
-      });
+      const location = pickMapLocation(viewer, movement.position);
+      if (location) onLocationPickRef.current(location);
     }, Cesium.ScreenSpaceEventType.LEFT_CLICK);
 
     return () => {
       active = false;
+      clearTimeout(recoveryTimer);
+      cancelAnimationFrame(frameId);
+      removeRenderError();
+      canvas.removeEventListener("webglcontextlost", onContextLost);
+      canvas.removeEventListener("webglcontextrestored", onContextRestored);
       clickHandler.destroy();
       viewer.destroy();
       viewerRef.current = null;
     };
-  }, []);
+  }, [contextVersion, lightMode]);
 
   useEffect(() => {
     const viewer = viewerRef.current;
     if (!viewer || !boundaries) return;
+    onMapErrorRef.current("", "boundaries");
+    if (lightMode) return;
 
     try {
       viewer.scene.globe.clippingPolygons = new Cesium.ClippingPolygonCollection({
@@ -246,9 +328,10 @@ export function Map3D({
     } catch (error: unknown) {
       onMapErrorRef.current(
         error instanceof Error ? `Không cắt được bản đồ theo ranh giới tỉnh: ${error.message}` : "Không cắt được bản đồ theo ranh giới tỉnh.",
+        "boundaries",
       );
     }
-  }, [boundaries]);
+  }, [boundaries, contextVersion, lightMode]);
 
   useEffect(() => {
     const viewer = viewerRef.current;
@@ -265,15 +348,10 @@ export function Map3D({
       if (!active) return;
       source = dataSource;
       void viewer.dataSources.add(dataSource);
-      flyToProvince(
-        viewer,
-        boundaries,
-        initialCameraTargetRef.current ? selectedProvince : null,
-      );
-      initialCameraTargetRef.current = true;
+      viewer.scene.requestRender();
     }).catch((error: unknown) => {
       if (active) {
-        onMapErrorRef.current(error instanceof Error ? error.message : "Không hiển thị được ranh giới tỉnh.");
+        onMapErrorRef.current(error instanceof Error ? error.message : "Không hiển thị được ranh giới tỉnh.", "boundaries");
       }
     });
 
@@ -283,12 +361,20 @@ export function Map3D({
         void viewer.dataSources.remove(source, true);
       }
     };
-  }, [boundaries, selectedProvince]);
+  }, [boundaries, contextVersion, lightMode]);
 
   useEffect(() => {
     const viewer = viewerRef.current;
+    if (viewer && boundaries) flyToProvince(viewer, boundaries, selectedProvince || null);
+  }, [boundaries, selectedProvince, contextVersion, lightMode]);
+
+  useEffect(() => {
+    const viewer = viewerRef.current;
+    onMapErrorRef.current("", "wms");
     if (!viewer || !activeWmsLayer || !GEOSERVER_WMS_URL) return;
 
+    let active = true;
+    let removeErrorListener: (() => void) | undefined;
     let imagery: Cesium.ImageryLayer;
     try {
       const provider = new Cesium.WebMapServiceImageryProvider({
@@ -300,55 +386,40 @@ export function Map3D({
           version: "1.1.1",
         },
       });
-      provider.errorEvent.addEventListener((error) => {
-        onMapErrorRef.current(`Không tải được lớp WMS ${activeWmsLayer}: ${error.message}`);
+      removeErrorListener = provider.errorEvent.addEventListener(() => {
+        if (active) onMapErrorRef.current(`Không tải được lớp WMS ${activeWmsLayer}. Kiểm tra GeoServer đang chạy, lớp đã Publish và CORS.`, "wms");
       });
       imagery = viewer.imageryLayers.addImageryProvider(provider);
     } catch (error: unknown) {
       onMapErrorRef.current(
         error instanceof Error ? error.message : `Không khởi tạo được lớp WMS ${activeWmsLayer}.`,
+        "wms",
       );
+      removeErrorListener?.();
       return;
     }
     imagery.alpha = 0.72;
     return () => {
+      active = false;
+      removeErrorListener?.();
       if (!viewer.isDestroyed()) viewer.imageryLayers.remove(imagery, true);
     };
-  }, [activeWmsLayer]);
+  }, [activeWmsLayer, contextVersion, lightMode]);
 
   useEffect(() => {
     const viewer = viewerRef.current;
     if (!viewer) return;
-    viewer.entities.removeById("prediction-location");
-    if (selectedLocation) {
-      viewer.entities.add({
-        id: "prediction-location",
-        name: "Vị trí đang chọn",
-        position: Cesium.Cartesian3.fromDegrees(
-          selectedLocation.longitude,
-          selectedLocation.latitude,
-        ),
-        point: {
-          pixelSize: 13,
-          color: Cesium.Color.fromCssColorString("#f15c43"),
-          outlineColor: Cesium.Color.WHITE,
-          outlineWidth: 2,
-          heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
-        },
-        label: {
-          text: "Điểm đánh giá",
-          font: "12px sans-serif",
-          fillColor: Cesium.Color.WHITE,
-          outlineColor: Cesium.Color.fromCssColorString("#10231e"),
-          outlineWidth: 3,
-          style: Cesium.LabelStyle.FILL_AND_OUTLINE,
-          pixelOffset: new Cesium.Cartesian2(0, -22),
-          heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
-        },
-      });
-      viewer.scene.requestRender();
-    }
-  }, [selectedLocation]);
+    updateSelectedLocation(viewer, selectedLocation);
+  }, [selectedLocation, contextVersion, lightMode]);
 
-  return <div className="map-canvas" ref={containerRef} aria-label="Bản đồ địa hình 3D" />;
+  return <>
+    <div className="map-canvas" ref={containerRef} aria-label="Bản đồ địa hình 3D" />
+    {(graphicsStatus !== "ready" || lightMode) && <div className="map-recovery" role="status">
+      <span>{graphicsStatus !== "ready" ? "Bản đồ bị gián đoạn đồ họa." : "Đang dùng chế độ nhẹ, tạm tắt cao độ. Vẫn có thể chọn điểm và dự đoán."}</span>
+      <button type="button" onClick={() => {
+        setLightMode(true);
+        setContextVersion((version) => version + 1);
+      }}>Tải lại bản đồ nhẹ</button>
+    </div>}
+  </>;
 }

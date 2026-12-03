@@ -280,6 +280,8 @@ input[type="date"] { padding-right: 10px; }
 
 .map-panel { position: relative; min-width: 0; min-height: 550px; overflow: hidden; background: #d9e2dc; }
 .map-canvas { position: absolute; inset: 0; }
+.map-recovery { position: absolute; z-index: 3; top: 145px; left: 18px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; max-width: calc(100% - 36px); padding: 12px; color: #62462c; background: #fff8ef; border: 1px solid #e8d7bf; border-radius: 8px; font-size: 12px; }
+.map-recovery button { padding: 8px 12px; color: #fff; background: #286047; border: 0; border-radius: 6px; }
 .cesium-viewer, .cesium-viewer-cesiumWidgetContainer, .cesium-widget, .cesium-widget canvas { width: 100%; height: 100%; }
 .cesium-viewer-toolbar { top: 74px !important; right: 15px !important; }
 .cesium-viewer-bottom { right: 9px; bottom: 4px; left: auto; }
@@ -305,7 +307,8 @@ input[type="date"] { padding-right: 10px; }
 .map-attribution { position: absolute; z-index: 1; right: 10px; bottom: 8px; padding: 4px 6px; color: #516158; background: #ffffffe0; border-radius: 3px; font: 8px "DM Mono", monospace; }
 .map-alert { position: absolute; z-index: 2; top: 72px; left: 18px; display: flex; max-width: min(440px, calc(100% - 36px)); align-items: flex-start; gap: 8px; padding: 10px 12px; color: #834a36; background: #fff8f1; border: 1px solid #f0dfc8; border-radius: 8px; box-shadow: 0 4px 12px #593a1a14; font-size: 10px; line-height: 1.5; }
 .map-alert svg { flex: 0 0 auto; margin-top: 1px; }
-.map-alert-secondary { top: 128px; }
+.map-alerts { position: absolute; z-index: 2; top: 72px; left: 18px; display: grid; gap: 8px; max-width: min(440px, calc(100% - 36px)); pointer-events: none; }
+.map-alerts .map-alert { position: static; max-width: none; }
 
 .app-footer { display: flex; height: 34px; align-items: center; justify-content: space-between; padding: 0 18px; color: #8b968f; background: #f7f8f5; border-top: 1px solid #e7ebe6; font: 8px "DM Mono", monospace; letter-spacing: .5px; }
 .app-footer b { padding: 0 4px; color: #b4beb7; }

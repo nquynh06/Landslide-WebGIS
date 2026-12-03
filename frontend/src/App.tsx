@@ -14,16 +14,12 @@ import {
   Waves,
 } from "lucide-react";
 
-import { ApiError, getPredictionStatus, getProvinceBoundaries, submitPrediction } from "./api";
-import { CESIUM_TERRAIN_URL, GEOSERVER_LAYERS } from "./config";
+import { ApiError, getPredictionStatus, getProvinceBoundaries, getRainfallForecast, submitPrediction } from "./api";
+import { GEOSERVER_LAYERS } from "./config";
 import { Map3D, type MapLocation } from "./Map3D";
-import type { PredictionResult, PredictionStatus, ProvinceCollection } from "./types";
-
-function localDate(): string {
-  const date = new Date();
-  date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
-  return date.toISOString().slice(0, 10);
-}
+import type { MapErrorSource, TerrainSource } from "./map-services";
+import type { PredictionResult, PredictionStatus, ProvinceCollection, RainfallForecast } from "./types";
+import { lastForecastDate, rainfallResultNote, vietnamDate } from "./rainfall";
 
 function statusText(status: string): string {
   const labels: Record<string, string> = {
@@ -41,8 +37,11 @@ export function App() {
   const [boundaryError, setBoundaryError] = useState("");
   const [selectedProvince, setSelectedProvince] = useState("");
   const [selectedLocation, setSelectedLocation] = useState<MapLocation | null>(null);
-  const [predictionDate, setPredictionDate] = useState(localDate);
+  const [predictionDate, setPredictionDate] = useState(vietnamDate);
   const [rainfall, setRainfall] = useState("");
+  const [rainfallSource, setRainfallSource] = useState<"manual" | "open_meteo_forecast">("open_meteo_forecast");
+  const [forecastState, setForecastState] = useState<{ key: string; data?: RainfallForecast; error?: string } | null>(null);
+  const [forecastAttempt, setForecastAttempt] = useState(0);
   const requestVersion = useRef(0);
   const [predictionStatus, setPredictionStatus] = useState<PredictionStatus | null>(null);
   const [prediction, setPrediction] = useState<PredictionResult | null>(null);
@@ -50,21 +49,40 @@ export function App() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [activeWmsLayer, setActiveWmsLayer] = useState("");
   const [terrainStatus, setTerrainStatus] = useState<"loading" | "ready" | "fallback">("loading");
-  const [mapError, setMapError] = useState("");
+  const [terrainSource, setTerrainSource] = useState<TerrainSource>("ellipsoid");
+  const [mapErrors, setMapErrors] = useState<Partial<Record<MapErrorSource, string>>>({});
 
   const provinces = useMemo(
     () => boundaries?.features.map((feature) => feature.properties.province) ?? [],
     [boundaries],
   );
+  const automaticRain = rainfallSource === "open_meteo_forecast";
+  const forecastKey = automaticRain && selectedLocation && predictionDate
+    ? `${selectedLocation.longitude}/${selectedLocation.latitude}/${predictionDate}` : "";
+  const currentForecast = forecastState?.key === forecastKey ? forecastState : null;
+  const forecast = currentForecast?.data;
+  const rainReady = automaticRain ? Boolean(forecastKey && forecast)
+    : rainfall.trim() !== "" && Number.isFinite(Number(rainfall)) && Number(rainfall) >= 0;
   const canPredict =
     predictionStatus?.status === "ready" &&
     selectedLocation !== null &&
     selectedProvince !== "" &&
     predictionDate !== "" &&
-    rainfall.trim() !== "" &&
-    Number.isFinite(Number(rainfall)) &&
-    Number(rainfall) >= 0 &&
+    rainReady &&
     !isSubmitting;
+
+  useEffect(() => {
+    if (!forecastKey || !selectedLocation) return;
+    let active = true;
+    const controller = new AbortController();
+    setForecastState({ key: forecastKey });
+    void getRainfallForecast(selectedLocation, predictionDate, controller.signal).then((data) => {
+      if (active) setForecastState({ key: forecastKey, data });
+    }).catch((error: unknown) => {
+      if (active) setForecastState({ key: forecastKey, error: error instanceof Error ? error.message : "Không lấy được mưa dự báo." });
+    });
+    return () => { active = false; controller.abort(); };
+  }, [forecastKey, forecastAttempt, selectedLocation, predictionDate]);
 
   function clearPrediction(): void {
     requestVersion.current += 1;
@@ -129,7 +147,8 @@ export function App() {
       const result = await submitPrediction({
         ...selectedLocation,
         prediction_date: predictionDate,
-        rain_24h_mm: Number(rainfall),
+        rainfall_source: rainfallSource,
+        ...(automaticRain ? {} : { rain_24h_mm: Number(rainfall) }),
         province: selectedProvince,
       });
       if (version === requestVersion.current) setPrediction(result);
@@ -230,17 +249,30 @@ export function App() {
 
           <section className="form-section date-section">
             <div className="section-title"><span className="section-icon"><CalendarDays size={15} /></span> THỜI GIAN ĐÁNH GIÁ</div>
+            <label className="field-label" htmlFor="rainfall-source">Nguồn lượng mưa</label>
+            <div className="select-wrap">
+              <select id="rainfall-source" value={rainfallSource} onChange={(event) => {
+                clearPrediction();
+                setRainfallSource(event.target.value as "manual" | "open_meteo_forecast");
+              }}>
+                <option value="open_meteo_forecast">Mưa dự báo · Open-Meteo</option>
+                <option value="manual">Nhập lượng mưa thủ công</option>
+              </select>
+              <ChevronDown size={16} aria-hidden="true" />
+            </div>
             <label className="field-label" htmlFor="prediction-date">Ngày của dữ liệu mưa</label>
             <input
               id="prediction-date"
               type="date"
               value={predictionDate}
+              min={automaticRain ? vietnamDate() : undefined}
+              max={automaticRain ? lastForecastDate() : undefined}
               onChange={(event) => {
                 clearPrediction();
                 setPredictionDate(event.target.value);
               }}
             />
-            <p className="field-note">Ngày gắn với lượng mưa bạn cung cấp. Hệ thống chưa tự lấy mưa theo ngày.</p>
+            <p className="field-note">{automaticRain ? "Dự báo cho hôm nay và hai ngày tiếp theo. Lấy tổng cả ngày 00:00–24:00 theo UTC+7." : "Ngày gắn với lượng mưa nhập thủ công theo UTC+7."}</p>
             <label className="field-label" htmlFor="rainfall">Tổng mưa 24 giờ (mm)</label>
             <input
               id="rainfall"
@@ -248,16 +280,24 @@ export function App() {
               inputMode="decimal"
               min="0"
               step="any"
-              required
-              placeholder="Nhập lượng mưa, ví dụ 25.5"
-              value={rainfall}
+              required={!automaticRain}
+              readOnly={automaticRain}
+              placeholder={automaticRain ? "Tự lấy sau khi chọn điểm trên bản đồ" : "Nhập lượng mưa, ví dụ 25.5"}
+              value={automaticRain ? forecast?.rain_24h_mm ?? "" : rainfall}
               onChange={(event) => {
                 clearPrediction();
                 setRainfall(event.target.value);
               }}
               aria-describedby="rainfall-note"
             />
-            <p className="field-note" id="rainfall-note">Nhập tổng mưa ngày theo UTC+7. Chấp nhận 0 mm; không để trống hoặc nhập số âm. API mưa sẽ được kết nối sau.</p>
+            <p className="field-note" id="rainfall-note" role="status">{automaticRain
+              ? forecast ? `Mưa dự báo Open-Meteo / ECMWF IFS. Lấy lúc ${new Date(forecast.fetched_at).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })} (UTC+7).`
+                : forecastKey && !currentForecast?.error ? "Đang lấy mưa dự báo..." : "Chọn điểm trên bản đồ để lấy mưa dự báo."
+              : "Chấp nhận 0 mm; không để trống hoặc nhập số âm."}</p>
+            {automaticRain && currentForecast?.error && <div className="inline-error" role="alert">
+              <span>{currentForecast.error}</span>
+              <button type="button" onClick={() => { clearPrediction(); setForecastAttempt(value => value + 1); }}>Thử lấy mưa lại</button>
+            </div>}
           </section>
 
           <section className="form-section layer-section">
@@ -284,8 +324,8 @@ export function App() {
             <div className="data-status-heading">DỮ LIỆU THEO THỜI GIAN</div>
             <div className="data-status-row">
               <span className="data-status-icon rain"><Waves size={15} /></span>
-              <span><strong>Mưa</strong><small>Đầu vào nhập trực tiếp · chưa kết nối API</small></span>
-              <span className="status-tag">NHẬP TAY</span>
+              <span><strong>Mưa</strong><small>{automaticRain ? "Dự báo ngày · Open-Meteo / ECMWF IFS" : "Lượng mưa nhập trực tiếp"}</small></span>
+              <span className="status-tag">{automaticRain ? "DỰ BÁO" : "NHẬP TAY"}</span>
             </div>
             <div className="data-status-row">
               <span className="data-status-icon events"><ShieldAlert size={15} /></span>
@@ -339,8 +379,9 @@ export function App() {
                   {prediction.gis_coverage !== null && (
                     <div className="coverage-line">Độ phủ GIS trong vùng phân tích <strong>{(prediction.gis_coverage * 100).toFixed(1)}%</strong></div>
                   )}
-                  <p className="field-note">Mưa đầu vào: {prediction.rain_24h_mm} mm · ngày {prediction.prediction_date}. Ngưỡng LR: {prediction.threshold?.toFixed(3)}.</p>
-                  <p className="result-disclaimer">Điểm model sử dụng GIS và lượng mưa đã nhập, chưa được hiệu chuẩn thành xác suất sạt lở thực tế.</p>
+                  <p className="field-note" data-testid="result-rainfall-source">{rainfallResultNote(prediction)}</p>
+                  <p className="field-note">Ngưỡng LR: {prediction.threshold?.toFixed(3)}.{prediction.rainfall_forecast && ` Mưa lấy lúc ${new Date(prediction.rainfall_forecast.fetched_at).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })} (UTC+7).`}</p>
+                  <p className="result-disclaimer">Điểm model chưa được hiệu chuẩn thành xác suất sạt lở thực tế.{prediction.rainfall_source === "open_meteo_forecast" && " Model train bằng mưa CMORPH; chất lượng khi dùng mưa dự báo chưa được đánh giá."}</p>
                 </>
               ) : (
                 <p className="result-disclaimer">{statusText(prediction.prediction_status)}. Không thay dữ liệu thiếu bằng điểm 0.</p>
@@ -361,8 +402,13 @@ export function App() {
             selectedLocation={selectedLocation}
             activeWmsLayer={activeWmsLayer}
             onLocationPick={pickLocation}
-            onTerrainStatus={setTerrainStatus}
-            onMapError={setMapError}
+            onTerrainStatus={(status, source) => {
+              setTerrainStatus(status);
+              if (source) setTerrainSource(source);
+            }}
+            onMapError={(message, source = "webgl") => {
+              setMapErrors((current) => current[source] === message ? current : { ...current, [source]: message });
+            }}
           />
           <div className="map-top-left">
             <div className="map-context">
@@ -379,12 +425,12 @@ export function App() {
               {terrainStatus === "ready" ? "ĐỊA HÌNH 3D · ×2.5" : terrainStatus === "loading" ? "ĐANG TẢI ĐỊA HÌNH" : "GLOBE 3D · CHƯA CÓ TERRAIN"}
             </span>
           </div>
-          {boundaryError && (
-            <div className="map-alert"><AlertTriangle size={16} />{boundaryError}</div>
-          )}
-          {mapError && (
-            <div className="map-alert map-alert-secondary"><AlertTriangle size={16} />{mapError}</div>
-          )}
+          <div className="map-alerts" role="status">
+            {boundaryError && <div className="map-alert"><AlertTriangle size={16} />{boundaryError}</div>}
+            {Object.entries(mapErrors).filter(([, message]) => message).map(([source, message]) => (
+              <div className="map-alert" key={source}><AlertTriangle size={16} />{message}</div>
+            ))}
+          </div>
           <div className="map-help">
             <span className="map-help-symbol"><Crosshair size={14} /></span>
             <span>Kéo trái để di chuyển · Kéo giữa/Ctrl+trái để nghiêng · Cuộn để zoom</span>
@@ -397,7 +443,7 @@ export function App() {
             <span>Điểm đã chọn</span>
           </div>
           <div className="map-attribution">
-            © OpenStreetMap · Địa hình © {CESIUM_TERRAIN_URL ? "DEM địa phương" : "Esri WorldElevation3D"} · Dữ liệu ranh giới: PostGIS
+            © OpenStreetMap · {terrainStatus === "loading" ? "Đang tải cao độ" : terrainSource === "local" ? "Địa hình: DEM địa phương" : terrainSource === "esri" ? "Địa hình © Esri WorldElevation3D" : "Chưa có dữ liệu cao độ"} · Dữ liệu ranh giới: PostGIS
           </div>
         </section>
       </div>

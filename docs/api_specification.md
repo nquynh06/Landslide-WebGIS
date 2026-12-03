@@ -9,14 +9,14 @@ The backend is responsible for:
 - Providing four-province GeoJSON boundaries from PostGIS.
 - Providing GIS layer metadata.
 - Reading PostGIS Raster inputs and extracting the 47-feature fixed-3.5-km vector.
-- Running the frozen final LR with 47 GIS features plus required caller-supplied rainfall after source verification.
+- Running the frozen final LR with 47 GIS features plus manual rainfall or BE-fetched Open-Meteo forecast rainfall after source verification.
 - Retaining catalog endpoints for historical landslide events and rainfall; these may return empty collections until verified data is loaded.
 - Retaining alert APIs for future use; no operational warning engine is currently configured.
 - Integrating with GeoServer for map layers.
 
 The backend is developed using FastAPI and PostgreSQL/PostGIS.
 
-> Rainfall, event, and alert examples below describe API shapes only; they are not claims that operational data or warning rules are configured. These catalog resources do not automatically supply prediction rainfall; that value is passed explicitly.
+> Rainfall, event, and alert catalog examples below describe API shapes only; they are not claims that operational records or warning rules are configured. Prediction rainfall comes from manual input or the separate Open-Meteo forecast service, not automatically from catalog rows.
 
 ## 2. General API Convention
 
@@ -387,6 +387,8 @@ Alert levels and trigger thresholds are TBD until the rainfall warning methodolo
 
 Purpose: Return a GeoJSON `FeatureCollection` containing one dissolved feature per province, generated from `districts_4_provinces` in PostGIS. The frontend uses this endpoint to display and select the study-area provinces.
 
+Display geometry is simplified with `ST_SimplifyPreserveTopology` at a 100 m tolerance in the source projected CRS before conversion to EPSG:4326. This does not update stored district geometry, the model AOI, or GIS feature extraction; use source geometry for exact spatial analysis.
+
 The response is standard GeoJSON at the top level, rather than the API's usual `{"data": ...}` envelope.
 
 ### 3.10 Final LR assessment
@@ -415,7 +417,9 @@ Returns 47 GIS feature values in `features`, `analysis_radius_m: 3500`, `predict
 }
 ```
 
-`rain_24h_mm` is required, a finite JSON number >=0 (not a string or boolean). 0 is valid; missing/negative/nonfinite values return 422. It represents supplied daily rainfall in mm aligned with the training day convention UTC+7. The date describes that value; it does not fetch rainfall. Province is optional display context. Historical events and rainfall catalog rows are not fetched for inference.
+In manual mode (`rainfall_source: manual`, the default), `rain_24h_mm` is required, a finite JSON number >=0 (not a string or boolean). 0 is valid; missing/negative/nonfinite values return 422. It represents supplied daily rainfall in mm aligned with the training day convention UTC+7. Province is optional display context. Historical events and rainfall catalog rows are not fetched for inference.
+
+In forecast mode, send `rainfall_source: open_meteo_forecast` and **omit** `rain_24h_mm`. BE obtains the selected day's forecast through the service below, uses that amount for inference and returns it with provenance. Supplying an amount in forecast mode returns 422. Response fields include `rainfall_source` and nullable `rainfall_forecast`; the latter has the same shape as the forecast endpoint. The UI labels today's forecast input explicitly rather than calling it observed rainfall.
 
 Illustrative supported response (not a claim about the example location's actual score):
 
@@ -433,7 +437,9 @@ Illustrative supported response (not a claim about the example location's actual
   "threshold":0.28839018936678334,
   "gis_coverage":0.97,
   "prediction_scope":"susceptibility_with_input_rainfall",
-  "message":"Uses the supplied daily rainfall (mm); no rainfall API is fetched automatically."
+  "rainfall_source":"manual",
+  "rainfall_forecast":null,
+  "message":"Uses caller-supplied daily rainfall (mm)."
 }
 ```
 
@@ -442,6 +448,16 @@ The 48 inputs are ordered as in `backend/models/feature_schema.json`. The full s
 The worker uses the same GDAL WGS84-to-UTM coordinate transform as training to preserve circle-edge cell membership. It needs osgeo/GDAL (provided by QGIS Python). Raster pixel values and GIS statistics remain database-based; no local GeoTIFF is read by the inference API.
 
 Import instructions: [QGIS → PostGIS](qgis_postgis_setup.md). Source verification scans all 12 mosaics and can take time; do not bypass it by editing fingerprint files.
+
+### 3.11 Forecast rainfall
+
+**GET `/api/v1/rainfall/forecast`** accepts required `longitude` (-180..180), `latitude` (-90..90) and `prediction_date` (ISO date). It needs no database connection. Dates supported are today and the next two days in UTC+7; other dates return `422 FORECAST_DATE_UNSUPPORTED`.
+
+The provider is Open-Meteo Forecast with fixed `models=ecmwf_ifs`, `daily=precipitation_sum`, units mm and `timezone=Asia/Ho_Chi_Minh`. The result contains input coordinates, date, `rain_24h_mm`, `source=open_meteo_forecast`, `provider=Open-Meteo`, `weather_model=ecmwf_ifs`, timezone, `window_start`, exclusive `window_end`, UTC `fetched_at`, actual forecast `grid_longitude`/`grid_latitude`, and `spatial_aggregation=forecast_grid_cell`.
+
+The amount represents a full calendar day (00:00 to next midnight UTC+7), including future hours for today. It is not rainfall probability, a rolling last-24-hours amount, or an observed total so far. Forecast grid-cell precipitation is not the CMORPH area-weighted 3.5 km average used in training; forecast-input model performance is not validated. No forecast is persisted as an observed catalog record or used to create an alert.
+
+Upstream timeout, HTTP errors, malformed response, wrong units/timezone, missing values and invalid precipitation return `503 RAINFALL_UNAVAILABLE`. Missing values never become 0. A bounded in-memory cache holds up to 128 point/day/time-bucket keys and refreshes in 30-minute buckets; errors are not cached. `fetched_at` indicates retrieval time, not a model run's issuance time. See [setup](rainfall_setup.md).
 
 ## 4. Future Administrative Endpoints
 
@@ -515,9 +531,9 @@ Each endpoint should have:
 
 ## 8. Implemented M2 contract
 
-The current contract includes 15 GET endpoints and two POST endpoints under `/api/v1` (`/predictions/features` and `/predictions`). The map display endpoint `/susceptibility-maps/{map_id}/map-info` is not implemented; CesiumJS uses the configured GeoServer WMS URL for published map layers.
+The current contract includes 16 GET endpoints and two POST endpoints under `/api/v1` (`/predictions/features` and `/predictions`). The map display endpoint `/susceptibility-maps/{map_id}/map-info` is not implemented; CesiumJS uses the configured GeoServer WMS URL for published map layers.
 
-- Resource responses use `{"data": ...}` except standard GeoJSON and prediction responses. All seven catalog lists support `page` (1–2147483647, default 1) and `page_size` (1–100, default 20). A page past the last item returns an empty array.
+- Resource responses use `{"data": ...}` except standard GeoJSON, prediction and forecast-rainfall responses. All seven catalog lists support `page` (1–2147483647, default 1) and `page_size` (1–100, default 20). A page past the last item returns an empty array.
 - Study areas, layers, lithology and maps sort by ascending ID. Events, rainfall and alerts sort by descending event date, valid time and issue time respectively, then ascending ID. Undated events sort last.
 - Time filters accept ISO 8601 timestamps with an explicit offset, including Z. The start is inclusive, the end exclusive. If both are present, start must precede end. Event dates are interpreted at midnight UTC. Undated events appear only in queries without a time bound. Rainfall filtering uses `observed_at`, which is the valid time for both observations and forecasts.
 - Filter names are listed in section 3. The map's study area identifies its registered extent, which may be a multi-province region. Layers can be filtered by any linked study area.

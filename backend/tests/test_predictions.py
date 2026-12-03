@@ -179,3 +179,27 @@ def test_unsupported_region_never_runs_model(monkeypatch, client_without_databas
     assert response.status_code == 200
     assert response.json()['score'] is None
     assert response.json()['prediction_status'] == 'insufficient_coverage'
+
+
+def test_forecast_prediction_fetches_rain_in_be_and_returns_provenance(monkeypatch, client_without_database):
+    from datetime import date, datetime, timezone
+    from app.schemas.rainfall_forecast import RainfallForecast
+    forecast = RainfallForecast(
+        longitude=103.5, latitude=21.5, prediction_date=date(2026, 12, 3), rain_24h_mm=2.3,
+        window_start="2026-12-03T00:00:00+07:00", window_end="2026-12-04T00:00:00+07:00",
+        fetched_at=datetime(2026, 12, 3, tzinfo=timezone.utc), grid_longitude=103.55, grid_latitude=21.45,
+    )
+    monkeypatch.setattr("app.api.v1.endpoints.predictions.get_rainfall_forecast", lambda *args: forecast)
+    def predict(db, longitude, latitude, rain):
+        assert rain == 2.3
+        return {"prediction_status": "ok", "score": 0.4, "predicted_label": 1, "threshold": 0.28839018936678334}
+    monkeypatch.setattr("app.api.v1.endpoints.predictions.predict_region", predict)
+    payload = dict(longitude=103.5, latitude=21.5, prediction_date="2026-12-03", rainfall_source="open_meteo_forecast")
+    response = client_without_database.post("/api/v1/predictions", json=payload)
+    assert response.status_code == 200
+    body = response.json()
+    assert body["rain_24h_mm"] == 2.3
+    assert body["rainfall_source"] == "open_meteo_forecast"
+    assert body["rainfall_forecast"]["weather_model"] == "ecmwf_ifs"
+    assert body["rainfall_forecast"]["window_start"] == "2026-12-03T00:00:00+07:00"
+    assert client_without_database.post("/api/v1/predictions", json={**payload, "rain_24h_mm": 999}).status_code == 422

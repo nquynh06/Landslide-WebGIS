@@ -86,6 +86,28 @@ def test_study_area_pagination_and_detail(client):
     assert data(client, "study-areas", page=100) == []
 
 
+def test_display_boundaries_reduce_detail_without_editing_source_geometry(client, db):
+    db.execute(text('DELETE FROM districts_4_provinces'))
+    db.execute(text('''
+        INSERT INTO districts_4_provinces(id, geom, "Province")
+        SELECT -2999, ST_MakePolygon(ST_MakeLine(p ORDER BY n)), 'Display test'
+        FROM (
+            SELECT n, ST_SetSRID(ST_MakePoint(500000+n*100,
+                2300000+CASE WHEN n%2=0 THEN 0 ELSE 10 END),32648) AS p
+            FROM generate_series(0,100) AS s(n)
+            UNION ALL SELECT 101, ST_SetSRID(ST_Point(510000,2310000),32648)
+            UNION ALL SELECT 102, ST_SetSRID(ST_Point(500000,2310000),32648)
+            UNION ALL SELECT 103, ST_SetSRID(ST_Point(500000,2300000),32648)
+        ) AS ring
+    '''))
+    original = db.scalar(text('SELECT ST_NPoints(geom) FROM districts_4_provinces WHERE id=-2999'))
+    response = client.get(BASE + '/boundaries/provinces')
+    assert response.status_code == 200
+    geometry = response.json()['features'][0]['geometry']
+    assert len(geometry['coordinates'][0][0]) < original / 2
+    assert db.scalar(text('SELECT ST_NPoints(geom) FROM districts_4_provinces WHERE id=-2999')) == original
+
+
 def test_layers_and_maps(client):
     province = data(client, "study-areas", area_type="province")[0]["id"]
     region = data(client, "study-areas", area_type="study_region")[0]["id"]

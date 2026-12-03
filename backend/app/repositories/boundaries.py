@@ -9,7 +9,10 @@ from app.models import DistrictBoundary
 def province_features(db: Session) -> dict:
     merged_geometry = func.ST_Multi(
         func.ST_Transform(
-            func.ST_UnaryUnion(func.ST_Collect(DistrictBoundary.geom)),
+            # This endpoint serves map display only; model/AOI source geometry is unchanged.
+            func.ST_SimplifyPreserveTopology(
+                func.ST_UnaryUnion(func.ST_Collect(DistrictBoundary.geom)), 100,
+            ),
             4326,
         )
     )

@@ -35,6 +35,7 @@ build/
 *.qix
 *.aux.xml
 *.ovr
+data/terrain/
 
 # Temporary and backup files
 *.tmp

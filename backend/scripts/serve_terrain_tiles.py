@@ -1,26 +1,13 @@
 import argparse
-import gzip
-import json
 import re
-import struct
+import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
 
-LAYER_METADATA = {
-    "tilejson": "2.1.0",
-    "format": "heightmap-1.0",
-    "version": "1.0.0",
-    "scheme": "tms",
-    "tiles": ["{z}/{x}/{y}.terrain"],
-}
 LAYER_PATH = re.compile(r"^/tilesets/([A-Za-z0-9_-]+)/layer\.json$")
 TILE_PATH = re.compile(r"^/tilesets/([A-Za-z0-9_-]+)/(\d+)/(\d+)/(\d+)\.terrain$")
-# Cesium's default heightmap-1.0 structure maps the sample 5000 to sea level.
-BLANK_ROOT_TILE = gzip.compress(
-    struct.pack("<H", 5000) * (65 * 65) + b"\x00\x00"
-)
 
 
 class TerrainRequestHandler(BaseHTTPRequestHandler):
@@ -39,7 +26,8 @@ class TerrainRequestHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "text/plain; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
-        self.wfile.write(body)
+        if self.command != "HEAD":
+            self.wfile.write(body)
 
     def do_OPTIONS(self) -> None:
         self.send_response(204)
@@ -49,47 +37,46 @@ class TerrainRequestHandler(BaseHTTPRequestHandler):
         self.end_headers()
 
     def do_GET(self) -> None:
+        self._serve_resource()
+
+    def do_HEAD(self) -> None:
+        self._serve_resource()
+
+    def _serve_resource(self) -> None:
         request_path = urlsplit(self.path).path
         layer_match = LAYER_PATH.fullmatch(request_path)
         if layer_match:
-            tileset_dir = self.server.tileset_root / layer_match.group(1)
-            if not tileset_dir.is_dir():
-                self._send_error(404, "Terrain tileset not found.")
-                return
-            body = json.dumps(LAYER_METADATA).encode("utf-8")
-            self.send_response(200)
-            self._cors_headers()
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Content-Length", str(len(body)))
-            self.end_headers()
-            self.wfile.write(body)
+            # Preserve format, availability and extensions from the actual generator.
+            self._send_file(self.server.tileset_root / layer_match.group(1) / "layer.json", "application/json")
             return
 
         tile_match = TILE_PATH.fullmatch(request_path)
         if tile_match:
             tileset, zoom, x, y = tile_match.groups()
-            tileset_dir = (self.server.tileset_root / tileset).resolve()
-            tile_path = (tileset_dir / zoom / x / f"{y}.terrain").resolve()
-            if not tile_path.is_relative_to(tileset_dir):
-                self._send_error(404, "Terrain tile not found.")
-                return
-            if tile_path.is_file():
-                body = tile_path.read_bytes()
-            elif (zoom, x, y) == ("0", "0", "0"):
-                body = BLANK_ROOT_TILE
-            else:
-                self._send_error(404, "Terrain tile not found.")
-                return
-            self.send_response(200)
-            self._cors_headers()
-            self.send_header("Content-Type", "application/octet-stream")
-            self.send_header("Content-Encoding", "gzip")
-            self.send_header("Content-Length", str(len(body)))
-            self.end_headers()
-            self.wfile.write(body)
+            self._send_file(self.server.tileset_root / tileset / zoom / x / f"{y}.terrain", "application/octet-stream")
             return
 
         self._send_error(404, "Terrain resource not found.")
+
+    def _send_file(self, path: Path, content_type: str) -> None:
+        path = path.resolve()
+        if not path.is_relative_to(self.server.tileset_root) or not path.is_file():
+            self._send_error(404, "Terrain resource not found.")
+            return
+        try:
+            body = path.read_bytes()
+        except OSError:
+            self._send_error(404, "Terrain resource not readable.")
+            return
+        self.send_response(200)
+        self._cors_headers()
+        self.send_header("Content-Type", content_type)
+        if body.startswith(b"\x1f\x8b"):
+            self.send_header("Content-Encoding", "gzip")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(body)
 
     def log_message(self, format: str, *args: object) -> None:
         print(f"{self.address_string()} - {format % args}")
@@ -102,12 +89,13 @@ class TerrainHTTPServer(ThreadingHTTPServer):
         tileset_root: Path,
         allowed_origins: set[str],
     ) -> None:
-        self.tileset_root = tileset_root
+        self.tileset_root = tileset_root.resolve()
         self.allowed_origins = allowed_origins
         super().__init__(server_address, TerrainRequestHandler)
 
 
 def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description="Serve Cesium Terrain Builder tiles locally.")
     parser.add_argument("--tileset-root", required=True, type=Path)
     parser.add_argument("--port", default=8001, type=int)

@@ -14,7 +14,7 @@ def test_documented_routes():
         "layers/{layer_id}", "lithology", "lithology/{feature_id}",
         "susceptibility-maps", "susceptibility-maps/{map_id}",
         "predictions", "predictions/status", "predictions/features",
-        "landslide-events", "rainfall", "alerts", "alerts/{alert_id}",
+        "landslide-events", "rainfall", "rainfall/forecast", "alerts", "alerts/{alert_id}",
     }
     assert set(paths) == {f"/api/v1/{route}" for route in expected}
 
