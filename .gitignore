@@ -8,6 +8,9 @@
 __pycache__/
 *.py[cod]
 .venv/
+.venv312/
+.deps/
+.npm-cache/
 venv/
 .pytest_cache/
 .mypy_cache/

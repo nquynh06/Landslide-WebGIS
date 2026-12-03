@@ -13,7 +13,7 @@ Các lệnh bên dưới dùng **PowerShell** và giả sử terminal đang mở
 - PostgreSQL có cài PostGIS và PostGIS Raster. Database phải có schema ứng dụng cùng 12 bảng raster trong `raster_data`; xem [hướng dẫn dựng database và nạp raster](database/README.md).
 - GeoServer chỉ cần nếu muốn xem các lớp WMS. GeoServer và PostgreSQL là dịch vụ cài/chạy riêng, không được cài bởi `pip` hoặc `npm`.
 
-DEM, terrain tiles, GeoTIFF nguồn và model nghiên cứu không được đóng gói trong repository. API đọc các raster phân tích từ PostGIS, không cần `GIS_DATA_ROOT` hay GeoTIFF trên máy chạy backend. Model dự đoán chưa được tích hợp; tính điểm sẽ unavailable cho đến khi có model đã huấn luyện và cơ chế xác minh fingerprint nguồn PostGIS.
+DEM, terrain tiles và GeoTIFF nguồn không đóng gói trong repo. Model LR final nằm tại `backend/models/landslide_lr.joblib`: bán kính 3.500 m, 47 GIS + `rain_24h_mm`. Chưa import GIS thì scoring unavailable. Xem [hướng dẫn QGIS → PostGIS](docs/qgis_postgis_setup.md).
 
 ### Cài dependencies và cấu hình môi trường
 
@@ -89,7 +89,7 @@ Invoke-RestMethod -Method Post 'http://127.0.0.1:8000/api/v1/predictions/feature
   -Body '{"longitude":103.5,"latitude":21.5}'
 ```
 
-`/predictions/features` trả 47 feature khi điểm nằm trong AOI và độ phủ dữ liệu đạt ít nhất 90%. `/predictions` chưa trả điểm vì chưa có model đã huấn luyện và adapter xác minh fingerprint PostGIS.
+`/predictions/features` trả 47 biến GIS ở 3,5 km khi độ phủ ít nhất 90%; `/predictions` nhận thêm `rain_24h_mm` để chạy LR final sau khi model/runtime/GIS đều hợp lệ.
 
 ### Ghi chú dependencies
 
@@ -99,14 +99,14 @@ Invoke-RestMethod -Method Post 'http://127.0.0.1:8000/api/v1/predictions/feature
 
 Landslide-WebGIS connects QGIS-prepared GIS data, PostgreSQL/PostGIS, GeoServer, a FastAPI backend, and a React/CesiumJS frontend for Lai Chau, Dien Bien, Son La, and Yen Bai.
 
-The backend currently extracts the fixed-5-km, 47-feature vector from PostGIS rasters. Model scoring is disabled until a trained bundle and fingerprint-aware PostGIS inference adapter are available. Rainfall and historical-event APIs are separate future data flows.
+The backend extracts 47 GIS features from PostGIS within 3.5 km, appends required input rainfall, and scores the frozen final LR after pixel/grid/AOI verification.
 
 ## 2. Project Objectives
 
 - Collect and preprocess geographic and environmental datasets.
 - Analyze landslide-related factors using QGIS.
 - Prepare terrain, geology, soil, land-cover, and distance layers in QGIS.
-- Prepare the 47-feature input path for a future fixed-5-km model.
+- Run final LR with 47 PostGIS features and supplied rainfall at 3.5 km.
 - Store spatial and application data using PostgreSQL and PostGIS.
 - Keep rainfall API/database integration as future work.
 - Develop backend services using FastAPI.
@@ -125,11 +125,11 @@ The initial study area consists of four provinces in Northern Vietnam:
 
 ## 4. Methodology
 
-The current project separates static spatial susceptibility from future time-dependent rainfall services.
+The final model combines static GIS summaries with explicitly supplied daily rainfall; automatic rainfall services remain future work.
 
 ### 4.1. Static Regional Susceptibility
 
-QGIS provides the aligned source raster/vector layers. The backend clips/query-samples the 12 aligned PostGIS rasters within a fixed 5 km region and returns 47 GIS features. The model bundle is not currently connected, so the API does not produce a score.
+QGIS supplies aligned source layers. After import, FastAPI verifies PostGIS sources, extracts 47 GIS features within 3.5 km, appends rain_24h_mm and runs the full frozen LR pipeline.
 
 ### 4.2. Rainfall and Historical Events
 
@@ -169,7 +169,7 @@ The system follows a layered architecture:
 
 ## 8. Project Status
 
-The project is under development. The backend exposes study-area boundaries and PostGIS raster features; the frontend displays a 3D map. Prediction scores remain unavailable until a trained model and PostGIS provenance validation are implemented.
+BE and FE are wired to final LR with direct rainfall input. The local PostGIS database now contains all 12 source rasters and four GIS vector layers. Live PostGIS-to-LR parity and API checks passed; see [verification results](docs/reports/2026-12-03-postgis-import-verification.json). New installations follow the QGIS import guide.
 
 - [x] Initial study area preparation.
 - [x] DEM preprocessing.
@@ -177,14 +177,14 @@ The project is under development. The backend exposes study-area boundaries and 
 - [x] Initial geology and soil data preparation.
 - [x] Road and river distance raster preparation.
 - [ ] Complete input data standardization.
-- [ ] Train and validate a fixed-5-km regional susceptibility model.
-- [x] Import and validate the 12 aligned rasters in PostGIS.
-- [ ] Implement PostGIS/model fingerprint validation before enabling scores.
+- [x] Package the evaluated final LR at 3.5 km with 48 inputs.
+- [x] Import and validate the 12 aligned rasters in local PostGIS.
+- [x] Implement PostGIS/model pixel/grid/AOI validation before enabling scores.
 - [x] Implement the PostgreSQL/PostGIS schema and application migrations.
 - [ ] Apply migrations and validate the application against the local PostGIS database.
 - [ ] Integrate operational rainfall data and an approved warning engine (future scope).
 - [x] Create the initial 3D WebGIS frontend.
-- [ ] Integrate and test the complete system.
+- [x] Test PostGIS → features → final LR → API using supplied rainfall.
 
 ## 9. Documentation
 
@@ -192,6 +192,6 @@ See the [`docs/`](docs/README.md) directory for detailed project documentation.
 
 ## 10. Disclaimer
 
-When enabled, a model score will represent relative spatial susceptibility from GIS features in a fixed 5 km region; it is not a calibrated probability or event forecast. Currently the API extracts GIS features but does not calculate a score. The selected date is display context only.
+The final LR score uses GIS within 3.5 km and supplied daily rainfall. It is not a calibrated event probability. The date describes that value; changing the date alone does not fetch or change rainfall.
 
-Rainfall and historical landslide data are not currently available in the application, and are not used to calculate the model score. The application does not issue official warnings.
+Rainfall is supplied directly through rain_24h_mm. No live rainfall API is connected; historical-event records are not model features. The application does not issue official warnings.

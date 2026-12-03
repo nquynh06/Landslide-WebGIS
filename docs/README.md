@@ -13,6 +13,7 @@ This directory contains the technical documentation of the Landslide-WebGIS proj
 | `gis_methodology.md` | Current GIS/model workflow and status of the retired rubric draft |
 | `database_design.md` | Database schema, entities, relationships, and spatial data management |
 | `api_specification.md` | Backend API endpoints, request and response structures |
+| [qgis_postgis_setup.md](qgis_postgis_setup.md) | Hướng dẫn import ranh giới, 12 raster và bật model LR final trên BE/FE |
 
 ## Documentation Guidelines
 

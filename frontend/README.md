@@ -30,11 +30,13 @@ python backend/scripts/serve_terrain_tiles.py --tileset-root "C:\GISData\terrain
 
 Set `VITE_CESIUM_TERRAIN_URL=http://127.0.0.1:8001/tilesets/dem` in `frontend/.env.local`, then restart Vite if it was already running. Keep the tile server running while using the frontend. The server allows the local frontend origins and sends CTB `.terrain` files with gzip encoding. OpenStreetMap imagery and terrain are clipped to the four province boundaries; terrain height is exaggerated 2.5× for visibility. Use the mouse wheel to zoom and middle-drag or Ctrl+left-drag to tilt the camera.
 
-## Model, date, and data limitations
+## Model, rainfall, and date
 
-The panel selects a province, map coordinate, and display date. The backend can extract model-input features from PostGIS Raster, but score inference is currently unavailable until a trained bundle and PostGIS source-fingerprint validation adapter exist. The UI shows the unavailable status and does not invent a result.
+The panel selects a province, map coordinate, rainfall date and required daily rainfall in mm (`rain_24h_mm`). The final Logistic Regression uses 47 GIS features in a fixed **3.5 km** region plus rainfall. Empty, negative or nonfinite rainfall prevents submission; 0 mm is valid.
 
-The planned model is static, uses a fixed 5 km radius, and does not use rainfall or historical-event data. The date is contextual only. Once enabled, its score will represent relative susceptibility, not a calibrated probability or an official warning. Rainfall and historical-event panels remain unavailable until real data are ingested.
+The backend loads the frozen LR bundle from `backend/models/landslide_lr.joblib` and validates PostGIS sources. Until GIS is imported or the model runtime is ready, the button stays disabled. Use **Kiểm tra lại model / GIS** after setup. See [QGIS → PostGIS setup](../docs/qgis_postgis_setup.md).
+
+The selected date describes the supplied daily rainfall (UTC+7). No rainfall provider is fetched automatically. Inputs changing during a pending request invalidate that result. The result displays score, original model threshold, rainfall and GIS coverage; it is not a calibrated event probability or an official warning. Historical-event catalog records are not model inputs.
 
 ## Build
 

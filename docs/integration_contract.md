@@ -1,6 +1,6 @@
 # GIS–Backend Integration Contract — Landslide-WebGIS
 
-> Current integration uses PostGIS boundaries and raster inputs, FastAPI feature extraction, and GeoServer WMS. The fixed-5-km model is not yet connected for scoring. Rainfall, event history, alerts, and the old rubric/weighted-overlay handover are not prediction inputs.
+> Current integration uses PostGIS boundaries and raster inputs, FastAPI feature extraction, and GeoServer WMS. The final LR uses 47 GIS features at 3.5 km plus supplied rainfall. Event history, alerts and the old rubric are not model features.
 
 ## 1. Purpose
 
@@ -34,7 +34,7 @@ Responsible for:
 - Managing GIS layer metadata.
 - Importing required vector datasets into PostGIS.
 - Verifying that PostGIS contains all runtime raster inputs.
-- Exposing feature extraction through the API; keeping scoring disabled until source provenance can be validated.
+- Exposing feature extraction and final LR scoring after complete source verification.
 - Building APIs to expose GIS metadata and spatial information.
 - Integrating rainfall records and warning logic after requirements are finalized.
 
@@ -138,9 +138,9 @@ Not every source vector must be imported into PostGIS. Import only datasets need
 
 ## 6. Model Runtime Handover
 
-`POST /api/v1/predictions/features` extracts the fixed-5-km, 47-feature vector directly from the PostGIS raster tables when coverage is at least 90%. It can be used to verify database access independently of model training. The score endpoint remains unavailable because there is no trained model and no adapter to validate that the PostGIS raster fingerprint matches model provenance. Do not configure local raster paths or bypass this validation.
+The frozen final LR is copied to backend/models/landslide_lr.joblib with schema, release, AOI and derived PostGIS fingerprints. POST /predictions/features extracts 47 GIS features at 3500 m. POST /predictions appends required rain_24h_mm and runs the full original pipeline and threshold after checking the runtime and complete PostGIS pixel/grid/AOI contract. Missing imports keep scoring unavailable.
 
-When scoring is enabled in the future, the score will represent relative susceptibility for the fixed 5 km region, not a calibrated probability or an official warning. Rainfall, historical events, and the selected date are not model inputs.
+Rain is a finite, nonnegative number in mm, using the training daily convention UTC+7. It is supplied directly; the date does not fetch a provider. Event records and legacy rubric tables are not features. See [API contract](api_specification.md#310-final-lr-assessment), [backend setup](../backend/README.md), and [QGIS import](qgis_postgis_setup.md).
 
 ## 7. Map Serving Contract
 
@@ -253,9 +253,9 @@ If the API contract or database structure changes:
 | Backend framework | FastAPI |
 | Frontend map library | React + CesiumJS |
 | Map service | GeoServer WMS (local development configuration) |
-| Prediction model | Not connected; scores remain unavailable pending training and PostGIS fingerprint validation |
-| Prediction radius | Fixed 5000 m |
-| Model features | 47 GIS summaries/fractions extracted by FastAPI from PostGIS rasters |
+| Prediction model | Frozen LR integrated; requires matching GIS imports and ML runtime |
+| Prediction radius | Fixed 3500 m |
+| Model features | 47 GIS features from PostGIS plus rain_24h_mm |
 | Rainfall API provider | TBD; no current live data |
 | Historical landslide data | Not loaded into the application database |
 | Warning thresholds | Not defined; no operational warning engine |

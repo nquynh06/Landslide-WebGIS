@@ -1,4 +1,6 @@
 from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.exc import OperationalError, TimeoutError
@@ -15,6 +17,13 @@ app.add_middleware(
     allow_headers=["Content-Type"],
 )
 app.include_router(router, prefix=settings.api_v1_prefix)
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid_request(request: Request, exc: RequestValidationError):
+    # Raw JSON can contain overflow floats; never echo them into a JSON response.
+    errors = [{key: value for key, value in error.items() if key != 'input'} for error in exc.errors()]
+    return JSONResponse(status_code=422, content={'detail': jsonable_encoder(errors)})
 
 
 @app.exception_handler(TimeoutError)

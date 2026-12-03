@@ -1,0 +1,9 @@
+# Frozen final LR runtime; use Python 3.12. Install alongside requirements.txt
+# in the API Python, or in the separate RESEARCH_PYTHON runtime.
+# The worker also needs osgeo/GDAL for the exact training CRS transform.
+# On Windows use QGIS Python, which supplies GDAL; this is not a pip-only runtime.
+joblib==1.6.0
+scikit-learn==1.9.1
+numpy==2.4.6
+pandas==3.0.6
+scipy==1.18.1

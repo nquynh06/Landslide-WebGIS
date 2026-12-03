@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
   CalendarDays,
@@ -28,7 +28,7 @@ function localDate(): string {
 function statusText(status: string): string {
   const labels: Record<string, string> = {
     outside_aoi: "Điểm nằm ngoài vùng nghiên cứu",
-    insufficient_coverage: "Dữ liệu GIS tại vùng 5 km chưa đủ độ phủ",
+    insufficient_coverage: "Dữ liệu GIS tại vùng 3,5 km chưa đủ độ phủ",
     invalid_coordinate: "Tọa độ không hợp lệ",
     invalid_coordinate_or_radius: "Tọa độ hoặc phạm vi phân tích không hợp lệ",
     crosses_split_boundary: "Vùng phân tích không được hỗ trợ bởi model",
@@ -42,6 +42,8 @@ export function App() {
   const [selectedProvince, setSelectedProvince] = useState("");
   const [selectedLocation, setSelectedLocation] = useState<MapLocation | null>(null);
   const [predictionDate, setPredictionDate] = useState(localDate);
+  const [rainfall, setRainfall] = useState("");
+  const requestVersion = useRef(0);
   const [predictionStatus, setPredictionStatus] = useState<PredictionStatus | null>(null);
   const [prediction, setPrediction] = useState<PredictionResult | null>(null);
   const [requestError, setRequestError] = useState("");
@@ -59,7 +61,32 @@ export function App() {
     selectedLocation !== null &&
     selectedProvince !== "" &&
     predictionDate !== "" &&
+    rainfall.trim() !== "" &&
+    Number.isFinite(Number(rainfall)) &&
+    Number(rainfall) >= 0 &&
     !isSubmitting;
+
+  function clearPrediction(): void {
+    requestVersion.current += 1;
+    setPrediction(null);
+    setRequestError("");
+  }
+
+  async function refreshModelStatus(): Promise<void> {
+    clearPrediction();
+    setSelectedLocation(null);
+    setPredictionStatus(null);
+    try {
+      const [status, collection] = await Promise.all([getPredictionStatus(), getProvinceBoundaries()]);
+      setPredictionStatus(status);
+      setBoundaries(collection);
+      setSelectedProvince((current) => collection.features.some((feature) => feature.properties.province === current)
+        ? current : collection.features[0]?.properties.province ?? "");
+      setBoundaryError(collection.features.length ? "" : "PostGIS chưa trả về ranh giới tỉnh. Kiểm tra dữ liệu districts_4_provinces.");
+    } catch (error: unknown) {
+      setRequestError(error instanceof Error ? error.message : "Không kiểm tra được trạng thái model.");
+    }
+  }
 
   useEffect(() => {
     let active = true;
@@ -88,11 +115,13 @@ export function App() {
       });
     return () => {
       active = false;
+      requestVersion.current += 1;
     };
   }, []);
 
   async function handlePrediction(): Promise<void> {
-    if (!selectedLocation) return;
+    if (!canPredict || !selectedLocation) return;
+    const version = ++requestVersion.current;
     setIsSubmitting(true);
     setRequestError("");
     setPrediction(null);
@@ -100,10 +129,12 @@ export function App() {
       const result = await submitPrediction({
         ...selectedLocation,
         prediction_date: predictionDate,
+        rain_24h_mm: Number(rainfall),
         province: selectedProvince,
       });
-      setPrediction(result);
+      if (version === requestVersion.current) setPrediction(result);
     } catch (error: unknown) {
+      if (version !== requestVersion.current) return;
       setRequestError(
         error instanceof ApiError
           ? error.message
@@ -117,9 +148,8 @@ export function App() {
   }
 
   function pickLocation(location: MapLocation): void {
+    clearPrediction();
     setSelectedLocation(location);
-    setPrediction(null);
-    setRequestError("");
   }
 
   return (
@@ -144,7 +174,7 @@ export function App() {
           <div className="panel-heading">
             <div className="eyebrow"><span>01</span> PHÂN TÍCH KHÔNG GIAN</div>
             <h1>Đánh giá<br /><em>vùng nhạy cảm</em></h1>
-            <p>Chọn tỉnh, xác định vị trí trên địa hình 3D và ngày xem kết quả.</p>
+            <p>Model LR final · bán kính 3,5 km · 47 biến GIS và tổng mưa 24 giờ.</p>
           </div>
 
           <section className="form-section">
@@ -155,9 +185,9 @@ export function App() {
                 id="province"
                 value={selectedProvince}
                 onChange={(event) => {
+                  clearPrediction();
                   setSelectedProvince(event.target.value);
                   setSelectedLocation(null);
-                  setPrediction(null);
                 }}
                 disabled={!provinces.length}
               >
@@ -184,8 +214,8 @@ export function App() {
                   type="button"
                   className="icon-button"
                   onClick={() => {
+                    clearPrediction();
                     setSelectedLocation(null);
-                    setPrediction(null);
                   }}
                   aria-label="Xóa vị trí đã chọn"
                   title="Xóa vị trí"
@@ -200,17 +230,34 @@ export function App() {
 
           <section className="form-section date-section">
             <div className="section-title"><span className="section-icon"><CalendarDays size={15} /></span> THỜI GIAN ĐÁNH GIÁ</div>
-            <label className="field-label" htmlFor="prediction-date">Ngày xem kết quả</label>
+            <label className="field-label" htmlFor="prediction-date">Ngày của dữ liệu mưa</label>
             <input
               id="prediction-date"
               type="date"
               value={predictionDate}
               onChange={(event) => {
+                clearPrediction();
                 setPredictionDate(event.target.value);
-                setPrediction(null);
               }}
             />
-            <p className="field-note">Model hiện là model nền tĩnh; ngày chọn chỉ phục vụ ngữ cảnh hiển thị, không làm thay đổi điểm.</p>
+            <p className="field-note">Ngày gắn với lượng mưa bạn cung cấp. Hệ thống chưa tự lấy mưa theo ngày.</p>
+            <label className="field-label" htmlFor="rainfall">Tổng mưa 24 giờ (mm)</label>
+            <input
+              id="rainfall"
+              type="number"
+              inputMode="decimal"
+              min="0"
+              step="any"
+              required
+              placeholder="Nhập lượng mưa, ví dụ 25.5"
+              value={rainfall}
+              onChange={(event) => {
+                clearPrediction();
+                setRainfall(event.target.value);
+              }}
+              aria-describedby="rainfall-note"
+            />
+            <p className="field-note" id="rainfall-note">Nhập tổng mưa ngày theo UTC+7. Chấp nhận 0 mm; không để trống hoặc nhập số âm. API mưa sẽ được kết nối sau.</p>
           </section>
 
           <section className="form-section layer-section">
@@ -237,8 +284,8 @@ export function App() {
             <div className="data-status-heading">DỮ LIỆU THEO THỜI GIAN</div>
             <div className="data-status-row">
               <span className="data-status-icon rain"><Waves size={15} /></span>
-              <span><strong>Mưa</strong><small>Chưa kết nối API / chưa có bản ghi</small></span>
-              <span className="status-tag">CHƯA CÓ</span>
+              <span><strong>Mưa</strong><small>Đầu vào nhập trực tiếp · chưa kết nối API</small></span>
+              <span className="status-tag">NHẬP TAY</span>
             </div>
             <div className="data-status-row">
               <span className="data-status-icon events"><ShieldAlert size={15} /></span>
@@ -256,6 +303,10 @@ export function App() {
               </div>
             </div>
           )}
+
+          <button className="model-refresh" type="button" onClick={() => void refreshModelStatus()} disabled={isSubmitting}>
+            <RotateCcw size={14} /> Kiểm tra lại model / GIS
+          </button>
 
           <button
             className="predict-button"
@@ -288,7 +339,8 @@ export function App() {
                   {prediction.gis_coverage !== null && (
                     <div className="coverage-line">Độ phủ GIS trong vùng phân tích <strong>{(prediction.gis_coverage * 100).toFixed(1)}%</strong></div>
                   )}
-                  <p className="result-disclaimer">Điểm nhạy cảm tương đối, không phải xác suất xảy ra sạt lở. Chưa tích hợp mưa.</p>
+                  <p className="field-note">Mưa đầu vào: {prediction.rain_24h_mm} mm · ngày {prediction.prediction_date}. Ngưỡng LR: {prediction.threshold?.toFixed(3)}.</p>
+                  <p className="result-disclaimer">Điểm model sử dụng GIS và lượng mưa đã nhập, chưa được hiệu chuẩn thành xác suất sạt lở thực tế.</p>
                 </>
               ) : (
                 <p className="result-disclaimer">{statusText(prediction.prediction_status)}. Không thay dữ liệu thiếu bằng điểm 0.</p>

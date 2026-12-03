@@ -41,7 +41,8 @@ def test_lithology_list_filter_pagination_and_detail(client, db):
     assert rows[0]["litho"] == "Granite" and rows[0]["area_km2"] == 1.25
     assert "geom" not in rows[0]
     assert data(client, f"lithology/{rows[0]['id']}") == rows[0]
-    assert [row["id"] for row in data(client, "lithology", page_size=1, page=2)] == [-1002]
+    assert [row["id"] for row in data(client, "lithology", page_size=1, page=1)] == [-1002]
+    assert [row["id"] for row in data(client, "lithology", page_size=1, page=2)] == [-1001]
     assert data(client, "lithology", litho_id=99) == []
 
 

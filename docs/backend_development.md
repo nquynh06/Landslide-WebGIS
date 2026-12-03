@@ -1,6 +1,6 @@
 # Backend Development Guide — Landslide-WebGIS
 
-> For the current ports, environment variables, model runtime, and run commands, follow [`backend/README.md`](../backend/README.md). The current model is fixed-5-km ML, not rubric/weighted-overlay scoring.
+> Historical development notes. Current final LR integration uses 3500 m and 48 inputs including rain_24h_mm. Follow [backend README](../backend/README.md), [API contract](api_specification.md#310-final-lr-assessment), and [QGIS import guide](qgis_postgis_setup.md). Disabled-scoring descriptions below refer to the earlier milestone.
 
 ## 1. Purpose
 

@@ -1,5 +1,7 @@
 # PostgreSQL/PostGIS cho Landslide-WebGIS
 
+Để bật model LR final 3,5 km trên BE/FE, xem [hướng dẫn import QGIS → PostGIS từng bước](../docs/qgis_postgis_setup.md). Hướng dẫn đó dùng đúng nguồn GIS đã train và kiểm tra fingerprint trước khi cho phép tính điểm.
+
 [`schema.sql`](schema.sql) tạo các bảng nghiệp vụ, ba bảng vector ranh giới `country`, `districts_4_provinces`, `study_area_4_provinces`, bảng địa chất GLiM `lithology_4provinces`, hai bảng nối và các index. [`seed.sql`](seed.sql) nạp dữ liệu mẫu cho môi trường phát triển. Bạn có thể dựng DB bằng pgAdmin theo các bước dưới đây hoặc dùng PowerShell từ gốc repo theo mục 1–3.
 
 ## Dựng database bằng pgAdmin 4

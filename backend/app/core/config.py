@@ -51,7 +51,7 @@ class Settings(BaseSettings):
     def model_bundle_path(self) -> Path:
         if self.research_model_path:
             return Path(self.research_model_path).expanduser()
-        return self.research_path / "models" / "fixed5km_v1" / "model.joblib"
+        return BACKEND_ROOT / "models" / "landslide_lr.joblib"
 
     @property
     def prediction_python_path(self) -> Path | None:
