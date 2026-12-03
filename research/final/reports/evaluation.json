@@ -1,0 +1,50 @@
+{
+  "model": "lr",
+  "threshold": 0.28839018936678334,
+  "validation": {
+    "n": 20,
+    "positive_fraction": 0.5,
+    "average_precision": 0.635123895712131,
+    "roc_auc": 0.6699999999999999,
+    "precision": 0.5882352941176471,
+    "recall": 1.0,
+    "f1": 0.7407407407407407,
+    "confusion_matrix": [
+      [
+        3,
+        7
+      ],
+      [
+        0,
+        10
+      ]
+    ]
+  },
+  "test": {
+    "n": 36,
+    "positive_fraction": 0.5,
+    "average_precision": 0.8700072128116505,
+    "roc_auc": 0.8611111111111112,
+    "precision": 0.72,
+    "recall": 1.0,
+    "f1": 0.8372093023255814,
+    "confusion_matrix": [
+      [
+        11,
+        7
+      ],
+      [
+        0,
+        18
+      ]
+    ]
+  },
+  "original_automatic_selection": "rf",
+  "final_selection": "lr",
+  "selection_reason": "User requested LR final after viewing comparison and held-out results; historical test is already observed.",
+  "source_files": {
+    "validation.json": "e32c24eb22b875d93bcf8bd57b00622eb7f0b5646e8892fb6c7de8053e3db719",
+    "test.json": "237d213334beb5286e76ef26b1d2001c0ced5cec73cce064c65239ba1112f70a",
+    "test_predictions.csv": "44be0eb714ec1504f6830fe2df60b1c537ed33ba558fb12bf2785b16686b388b"
+  }
+}

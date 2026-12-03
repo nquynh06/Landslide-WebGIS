@@ -1,100 +1,85 @@
 # Landslide-WebGIS API
 
-FastAPI cung cấp API cho ranh giới PostGIS, thuộc tính GLiM, metadata ứng dụng và trích xuất raster PostGIS trong vùng cố định 5 km. Model chưa được tích hợp để tính điểm. Mưa và lịch sử sạt lở vẫn là các luồng dữ liệu riêng, chưa có dữ liệu vận hành. Xem [hợp đồng API](../docs/api_specification.md) và [hướng dẫn tích hợp](../docs/integration_contract.md).
+FastAPI đọc 12 raster PostGIS, trích 47 biến GIS trong vùng **3.500 m**, ghép **rain_24h_mm**, rồi chạy model **Logistic Regression final**. Bundle đã đặt tại `models/landslide_lr.joblib`; không train lại. Mưa có thể nhập tay hoặc tự lấy dự báo ngày từ Open-Meteo / ECMWF IFS; xem [hướng dẫn mưa dự báo](../docs/rainfall_setup.md).
 
-## 1. Cài môi trường
+**Chưa import dữ liệu QGIS thì GIS sẽ unavailable.** Làm theo [hướng dẫn QGIS → PostGIS](../docs/qgis_postgis_setup.md). Backend không mở GeoTIFF khi phục vụ yêu cầu; chỉ đọc raster trong DB và fingerprint trong `models/`.
 
-Từ thư mục `backend/`, dùng Python 3.11 để cài các thư viện của dự án.
+Máy hiện tại đã được import ngày 03/12/2026: 12 raster, 4 vector và 16 layer danh mục thật; model báo ready. [Kết quả xác minh](../docs/reports/2026-12-03-postgis-import-verification.json) ghi 60 test BE qua và 36 điểm PostGIS khớp LR gốc. Không chạy lại lệnh tạo bảng/import vào các bảng đã có dữ liệu.
+
+## Cài môi trường mới
+
+Dùng Python **3.12**. Từ `backend/`:
 
 ```powershell
-python --version
-python -m pip install -r requirements.txt
+python -m venv .venv
+& .venv/Scripts/python.exe -m pip install -r requirements.txt -r requirements-model.txt
 ```
 
-Tạo `.env` từ `.env.example` nếu chưa có. Điền `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` theo PostgreSQL trên máy; giữ đúng tên database đang dùng, không dùng mật khẩu trong tài liệu mẫu. `FRONTEND_ORIGINS` khai báo origin frontend được phép gọi API.
+Tạo `.env` từ `.env.example` nếu chưa có; điền đúng kết nối PostgreSQL và `FRONTEND_ORIGINS`. Giữ `RESEARCH_MODEL_PATH` trống để dùng bundle trong `backend/models`. Worker cần cả thư viện ML và `osgeo/GDAL` để chiếu tọa độ đúng như lúc train. Trên Windows đặt `RESEARCH_PYTHON` tới QGIS Python; chỉ để trống khi Python của API đã có đủ ML và GDAL. Cài pip hai requirements chưa tự cung cấp GDAL trên Windows. Không cần thư mục research khi triển khai API.
 
-Backend đọc raster trực tiếp từ schema PostGIS `raster_data`; không cần `GIS_DATA_ROOT` hay các file GeoTIFF trên máy chạy API. Database phải bật cả `postgis` và `postgis_raster`, có đủ 12 bảng raster lưu trong database (không phải tham chiếu file ngoài), EPSG:32648, pixel 250 m, cùng lưới, và bảng AOI `public.study_area_4_provinces`. Cách bật extension, import dữ liệu và xác minh bảng được ghi ở [README database](../database/README.md).
-
-`POST /api/v1/predictions/features` kiểm tra riêng đường đọc dữ liệu. Điểm dự đoán vẫn tắt: model chưa được huấn luyện, và backend chưa có adapter đối chiếu fingerprint nguồn PostGIS với fingerprint trong model bundle. Không bỏ bước này để tránh dùng sai dữ liệu khi suy luận.
-
-Các biến dưới đây dành cho bước triển khai model về sau:
-
-| Biến | Giá trị |
+| Biến | Ý nghĩa |
 |---|---|
-| `RESEARCH_PYTHON` | Python runtime có joblib, pandas và scikit-learn tương thích với bundle |
-| `RESEARCH_MODEL_PATH` | Đường dẫn tới bundle đáng tin cậy `fixed5km_v1/model.joblib` |
-| `RESEARCH_ROOT` | Mặc định là thư mục `research/` trong repo; chỉ dùng để xác định đường dẫn model mặc định |
-| `PREDICTION_TIMEOUT_SECONDS` | Timeout cho một lần suy luận, mặc định 180 giây |
+| RESEARCH_MODEL_PATH | Tùy chọn; bundle LR đáng tin cậy, metadata cùng thư mục |
+| RESEARCH_PYTHON | Python chứa đúng bộ thư viện ML và osgeo/GDAL; máy hiện tại dùng QGIS Python |
+| PREDICTION_TIMEOUT_SECONDS | Timeout mỗi lần gọi worker, mặc định 180 giây |
+| DB_COMMAND_TIMEOUT_SECONDS | Timeout mỗi truy vấn DB, mặc định 30 giây |
+| RAINFALL_PROVIDER | `open_meteo` hoặc trống; dự báo hôm nay và hai ngày tới, UTC+7 |
+| RAINFALL_API_KEY | Không dùng với Open-Meteo phi thương mại; để trống |
 
-Model bundle hiện chưa được huấn luyện/commit vào repository và chưa có adapter xác minh fingerprint nguồn PostGIS, vì vậy điểm dự đoán vẫn unavailable. `GET /api/v1/predictions/status` báo riêng trạng thái PostGIS và model. Chỉ nạp bundle do nhóm tạo và tin cậy vì joblib dùng serialization có thể thực thi mã.
+`requirements-model.txt` cố định các phiên bản của release; đặc biệt sklearn **1.9.1**. Chỉ nạp bundle do nhóm tạo và tin cậy. `RESEARCH_ROOT` được giữ để tương thích cấu hình cũ, không còn xác định model mặc định.
 
-## 2. Chạy API và kiểm tra
-
-```powershell
-python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
-```
-
-Từ một terminal khác:
+Với QGIS Python, cài các gói ML vào `backend/.deps` từ thư mục `backend/` nếu máy mới chưa có:
 
 ```powershell
-Invoke-RestMethod 'http://127.0.0.1:8000/api/v1/health'
-Invoke-RestMethod 'http://127.0.0.1:8000/api/v1/boundaries/provinces'
-Invoke-RestMethod 'http://127.0.0.1:8000/api/v1/predictions/status'
-Invoke-RestMethod -Method Post 'http://127.0.0.1:8000/api/v1/predictions/features' `
-  -ContentType 'application/json' `
-  -Body '{"longitude":103.5,"latitude":21.5}'
-Invoke-RestMethod 'http://127.0.0.1:8000/api/v1/study-areas?area_type=province'
-Invoke-RestMethod 'http://127.0.0.1:8000/api/v1/lithology?page_size=5'
-Invoke-RestMethod 'http://127.0.0.1:8000/api/v1/rainfall?data_type=observation'
-Invoke-RestMethod 'http://127.0.0.1:8000/api/v1/alerts/-1'
+& 'C:/Program Files/QGIS 4.2.3/bin/python-qgis.bat' -m pip install --target .deps -r requirements-model.txt
 ```
 
-Health trả `{"status":"ok","database":"connected"}` khi truy vấn DB thành công. `/api/v1/predictions/features` là phép thử độc lập: backend truy vấn raster trong PostGIS, lấy vùng tròn 5 km, dùng mask hợp lệ chung và trả 47 feature khi độ phủ đạt ít nhất 90%. `/api/v1/boundaries/provinces` trả GeoJSON bốn tỉnh đã dissolve từ `districts_4_provinces`. `/api/v1/lithology` trả thuộc tính GLiM, không trả geometry. Swagger UI tại [localhost/docs](http://127.0.0.1:8000/docs), ReDoc tại [localhost/redoc](http://127.0.0.1:8000/redoc).
+GDAL chỉ chiếu điểm WGS84 → EPSG:32648; các pixel/feature vẫn đọc từ PostGIS. Cách này tránh sai lệch số thực giữa GDAL và PostGIS làm đổi ô nằm đúng rìa hình tròn 3,5 km.
 
-Hiện tại `/api/v1/predictions` trả `503 MODEL_UNAVAILABLE`; không bật điểm số chỉ bằng cách cấu hình model path. Chỉ triển khai scoring sau khi có adapter xác minh fingerprint của raster PostGIS với provenance của model bundle.
+## Chạy trên máy hiện tại
 
-Trong `/api/v1/predictions/status`, `gis_configured: true` xác nhận raster PostGIS sẵn sàng; `status: "unavailable"` và `runtime_configured: false` là bình thường cho đến khi model scoring được tích hợp.
+Môi trường kiểm thử đã được cài trong `.venv312`, dùng Python đi kèm QGIS. Trong `backend/` chạy:
 
-Ví dụ kiểm tra model:
+```powershell
+& .venv312/Scripts/python.exe -c "import os,runpy; dll=os.add_dll_directory('C:/Program Files/QGIS 4.2.3/bin'); runpy.run_module('uvicorn',run_name='__main__')" app.main:app --host 127.0.0.1 --port 8000
+```
+
+Đường dẫn DLL ở trên dành riêng cho QGIS Python trên máy hiện tại. `.env` đã trỏ `RESEARCH_PYTHON` tới QGIS Python; thư viện inference nằm trong `backend/.deps` (không commit). Với Python 3.12 thông thường và `.venv` đã cài hai requirements, lệnh đơn giản là:
+
+```powershell
+& .venv/Scripts/python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+Swagger: http://127.0.0.1:8000/docs. Chạy FE từ `frontend/` bằng `npm ci` rồi `npm run dev`.
+
+## Hợp đồng dự đoán
+
+- `GET /api/v1/predictions/status`: kiểm tra checksum model, runtime sklearn, raster/grid/pixel/AOI và tile chồng lặp. `status=ready` khi cả ba cờ cấu hình đều true. Chưa import GIS thì trả `unavailable` kèm phần thiếu.
+- `POST /api/v1/predictions/features`: chỉ trích **47 biến GIS**, không cần mưa và không tính score. Bán kính 3500 m; điểm và tâm ô chứa điểm phải thuộc AOI; độ phủ hợp lệ chung ít nhất 90%.
+- `POST /api/v1/predictions`: trích GIS và chạy full LR pipeline cùng mưa đầu vào.
+- `GET /api/v1/rainfall/forecast?longitude=103.5&latitude=21.5&prediction_date=YYYY-MM-DD`: mưa dự báo ngày, không cần DB; cache theo điểm/ngày trong các khoảng 30 phút.
 
 ```powershell
 Invoke-RestMethod 'http://127.0.0.1:8000/api/v1/predictions/status'
 Invoke-RestMethod -Method Post 'http://127.0.0.1:8000/api/v1/predictions' `
-  -ContentType 'application/json' `
-  -Body '{"longitude":103.5,"latitude":21.5,"prediction_date":"2026-12-02","province":"Sơn La"}'
+  -ContentType 'application/json; charset=utf-8' `
+  -Body '{"longitude":103.5,"latitude":21.5,"prediction_date":"2026-12-03","province":"Son La","rain_24h_mm":25.5}'
 ```
 
-Kết quả là điểm nhạy cảm tương đối cho vùng bán kính cố định 5 km, không phải xác suất sự kiện hay cảnh báo theo thời gian. Nếu vùng nằm ngoài AOI/thiếu độ phủ, API trả trạng thái không hỗ trợ và không thay điểm thiếu bằng `0`. Mưa/lịch sử sạt lở vẫn để trống nếu DB chưa có dữ liệu.
+Mưa nhập tay là tổng mưa ngày UTC+7 tính bằng mm; bắt buộc hữu hạn, không âm, chấp nhận 0. Giữ `rainfall_source=manual` (mặc định) để dùng hợp đồng cũ. Với `rainfall_source=open_meteo_forecast`, bỏ `rain_24h_mm`: BE tự lấy tổng mưa ngày được chọn và trả `rainfall_forecast` kèm provenance. Hỗ trợ hôm nay và hai ngày kế tiếp theo UTC+7. Ngày khác trả 422; upstream lỗi/thiếu dữ liệu trả `503 RAINFALL_UNAVAILABLE`, không thay bằng 0. Kết quả không lưu thành bản ghi quan trắc.
 
-Nếu health trả `503 DATABASE_UNAVAILABLE`, dùng `psql` thử cùng host, cổng, user và tên DB trong `.env`. Ví dụ với cấu hình local trong file mẫu:
+Kết quả gồm `score`, `predicted_label`, `threshold`, `gis_coverage`, `analysis_radius_m=3500`, `rain_24h_mm`, `prediction_scope=susceptibility_with_input_rainfall`. Ngưỡng giữ nguyên **0.28839018936678334**; score chưa hiệu chuẩn thành xác suất sạt lở thực tế.
 
-```powershell
-psql -h localhost -p 5432 -U postgres -d landslide_webgis -c 'SELECT current_database(), current_user'
-```
+Ngoài AOI/thiếu độ phủ: score và nhãn null. Thiếu model/runtime/GIS tương thích: `503 MODEL_UNAVAILABLE`. Thiếu raster ở endpoint features: `503 RASTER_DATA_UNAVAILABLE`. Đầu vào không hợp lệ: 422. Không lưu prediction vào DB hoặc tạo cảnh báo.
 
-Lỗi `password authentication failed` cần kiểm tra cặp `DB_USER` và `DB_PASSWORD`. Lỗi `database "landslide_webgis" does not exist` cần tạo DB theo [hướng dẫn database](../database/README.md). Sau khi health trả 200, gọi `/api/v1/study-areas?area_type=province` để kiểm tra cả bảng và dữ liệu mẫu; kết quả mong đợi là bốn tỉnh.
+Fingerprint so sánh toàn bộ mosaic của 12 raster mỗi lần kiểm tra/dự đoán để phát hiện pixel bị thay, không chỉ đọc metadata. Điều này có thể tốn thời gian; chưa cache khi chưa có cơ chế phiên bản dữ liệu bất biến.
 
-## 3. Kiểm thử
-
-Dựng và seed DB `landslide_webgis_test` theo phần 3 của database README. Từ `backend/` chạy:
+## Kiểm thử
 
 ```powershell
 python -m pytest -q
-python -m alembic check
 ```
 
-Fixtures mở transaction và rollback trên DB kiểm thử. Pytest kiểm tra DB thật, 16 API paths, CORS, validation, model-readiness và phân trang; test tích hợp cần database PostGIS riêng có hậu tố `_test`. `python -m alembic check` dùng DB phát triển đã chạy migration.
+Bộ test catalog/database cần DB PostGIS riêng có hậu tố `_test`, được dựng bằng schema/seed theo [database README](../database/README.md). Fixtures rollback sau mỗi test. Test model có thể đối chiếu 36 dự đoán LR gốc nếu dataset research cục bộ có sẵn. Test PostGIS tổng hợp chỉ chạy truy vấn SELECT và không import GIS.
 
-## 4. Cấu trúc
-
-| Thư mục | Trách nhiệm |
-|---|---|
-| `app/core/` | Settings, SQLAlchemy engine và session |
-| `app/models/` | ORM ánh xạ bảng PostgreSQL/PostGIS |
-| `app/schemas/` | Query, response, validation và phân trang |
-| `app/repositories/` | Truy vấn, lọc và sắp xếp |
-| `app/services/` | Tra tài nguyên và ghép chi tiết cảnh báo |
-| `app/api/v1/endpoints/` | Router cho boundaries, prediction và các API tài nguyên |
-| `migrations/`, `tests/` | Alembic và bộ kiểm thử |
-
-Frontend dùng GeoServer WMS trực tiếp; GeoServer cần bật CORS cho `http://localhost:5173`. API không thay GeoServer để truyền raster. Bảng rainfall/landslide_events và các endpoint hiện hữu được giữ lại nhưng có thể trả danh sách rỗng.
+Các endpoint boundaries, GLiM, rainfall, events, alerts và GeoServer WMS giữ hợp đồng hiện có. Dữ liệu mưa trong danh mục chưa được tự động đưa vào model.

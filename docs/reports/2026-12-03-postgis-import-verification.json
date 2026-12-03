@@ -1,0 +1,110 @@
+{
+  "verified_on": "2026-12-03",
+  "application_database": "landslide_webgis",
+  "test_database": "landslide_webgis_test",
+  "raster_count": 12,
+  "raster_tiles": {
+    "elevation": 19,
+    "slope": 19,
+    "distance_roads": 19,
+    "distance_rivers": 19,
+    "clay": 19,
+    "sand": 19,
+    "silt": 19,
+    "soc": 19,
+    "bdod": 19,
+    "cfvo": 19,
+    "lithology": 19,
+    "landcover": 19
+  },
+  "vector_counts": {
+    "country": 1561,
+    "districts_4_provinces": 38,
+    "study_area_4_provinces": 38,
+    "lithology_4provinces": 100
+  },
+  "catalog_final_layers": 16,
+  "source_checksums_verified": 15,
+  "model_sha256": "3522c30a5d453eab5bb525d0e0c3ae6bf4c44bc27fdbd449f11b0d64028772e8",
+  "model_unchanged": true,
+  "readiness": {
+    "status": "ready",
+    "model_configured": true,
+    "gis_configured": true,
+    "runtime_configured": true,
+    "analysis_radius_m": 3500,
+    "prediction_scope": "susceptibility_with_input_rainfall",
+    "message": "Final LR is ready; supply daily rainfall in mm."
+  },
+  "backend_tests": {
+    "passed": 60,
+    "failed": 0
+  },
+  "frontend_production_build": "passed",
+  "postgis_to_final_lr_parity": {
+    "points": 36,
+    "features_each": 47,
+    "max_score_error": 8.104628079763643e-15,
+    "all_labels_match": true
+  },
+  "api": {
+    "/api/v1/health": {
+      "status_code": 200
+    },
+    "/api/v1/boundaries/provinces": {
+      "status_code": 200
+    },
+    "/api/v1/lithology?page_size=100": {
+      "status_code": 200
+    },
+    "/api/v1/layers?processing_status=final&page_size=100": {
+      "status_code": 200
+    },
+    "/api/v1/predictions/status": {
+      "status_code": 200
+    },
+    "features": {
+      "status_code": 200,
+      "aoi_cell_count": 613
+    },
+    "prediction": {
+      "status_code": 200,
+      "result": {
+        "prediction_date": "2026-12-03",
+        "rain_24h_mm": 17.29880836754357,
+        "province": null,
+        "longitude": 103.60661588145369,
+        "latitude": 21.259596332656518,
+        "analysis_radius_m": 3500,
+        "prediction_status": "ok",
+        "threshold": 0.28839018936678334,
+        "score": 0.025679673431549907,
+        "predicted_label": 0,
+        "gis_coverage": 1.0,
+        "prediction_scope": "susceptibility_with_input_rainfall",
+        "message": "Uses the supplied daily rainfall (mm); no rainfall API is fetched automatically."
+      }
+    },
+    "outside_aoi": {
+      "status_code": 200,
+      "prediction_status": "outside_aoi"
+    },
+    "invalid_rain": {
+      "status_code": 422
+    }
+  },
+  "outside_projection_domain": {
+    "longitude": 15,
+    "latitude": 0,
+    "features_http": 200,
+    "prediction_http": 200,
+    "status": "outside_aoi"
+  },
+  "notes": [
+    "Pixels and region statistics are read from PostGIS.",
+    "GDAL worker reproduces training projection and validates a frozen boundary control.",
+    "Original GIS and model source files were not changed.",
+    "Raster2pgsql used temporary ASCII copies because the source path contains Vietnamese characters.",
+    "Operational rainfall provider remains deferred; rain_24h_mm is supplied directly."
+  ]
+}

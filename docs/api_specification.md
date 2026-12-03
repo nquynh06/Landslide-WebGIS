@@ -8,15 +8,15 @@ The backend is responsible for:
 - Providing study area information.
 - Providing four-province GeoJSON boundaries from PostGIS.
 - Providing GIS layer metadata.
-- Reading PostGIS Raster inputs and extracting the 47-feature fixed-5-km vector.
-- Keeping model scoring unavailable until a trained bundle and source-fingerprint validation adapter exist.
+- Reading PostGIS Raster inputs and extracting the 47-feature fixed-3.5-km vector.
+- Running the frozen final LR with 47 GIS features plus manual rainfall or BE-fetched Open-Meteo forecast rainfall after source verification.
 - Retaining catalog endpoints for historical landslide events and rainfall; these may return empty collections until verified data is loaded.
 - Retaining alert APIs for future use; no operational warning engine is currently configured.
 - Integrating with GeoServer for map layers.
 
 The backend is developed using FastAPI and PostgreSQL/PostGIS.
 
-> Rainfall, event, and alert examples below describe API shapes only; they are not claims that operational data or warning rules are configured. These resources do not affect model predictions.
+> Rainfall, event, and alert catalog examples below describe API shapes only; they are not claims that operational records or warning rules are configured. Prediction rainfall comes from manual input or the separate Open-Meteo forecast service, not automatically from catalog rows.
 
 ## 2. General API Convention
 
@@ -244,7 +244,7 @@ Example response:
 
 Purpose: Retrieve one map's metadata, legend and publication information.
 
-This catalogue is not the fixed-5-km model endpoint. A map metadata row does not imply that a final raster or legend exists.
+This catalogue is separate from the final LR point endpoint. A map metadata row does not imply that a final raster or legend exists.
 
 **GET `/api/v1/susceptibility-maps/{map_id}/map-info`**
 
@@ -387,87 +387,77 @@ Alert levels and trigger thresholds are TBD until the rainfall warning methodolo
 
 Purpose: Return a GeoJSON `FeatureCollection` containing one dissolved feature per province, generated from `districts_4_provinces` in PostGIS. The frontend uses this endpoint to display and select the study-area provinces.
 
+Display geometry is simplified with `ST_SimplifyPreserveTopology` at a 100 m tolerance in the source projected CRS before conversion to EPSG:4326. This does not update stored district geometry, the model AOI, or GIS feature extraction; use source geometry for exact spatial analysis.
+
 The response is standard GeoJSON at the top level, rather than the API's usual `{"data": ...}` envelope.
 
-### 3.10 Static Model Assessment
+### 3.10 Final LR assessment
 
-**GET `/api/v1/predictions/status`**
+**GET `/api/v1/predictions/status`** checks the trusted final model, compatible sklearn runtime, PostGIS raster readiness, full pixel/grid fingerprints, nonoverlapping tiles and exact AOI. Returns `status: ready|unavailable`, `model_configured`, `gis_configured`, `runtime_configured`, `analysis_radius_m: 3500`, `prediction_scope: susceptibility_with_input_rainfall`, and `message`. Missing imports keep scoring unavailable. No local GeoTIFF is read by the API.
 
-Purpose: Report PostGIS raster readiness and model/runtime readiness. The current backend does not read local GeoTIFF files. A ready raster store does not mean model scoring is available.
+**POST `/api/v1/predictions/features`** accepts WGS84 coordinates:
 
-**POST `/api/v1/predictions/features`**
+```json
+{"longitude":103.5,"latitude":21.5}
+```
 
-Purpose: Verify that the backend can read the model-input rasters from PostGIS and return the feature vector without running a model.
+Returns 47 GIS feature values in `features`, `analysis_radius_m: 3500`, `prediction_status`, `aoi_cell_count`, `valid_cell_count`, `gis_coverage`, coordinates and `message`. It runs no model and needs no rainfall. Region cells are grid centres within the circle and AOI; all required raster values must be valid on a common mask. Coverage must be at least 90%. Both the selected point and its containing grid cell must belong to the AOI.
 
-Request:
+`prediction_status` is `ok`, `outside_aoi` or `insufficient_coverage`. Unsupported regions have null features. Missing/incompatible raster storage returns `503 RASTER_DATA_UNAVAILABLE`.
+
+**POST `/api/v1/predictions`** runs the frozen LR model:
 
 ```json
 {
-  "longitude": 103.5,
-  "latitude": 21.5
+  "longitude":103.5,
+  "latitude":21.5,
+  "prediction_date":"2026-12-03",
+  "province":"Son La",
+  "rain_24h_mm":25.5
 }
 ```
 
-Coordinates are WGS84. The backend clips the 12 aligned raster tables in `raster_data` to the 5 km region and AOI, then applies one common valid-cell mask. A feature vector is returned only when at least 90% of AOI cells have valid values across all required rasters.
+In manual mode (`rainfall_source: manual`, the default), `rain_24h_mm` is required, a finite JSON number >=0 (not a string or boolean). 0 is valid; missing/negative/nonfinite values return 422. It represents supplied daily rainfall in mm aligned with the training day convention UTC+7. Province is optional display context. Historical events and rainfall catalog rows are not fetched for inference.
 
-Response shape for a supported location:
+In forecast mode, send `rainfall_source: open_meteo_forecast` and **omit** `rain_24h_mm`. BE obtains the selected day's forecast through the service below, uses that amount for inference and returns it with provenance. Supplying an amount in forecast mode returns 422. Response fields include `rainfall_source` and nullable `rainfall_forecast`; the latter has the same shape as the forecast endpoint. The UI labels today's forecast input explicitly rather than calling it observed rainfall.
+
+Illustrative supported response (not a claim about the example location's actual score):
 
 ```json
 {
-  "longitude": 103.5,
-  "latitude": 21.5,
-  "analysis_radius_m": 5000,
-  "prediction_status": "ok",
-  "aoi_cell_count": 1259,
-  "valid_cell_count": 1259,
-  "gis_coverage": 1.0,
-  "features": {
-    "elevation_mean": 1105.35,
-    "elevation_p90": 1280.0,
-    "slope_mean": 0.0
-  },
-  "message": "Features were extracted from PostGIS rasters."
+  "longitude":103.5,
+  "latitude":21.5,
+  "prediction_date":"2026-12-03",
+  "province":"Son La",
+  "rain_24h_mm":25.5,
+  "analysis_radius_m":3500,
+  "prediction_status":"ok",
+  "score":0.63,
+  "predicted_label":1,
+  "threshold":0.28839018936678334,
+  "gis_coverage":0.97,
+  "prediction_scope":"susceptibility_with_input_rainfall",
+  "rainfall_source":"manual",
+  "rainfall_forecast":null,
+  "message":"Uses caller-supplied daily rainfall (mm)."
 }
 ```
 
-The example is illustrative and shows only part of `features`; a successful response contains all 47 values. `prediction_status` can be `outside_aoi` or `insufficient_coverage`; in those cases `features` is null. The API returns `503 RASTER_DATA_UNAVAILABLE` if required PostGIS Raster tables are missing or incompatible.
+The 48 inputs are ordered as in `backend/models/feature_schema.json`. The full saved StandardScaler + LR pipeline and original threshold are used without refitting. `score >= threshold` gives label 1. Unsupported regions have null score/label/threshold. Missing or incompatible model/runtime/GIS returns `503 MODEL_UNAVAILABLE`. Backend checks and feature reads share one repeatable-read database snapshot. Responses are not persisted and do not create alerts. Scores are not calibrated real-world event probabilities.
 
-**POST `/api/v1/predictions`**
+The worker uses the same GDAL WGS84-to-UTM coordinate transform as training to preserve circle-edge cell membership. It needs osgeo/GDAL (provided by QGIS Python). Raster pixel values and GIS statistics remain database-based; no local GeoTIFF is read by the inference API.
 
-Status: Currently returns `503 MODEL_UNAVAILABLE`. A trained model and a PostGIS source-fingerprint-aware inference adapter are not yet available. Do not treat feature extraction as a prediction score.
+Import instructions: [QGIS → PostGIS](qgis_postgis_setup.md). Source verification scans all 12 mosaics and can take time; do not bypass it by editing fingerprint files.
 
-Request:
+### 3.11 Forecast rainfall
 
-```json
-{
-  "longitude": 103.5,
-  "latitude": 21.5,
-  "prediction_date": "2026-12-02",
-  "province": "Sơn La"
-}
-```
+**GET `/api/v1/rainfall/forecast`** accepts required `longitude` (-180..180), `latitude` (-90..90) and `prediction_date` (ISO date). It needs no database connection. Dates supported are today and the next two days in UTC+7; other dates return `422 FORECAST_DATE_UNSUPPORTED`.
 
-The date and province are request/display context only. If scoring is enabled in the future, the coordinate will define a fixed 5,000 m region and the API will supply the 47 GIS features extracted from PostGIS.
+The provider is Open-Meteo Forecast with fixed `models=ecmwf_ifs`, `daily=precipitation_sum`, units mm and `timezone=Asia/Ho_Chi_Minh`. The result contains input coordinates, date, `rain_24h_mm`, `source=open_meteo_forecast`, `provider=Open-Meteo`, `weather_model=ecmwf_ifs`, timezone, `window_start`, exclusive `window_end`, UTC `fetched_at`, actual forecast `grid_longitude`/`grid_latitude`, and `spatial_aggregation=forecast_grid_cell`.
 
-Future successful response shape, after model training and provenance validation:
+The amount represents a full calendar day (00:00 to next midnight UTC+7), including future hours for today. It is not rainfall probability, a rolling last-24-hours amount, or an observed total so far. Forecast grid-cell precipitation is not the CMORPH area-weighted 3.5 km average used in training; forecast-input model performance is not validated. No forecast is persisted as an observed catalog record or used to create an alert.
 
-```json
-{
-  "prediction_date": "2026-12-02",
-  "province": "Sơn La",
-  "longitude": 103.5,
-  "latitude": 21.5,
-  "analysis_radius_m": 5000,
-  "prediction_status": "ok",
-  "score": 0.63,
-  "predicted_label": 1,
-  "gis_coverage": 0.97,
-  "prediction_scope": "static_susceptibility_without_rainfall",
-  "message": "The selected date is recorded for display only. Rainfall and historical events are not model inputs."
-}
-```
-
-If scoring is enabled in the future, `score` will be a relative model score, not a calibrated probability of a landslide. The date will remain display context only. The endpoint does not persist predictions or create alerts.
+Upstream timeout, HTTP errors, malformed response, wrong units/timezone, missing values and invalid precipitation return `503 RAINFALL_UNAVAILABLE`. Missing values never become 0. A bounded in-memory cache holds up to 128 point/day/time-bucket keys and refreshes in 30-minute buckets; errors are not cached. `fetched_at` indicates retrieval time, not a model run's issuance time. See [setup](rainfall_setup.md).
 
 ## 4. Future Administrative Endpoints
 
@@ -541,13 +531,13 @@ Each endpoint should have:
 
 ## 8. Implemented M2 contract
 
-The current contract includes 15 GET endpoints and two POST endpoints under `/api/v1` (`/predictions/features` and `/predictions`). The map display endpoint `/susceptibility-maps/{map_id}/map-info` is not implemented; CesiumJS uses the configured GeoServer WMS URL for published map layers.
+The current contract includes 16 GET endpoints and two POST endpoints under `/api/v1` (`/predictions/features` and `/predictions`). The map display endpoint `/susceptibility-maps/{map_id}/map-info` is not implemented; CesiumJS uses the configured GeoServer WMS URL for published map layers.
 
-- Resource responses use `{"data": ...}` except standard GeoJSON and prediction responses. All seven catalog lists support `page` (1–2147483647, default 1) and `page_size` (1–100, default 20). A page past the last item returns an empty array.
-- Study areas, layers and maps sort by ascending ID. Events, rainfall and alerts sort by descending event date, valid time and issue time respectively, then ascending ID. Undated events sort last.
+- Resource responses use `{"data": ...}` except standard GeoJSON, prediction and forecast-rainfall responses. All seven catalog lists support `page` (1–2147483647, default 1) and `page_size` (1–100, default 20). A page past the last item returns an empty array.
+- Study areas, layers, lithology and maps sort by ascending ID. Events, rainfall and alerts sort by descending event date, valid time and issue time respectively, then ascending ID. Undated events sort last.
 - Time filters accept ISO 8601 timestamps with an explicit offset, including Z. The start is inclusive, the end exclusive. If both are present, start must precede end. Event dates are interpreted at midnight UTC. Undated events appear only in queries without a time bound. Rainfall filtering uses `observed_at`, which is the valid time for both observations and forecasts.
 - Filter names are listed in section 3. The map's study area identifies its registered extent, which may be a multi-province region. Layers can be filtered by any linked study area.
 - Unknown detail IDs return 404 with `detail.code=RESOURCE_NOT_FOUND`. Parameter validation returns the default FastAPI 422 response. Database unavailability returns 503 with `detail.code=DATABASE_UNAVAILABLE`.
 - Study area detail returns metadata. The draft map detail includes a nullable legend. Alert detail adds `trigger_reason` and `rainfall_records`. Public schemas omit storage paths and geometries in M2.
 - Development fixtures may use synthetic sample rows. Do not treat those rows as real events, rainfall observations, or warnings. The user's operational database can legitimately return empty rainfall/event/alert lists until verified data is loaded.
-- Feature extraction reads raster pixels from PostGIS. Prediction scoring remains unavailable until a trained `fixed5km_v1` bundle can be matched against the PostGIS source fingerprint. Rainfall, event history, the selected date, and old rubric/weighted-overlay tables are not feature inputs.
+- Feature extraction reads 47 GIS features from PostGIS at 3500 m; scoring appends explicit rain_24h_mm. The date itself, event history and legacy rubric tables are not model features.

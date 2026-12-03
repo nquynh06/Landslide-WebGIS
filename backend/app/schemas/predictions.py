@@ -1,14 +1,26 @@
 from datetime import date
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
+
+from app.schemas.rainfall_forecast import RainfallForecast
 
 
 class PredictionRequest(BaseModel):
     longitude: float = Field(ge=-180, le=180, allow_inf_nan=False)
     latitude: float = Field(ge=-90, le=90, allow_inf_nan=False)
     prediction_date: date
+    rain_24h_mm: float | None = Field(default=None, ge=0, allow_inf_nan=False, strict=True)
+    rainfall_source: Literal["manual", "open_meteo_forecast"] = "manual"
     province: str | None = Field(default=None, max_length=100)
+
+    @model_validator(mode="after")
+    def validate_rainfall(self):
+        if self.rainfall_source == "manual" and self.rain_24h_mm is None:
+            raise ValueError("rain_24h_mm is required for manual rainfall.")
+        if self.rainfall_source == "open_meteo_forecast" and self.rain_24h_mm is not None:
+            raise ValueError("Forecast rainfall is fetched by BE; omit rain_24h_mm.")
+        return self
 
 
 class PredictionFeaturesRequest(BaseModel):
@@ -21,9 +33,9 @@ class PredictionStatus(BaseModel):
     model_configured: bool
     gis_configured: bool
     runtime_configured: bool
-    analysis_radius_m: Literal[5000] = 5000
-    prediction_scope: Literal["static_susceptibility_without_rainfall"] = (
-        "static_susceptibility_without_rainfall"
+    analysis_radius_m: Literal[3500] = 3500
+    prediction_scope: Literal["susceptibility_with_input_rainfall"] = (
+        "susceptibility_with_input_rainfall"
     )
     message: str
 
@@ -31,7 +43,7 @@ class PredictionStatus(BaseModel):
 class PredictionFeaturesOut(BaseModel):
     longitude: float
     latitude: float
-    analysis_radius_m: Literal[5000] = 5000
+    analysis_radius_m: Literal[3500] = 3500
     prediction_status: Literal["ok", "outside_aoi", "insufficient_coverage"]
     aoi_cell_count: int = Field(ge=0)
     valid_cell_count: int = Field(ge=0)
@@ -42,15 +54,19 @@ class PredictionFeaturesOut(BaseModel):
 
 class PredictionOut(BaseModel):
     prediction_date: date
+    rain_24h_mm: float = Field(ge=0, allow_inf_nan=False, strict=True)
+    rainfall_source: Literal["manual", "open_meteo_forecast"] = "manual"
+    rainfall_forecast: RainfallForecast | None = None
     province: str | None
     longitude: float
     latitude: float
-    analysis_radius_m: Literal[5000] = 5000
+    analysis_radius_m: Literal[3500] = 3500
     prediction_status: str
-    score: float | None = Field(default=None, ge=0, le=1)
+    threshold: float | None = Field(default=None, ge=0, le=1, allow_inf_nan=False)
+    score: float | None = Field(default=None, ge=0, le=1, allow_inf_nan=False)
     predicted_label: Literal[0, 1] | None = None
     gis_coverage: float | None = Field(default=None, ge=0, le=1)
-    prediction_scope: Literal["static_susceptibility_without_rainfall"] = (
-        "static_susceptibility_without_rainfall"
+    prediction_scope: Literal["susceptibility_with_input_rainfall"] = (
+        "susceptibility_with_input_rainfall"
     )
     message: str

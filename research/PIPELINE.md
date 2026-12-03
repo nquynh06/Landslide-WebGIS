@@ -1,156 +1,367 @@
-# Hướng dẫn chạy pipeline
+# Tự chạy pipeline: chuẩn hóa ngày → lọc nguồn → GIS → train → suy luận
 
-## CLI hiện hành: một model cho vùng cố định 5 km
+Tài liệu này hướng dẫn bạn tự chạy. Việc cập nhật code/tài liệu **không tạo dataset hoặc huấn luyện model mới**. Các thư mục `fixed5km_v1` và `region_radius_v1` đang có là artifact lịch sử; không ghi đè hoặc đổi tên để dùng như phiên bản mới.
 
-[Workflow](../docs/ml_training_workflow.md) hiện dùng một classifier, 47 thống kê GIS trong vòng **5000 m** cho cả hai nhãn và lúc suy luận. `uncertainty_m` không là feature; không có model B hoặc bước dự đoán bán kính. Schema mới `regional-fixed5km-v1` từ chối dataset/bundle bán kính riêng cũ.
+**Cách chạy được khuyên dùng:** chỉnh [configs/workflow.json](configs/workflow.json), rồi nhấp đúp **[workflow.cmd](workflow.cmd)** để chọn bước từ menu. Không cần gõ các đường dẫn trong PowerShell. Các lệnh dài bên dưới vẫn dùng được nếu bạn muốn điều khiển từng tham số.
 
-Dataset mới `data/processed/fixed5km_v1/` có 215 mẫu báo cáo và 215 đối chứng; mẫu dương bị loại thêm khi vùng 5 km giao ranh phân tập (190 hàng) hoặc coverage dưới 90% (18 hàng). Có 312/86/32 hàng train/valid/test và không chung ô AOI qua ranh tập. Artifact `region_radius_v1` vẫn giữ làm lịch sử, không dùng cho suy luận 5 km.
+**Trạng thái code:** `prepare` xử lý GIS và chuẩn hóa ngày; `cmorph_rainfall.py` ghép mưa lịch sử; trainer/predict nhận **47 GIS hoặc 48 biến GIS + mưa** theo schema. API dự báo thời tiết chưa tích hợp. Bản GIS reviewed hiện có 190 hàng; bản CMORPH hiện có 186 hàng. Config mặc định trỏ train vào bản CMORPH có sẵn, không chạy lại prepare/ghép mưa trước khi train.
 
-Mở PowerShell trong `research/`; các thư mục v1 đã có, chọn phiên bản mới để tái tạo:
+Chạy lần lượt các bước bên dưới. Dừng sau bước 4 nếu bạn chỉ muốn process và kiểm tra dữ liệu; bước 5 là lệnh train riêng do bạn chủ động chạy.
 
-```powershell
-$RegionalPython = 'C:\Program Files\QGIS 4.2.3\bin\python-qgis.bat'
-& $RegionalPython region_experiment.py prepare --output data/processed/fixed5km_v2
-& $RegionalPython region_experiment.py train --dataset data/processed/fixed5km_v2 --output models/fixed5km_v2
-& $RegionalPython region_experiment.py predict --input data/interim/query_points.csv --model models/fixed5km_v1/model.joblib --output reports/query_fixed5km.csv
-```
+## 0. Chạy bằng một file config và menu
 
-CSV suy luận chỉ cần `record_id,longitude,latitude`; tự dùng 5000 m. Nếu có cột `analysis_radius_m`, giá trị phải là 5000, giá trị khác trả không hợp lệ thay vì âm thầm dùng model sai phạm vi. Trả `score`, `predicted_label`, `prediction_status`, `analysis_radius_m=5000`, feature và coverage. Ngoài AOI/thiếu GIS/đầu vào sai: điểm trống. Chỉ nạp joblib tự tạo/tin cậy; schema, feature, phiên bản sklearn và fingerprint GIS phải khớp.
+1. Mở `configs/workflow.json` bằng VS Code, sửa các đường dẫn cần dùng rồi lưu.
+2. Nhấp đúp `workflow.cmd` trong `research/`. Chọn `1` để xem đường dẫn có/thiếu và output đã tồn tại hay chưa.
+3. Chọn đúng một bước: `2` prepare, `3` ghép mưa, `4` train, `5` predict; `0` để thoát. Menu đọc lại config sau mỗi lựa chọn nên có thể sửa file khi menu đang mở.
 
-Prepare đọc inventory sạch và bảng làm việc đầy đủ 503 hàng ngoài repo để loại đối chứng; có thể chỉ định `--input`, `--known-inventory`, `--coverage` (mặc định 0.9). Lưu dataset/manifest/checksum, không ghi đè phiên bản cũ. Dùng GIS/block/seed/split từ `configs/default.json`; mẫu đối chứng 1:1 trong từng tập, cùng vùng 5 km. Train so Dummy/LR/RF, chọn bằng validation AP và ngưỡng F1, lưu lựa chọn trước khi chấm test. Các tập đã được dùng trong pilot bán kính riêng trước đó nên kết quả mới là thăm dò, không phải kiểm định ngoài hoàn toàn mới. Chưa tích hợp backend/WebGIS hoặc thử GBDT/MLP vùng.
-
-**Phần từ Môi trường trở xuống là CLI tại điểm cũ** qua `run.ps1`, schema 37 chiều; không thay thế lệnh fixed5km ở trên. Các đoạn 374 hàng/tọa độ trống là trạng thái lịch sử. Không tự bật cờ duyệt tại điểm để chạy flow vùng.
-
-## Môi trường
-
-Mở PowerShell trong **`research/`**. Máy hiện tại đã cài; máy khác chạy `setup` một lần:
-
-```powershell
-.\run.ps1 setup
-.\run.ps1 test -q
-.\run.ps1 --help
-```
-
-Wrapper dùng Python của QGIS 4.2.3 để có GDAL, numpy, scipy và pandas. Các thư viện ML được khóa phiên bản trong `requirements-qgis.txt`, cài riêng vào `.deps/`, không đổi môi trường backend. Nếu QGIS ở chỗ khác, đặt `$env:LANDSLIDE_QGIS_PYTHON = '...\bin\python-qgis.bat'`. Python hệ thống hiện chưa có GDAL. Lệnh nền tương đương: `& 'C:\Program Files\QGIS 4.2.3\bin\python-qgis.bat' run.py ...`.
-
-`run.ps1` tính đường dẫn lệnh từ `research/`; `gis_dir` tính từ file config. Có thể dùng `run.ps1 --config configs/my_config.json <lệnh> ...`. Mọi lệnh từ chối ghi đè đầu ra đã có; dùng tên phiên bản mới.
-
-## 1. Bổ sung và duyệt tọa độ
-
-**Cập nhật raw ngày 30/11/2026:** đã có [bộ mở rộng 503 hàng](data/raw/README.md), gồm374 gốc +129 bổ sung. Bảng interim374 dưới đây vẫn giữ nguyên. Khi bắt đầu định vị bản mở rộng, chỉ định `--input data/raw/sat-lo-nui-tay-bac-expanded-2026-11-30.json` và một đường dẫn `--output` mới; pipeline chưa tự đổi mặc định sang bộ mới. Các hàng mới cũng cần duyệt nguồn/quá trình/vị trí, chưa đủ dùng cho model.
-
-Đã có `data/interim/inventory_coordinate_template.csv`: đủ **374 bản ghi**, giữ mô tả và nguồn, tọa độ trống, trạng thái chưa xác minh. Tạo một bản mới bằng:
-
-```powershell
-.\run.ps1 prepare-inventory --output data/interim/inventory_v2.csv
-```
-
-Làm việc trên bản sao, giữ nguyên `raw/`. Các trường cần duyệt:
-
-| Cột | Cách điền |
+| Mục trong config | Bạn chỉnh gì |
 |---|---|
-| `record_id` | Mã ổn định, duy nhất |
-| `longitude`, `latitude` | Kinh độ/vĩ độ EPSG:4326, số thập phân |
-| `location_quality` | Baseline đầu nhận `point_supported`; giữ gần đúng/chưa định vị riêng |
-| `uncertainty_m` | Sai số vị trí có căn cứ, mét; không tự điền 0 |
-| `site_id`, `event_id` | Cùng địa điểm/sự kiện phải dùng chung mã; phải rà soát trước khi cấp mã cho sự kiện độc lập |
-| `process_type`, `location_role` | Baseline nhận `landslide`, `initiation`; không tự coi tọa độ thiệt hại là nơi khởi phát |
-| `eligible_for_primary_model` | `true` sau khi kiểm tra bằng chứng, sai số và biến thiên raster trong vùng sai số |
-| `label`, `label_source` | Điểm đã xác minh có nhãn 1; cập nhật căn cứ nhãn, giữ nguồn và `review_notes` |
+| `runtime.qgis_python` | Đường dẫn `python-qgis.bat` trên máy. Nếu đã đặt `LANDSLIDE_QGIS_PYTHON`, biến môi trường này được ưu tiên. |
+| `gis.directory`, `gis.aoi` | Thư mục raster và tên/đường dẫn AOI dùng cho prepare/predict. |
+| `prepare` | CSV inventory, bảng nguồn loại đối chứng, bán kính `radius_m`, coverage và thư mục dataset mới. |
+| `rainfall` | Dataset đã review ngày, thư mục mới có mưa, cache, CSV mưa ngày và số luồng tải. |
+| `train` | Dataset muốn train, thư mục model và thư mục báo cáo. |
+| `predict` | CSV truy vấn, file model và file kết quả. |
 
-Không tự lấy tâm xã. Nhiều báo cáo trong một ô 250 m phải gộp thành một mẫu; code báo lỗi nếu trùng ô. Xuất riêng điểm đủ dùng thành `data/interim/positives_reviewed.csv`. Pipeline không tự geocode/xác minh nguồn hoặc gộp sự kiện thay người nghiên cứu.
+**Mọi đường dẫn tương đối trong `workflow.json` đều tính từ `research/`**, không tính từ `configs/` hoặc thư mục đang mở PowerShell. Có thể dùng đường dẫn tuyệt đối. Dùng dấu `/` trong JSON, ví dụ `D:/data/inventory.csv`; nếu dùng `\` phải viết `\\`. JSON không hỗ trợ comment.
 
-## 2. Lấy thuộc tính GIS
+Ví dụ chỉ muốn train bộ CMORPH đang có thì chỉnh mục này, sau đó chọn `4` trong menu:
 
-```powershell
-.\run.ps1 inspect-gis --output reports/gis_v2.json
-.\run.ps1 extract --input data/interim/positives_reviewed.csv --output data/processed/positive_features_v1.csv
+```json
+"train": {
+  "dataset": "data/processed/r3500_cmorph_v1",
+  "output": "models/r3500_cmorph_v1",
+  "reports": "reports/r3500_cmorph_v1"
+}
 ```
 
-Đầu ra giữ metadata và thêm **12 feature**, `x/y` theo mét, `cell_id`, `block_id`, `gis_status`. Đọc ô chứa tọa độ, không nội suy mã đá/lớp phủ. Hai khoảng cách dùng raster `_corrected`. Số 0 hợp lệ được giữ, NoData thành thiếu. Ngoài raster/AOI, tọa độ lỗi và dữ liệu thiếu có trạng thái riêng. CRS/kích thước/geotransform của 12 raster phải khớp.
+Các bước có input/output **riêng**, không tự chạy dây chuyền hoặc tự chuyển sang dataset mới nhất. Mặc định prepare xuất `r3500_dates_v2`, ghép mưa vẫn lấy bản **đã review ngày** `r3500_dates_reviewed_v1` và xuất `r3500_cmorph_v2`, còn train đang trỏ bản có sẵn `r3500_cmorph_v1`. Nếu bạn muốn train bản mới sau khi ghép, sửa `train.dataset` sang thư mục mới đó. Sau prepare cần review ngày trước khi chọn nguồn ghép mưa; không prepare đè lên bản reviewed.
 
-Ba vector được dùng đúng vai trò: AOI xác định vùng, `district.geojson` thêm `gis_province/gis_district`, GLiM GPKG tra `gis_lithology_name` và kiểm tra bảng mã. Metadata không trở thành feature nguy cơ bổ sung. Lưu SHA256 của **15 file**; không sửa project QGIS hoặc nguồn.
+Output đã tồn tại sẽ bị chặn trước khi chạy; đổi tên phiên bản trong config khi muốn chạy lại. Cache mưa có thể tái sử dụng. Thông số chia block/seed/tỷ lệ split vẫn nằm trong `configs/default.json`; các đường dẫn khi dùng menu lấy từ `workflow.json`. `prepare.radius_m` chỉ điều khiển prepare; train/predict tiếp tục đọc bán kính từ dataset/model đã lưu.
 
-Sáu biến đất giữ **giá trị đang lưu trong raster** vì band chưa khai báo đầy đủ đơn vị. Không tự đổi đơn vị hoặc ép clay+sand+silt=100%. Nếu xác minh rồi đổi thang, cần phiên bản schema/dataset/model mới. Chưa dùng mưa.
+Predict cần có model sau khi bạn train và CSV truy vấn do bạn chuẩn bị; việc menu check báo thiếu hai input này trước lần train/predict đầu tiên là bình thường. Đợt thêm config chỉ chạy kiểm thử và xem lệnh, không process, tải mưa hoặc train trên inventory thật.
 
-## 3. Chia vùng rồi lấy mẫu đối chứng
-
-```powershell
-.\run.ps1 split --input data/processed/positive_features_v1.csv --output data/processed/positive_split_v1.csv
-.\run.ps1 sample-controls --input data/processed/positive_split_v1.csv --regions data/processed/positive_split_v1.csv.regions.json --output data/processed/dataset_v1.csv
-```
-
-Gộp block liên quan qua site/event, giữ nguyên nhóm trong một tập. Nhãn không tham gia phân vùng. Các block AOI chưa có điểm dương cũng được phân tập trước khi lấy đối chứng. Không đủ ba nhóm độc lập: báo lỗi, không chia ngẫu nhiên hàng thay thế.
-
-Đối chứng lấy đều theo ô đủ 12 biến trong **từng vùng đã khóa**, không lọc dốc thấp/rubric. Nhãn 0 có `label_source=pseudo_absence_uniform_cell`. Loại ô dương và khoảng cách `buffer_m + uncertainty_m` quanh mọi điểm dương đầu vào. Sự kiện chưa biết/chưa định vị vẫn có thể nằm trong đối chứng; nhãn 0 không đồng nghĩa an toàn chắc chắn. Các lớp phủ, kể cả nước, được giữ nếu đủ dữ liệu; đổi phạm vi phải áp dụng cùng quy tắc cho cả hai nhãn.
-
-Config mặc định: block **20 km**, tỉ lệ nhóm **60/20/20**, âm:dương **1:1**, buffer cộng thêm **500 m**, seed 42. Đây là tham số **khởi đầu khảo sát**, chưa xác nhận phù hợp vùng này. Cần rà soát trên development trước khi khóa nghiên cứu; không chọn bằng điểm test. Chưa có khoảng đệm tự động tách các tập; hai block khác nhau có thể sát nhau. `.summary.json` báo mẫu/nhãn/tỉnh/block và khoảng cách gần nhất giữa các tập. Tỉ lệ số hàng có thể khác tỉ lệ nhóm.
-
-Giữ CSV cùng `.gis.json`, `.regions.json`, `.summary.json` theo phiên bản. CSV có checksum; sửa sau khi lấy mẫu sẽ bị chặn lúc train.
-
-## 4. Train và chọn model bằng valid
+Nếu thích dùng lệnh ngắn, từ `research/` có thể chạy:
 
 ```powershell
-.\run.ps1 train --input data/processed/dataset_v1.csv --output models/run_v1
+.\workflow.cmd check
+.\workflow.cmd prepare --dry-run
+.\workflow.cmd rainfall --dry-run
+.\workflow.cmd train --dry-run
 ```
 
-So sánh cùng dữ liệu: **Dummy, LR, RF, Gradient Boosting, MLP (32,16)**. Median/chuẩn hóa chỉ fit train. One-hot cố định 20 mã đá + 7 mã lớp phủ; cùng 10 biến số thành **37 thành phần**. Không BERT, SMOTE hoặc nhãn rubric.
+`--dry-run` chỉ hiện lệnh và đường dẫn đã resolve, không chạy bước xử lý. Bỏ cờ này để chạy đúng bước đã chọn. `run.ps1 test`, `run.ps1 setup` và CLI cũ vẫn giữ nguyên cách dùng.
 
-MLP dừng bằng valid bên ngoài; GBDT tắt chia valid ngẫu nhiên nội bộ. Chọn model bằng **valid average precision**, chọn ngưỡng theo **valid F1**; hòa giữ ứng viên đơn giản xuất hiện trước. Average precision tổng hợp đường precision–recall, không phải diện tích hình thang; phụ thuộc tỉ lệ đối chứng. Test không tham gia fit/chọn model/ngưỡng, chỉ lưu checksum để khóa. Không fit lại trên valid/test. Bản đầu chưa có grid search hoặc spatial cross-validation tự động.
+## 1. Một biến điều khiển lọc nguồn và bán kính GIS
 
-| Đầu ra trong `models/run_v1/` | Ý nghĩa |
-|---|---|
-| `model.joblib` | Model chọn + tiền xử lý + ngưỡng + quy tắc suy luận |
-| `candidates/*.joblib` | Cả năm ứng viên |
-| `validation.json` | Bảng so sánh, coverage valid, epoch MLP |
-| `feature_schema.json` | Thứ tự 37 thành phần, danh mục train, quy tắc thiếu, provenance và phiên bản |
-| `configuration.json` | Tham số thực tế |
-| `MODEL_CARD.md` | Phạm vi và giới hạn |
-
-Có thể đổi riêng `training` trong config hoặc thử `train ... --epochs 10`. Không thay quy tắc dữ liệu/lấy mẫu mà giữ dataset cũ. Train lỗi nếu một biến thiếu hoàn toàn hoặc hàng không đạt quy tắc. Valid/test gặp mã chưa học được giữ trạng thái và báo coverage.
-
-## 5. Đánh giá test sau khi chốt
-
-```powershell
-.\run.ps1 evaluate --input data/processed/dataset_v1.csv --model models/run_v1/model.joblib --output reports/test_run_v1
-```
-
-Chỉ đánh giá `split=test`, kiểm tra trùng development và checksum của nguyên tập test. Xuất `metrics.json`, `predictions.csv`: average precision, ROC-AUC, precision/recall/F1, confusion matrix `[[TN,FP],[FN,TP]]`, coverage và theo tỉnh khi có. AUC/AP là `null` nếu phần được chấm chỉ còn một lớp. Chỉ số tính trên phần test được chấm, phụ thuộc nhãn đối chứng; đọc cùng coverage. Không chọn lại model bằng điểm test.
-
-## 6. Suy luận tọa độ mới / dùng từ backend
-
-CSV tối thiểu: `record_id,longitude,latitude`.
-
-```powershell
-.\run.ps1 predict --input data/interim/query_points.csv --model models/run_v1/model.joblib --output reports/query_predictions.csv
-```
-
-Đầu ra: `score` 0–1, `predicted_label`, `prediction_status`, feature để kiểm tra. Ngoài AOI, thiếu danh mục, mã lỗi/chưa gặp train hoặc thiếu số nhiều hơn mức từng gặp ở train: **để trống điểm**, không trả 0. Bản đầu chưa có bộ phát hiện tổng quát giá trị số ngoài phân bố train.
-
-Backend có thể dùng cùng hàm trong môi trường GDAL/ML tương thích, thêm `research/src` vào đường dẫn import:
+Khi dùng menu, sửa `prepare.radius_m` trong `workflow.json`. Nếu chạy CLI thủ công mà không truyền `--radius-m`, giá trị dự phòng vẫn là biến trong [region_experiment.py](region_experiment.py):
 
 ```python
-from landslide_research.gis import GIS
-from landslide_research.model import load_bundle
-from landslide_research.cli import predict_coordinates
-
-bundle = load_bundle('.../models/run_v1/model.joblib')
-gis = GIS('.../QGIS/ie402')
-result = predict_coordinates(bundle, gis, points_dataframe)
+ANALYSIS_RADIUS_M = 3500  # Giá trị hiện tại trong code, đơn vị mét
 ```
 
-Hàm kiểm tra fingerprint GIS trước suy luận. Chỉ nạp joblib mình tạo/tin cậy. Chưa thêm endpoint FastAPI hoặc triển khai model vào backend. Điểm là **nhạy cảm theo vị trí, chưa có mưa**, chưa phải xác suất sạt trong 24 giờ.
+Giá trị này có hai tác dụng khi chạy **prepare**:
 
-## Code nằm ở đâu và đã kiểm tra gì
+1. Chỉ giữ hàng có **`0 < uncertainty_m < ANALYSIS_RADIUS_M`**. Đây là nhỏ hơn nghiêm ngặt: 3500 loại cả hàng đúng 3500 m; 5000 loại cả hàng đúng 5000 m. Giá trị trống, không phải số, không hữu hạn hoặc không dương bị loại kèm lý do.
+2. Tổng hợp GIS trong vòng tròn có bán kính đúng giá trị đó cho mọi mẫu dương và đối chứng. Bán kính không được thêm thành feature; model vẫn có 47 thống kê GIS.
 
-| File trong `src/landslide_research/` | Vai trò |
+Không cần đổi tên `REGION_SCHEMA`; code mới dùng schema chung `regional-fixed-radius-v2` và lưu bán kính trong manifest/bundle. Phạm vi hỗ trợ hiện tại 500–5000 m, phải là số hữu hạn. `uncertainty_m` của nguồn được giữ nguyên, không ghi đè bằng bán kính GIS.
+
+Ví dụ với CSV sạch 423 hàng hiện có: đặt 3500 sẽ giữ **177 hàng trước bước GIS**, đặt 5000 sẽ giữ **341 hàng trước bước GIS**. Sau đó có thể giảm tiếp vì coverage/giao ranh; đây không phải số mẫu cuối cùng. Những con số này mô tả CSV hiện có, không phải một lần prepare mới đã chạy.
+
+**Train đọc bán kính từ manifest của dataset; predict đọc từ bundle model**, không dùng giá trị biến đang sửa trong file. Vì vậy bạn có thể đổi biến để chuẩn bị bộ khác mà không làm model đã lưu đọc GIS sai bán kính.
+
+## 2. Mở môi trường và đặt tên phiên bản đầu ra
+
+Mở PowerShell trong `research/`:
+
+```powershell
+Set-Location -LiteralPath 'D:\KHAI\mon hoc\năm 3\HK1 2025-2026\IE402 (thông tin địa lý 3 chiều)\Landslide-WebGIS\research'
+
+$RegionalPython = if ($env:LANDSLIDE_QGIS_PYTHON) {
+    $env:LANDSLIDE_QGIS_PYTHON
+} else {
+    'C:\Program Files\QGIS 4.2.3\bin\python-qgis.bat'
+}
+
+# Ví dụ này dùng ANALYSIS_RADIUS_M = 3500 ở bước 1.
+# Dùng phiên bản mới để có các cột ngày; không ghi đè r3500_v1 đang có.
+$RunId = 'r3500_dates_v1'
+$DataDir = Join-Path 'data/processed' $RunId
+$ModelDir = Join-Path 'models' $RunId
+$ReportDir = Join-Path 'reports' $RunId
+
+$InventoryPath = Join-Path $PWD.Path 'data/interim/inventory_5km_cleaned.csv'
+$KnownInventoryPath = 'D:\KHAI\mon hoc\năm 3\HK1 2025-2026\IE402 (thông tin địa lý 3 chiều)\outputs\20261201-resume\inventory_all503_geolocation_working.csv'
+```
+
+`$RunId` chỉ là tên phiên bản, **không đặt bán kính**. Dùng cùng tên cho ba thư mục để dễ đối chiếu; đổi thành `r3500_dates_v2` khi chạy lại. Các lệnh từ chối ghi đè thư mục/file đã tồn tại. Không tạo trước `$DataDir`, `$ModelDir` hay `$ReportDir`; script tự tạo khi cần. Giữ phiên PowerShell này để các bước sau dùng được biến đã đặt; nếu mở cửa sổ mới, chạy lại phần khai báo ở trên.
+
+Máy hiện tại đã có thư viện trong `.deps/`; không cần cài lại. Máy mới cần QGIS Python/GDAL và các thư viện theo `requirements-qgis.txt` (có thể dùng `run.ps1 setup`). Không dùng Python hệ thống nếu thiếu GDAL hoặc thư viện ML.
+
+Có thể kiểm tra đường dẫn trước khi chạy, các dòng sau cần trả `True`:
+
+```powershell
+Test-Path -LiteralPath $RegionalPython
+Test-Path -LiteralPath $InventoryPath
+Test-Path -LiteralPath $KnownInventoryPath
+```
+
+## 3. Process data: lọc inventory và tổng hợp GIS
+
+Chạy **riêng bước prepare**, chưa train:
+
+```powershell
+& $RegionalPython region_experiment.py prepare `
+    --input $InventoryPath `
+    --known-inventory $KnownInventoryPath `
+    --coverage 0.9 `
+    --output $DataDir
+
+if ($LASTEXITCODE -ne 0) { throw 'Prepare lỗi; dừng và xem thông báo, chưa chạy train.' }
+```
+
+Prepare sẽ:
+
+1. Đọc CSV nguồn, chuẩn hóa `reported_time`, rồi lọc theo điều kiện bất định ở bước 1; in số hàng giữ/loại và trạng thái ngày trước khi mở GIS.
+2. Chia nhóm không gian theo block/seed/tỷ lệ từ `configs/default.json`.
+3. Trích 47 thống kê từ 12 raster trong vùng bán kính đã chọn, trên phần giao AOI.
+4. Tách vùng giao ranh train/valid/test hoặc có coverage dưới 90% trong phần AOI.
+5. Lấy đối chứng 1:1 trong mỗi tập, cùng bán kính GIS; tránh vùng bất định của **toàn bộ nguồn đã biết**, không chỉ các hàng vừa qua ngưỡng lọc.
+6. Kiểm tra không có ô AOI dùng chung giữa các tập và xuất dataset/manifest.
+
+`$InventoryPath` là bảng sạch 423 hàng dùng làm nguồn mẫu dương. `$KnownInventoryPath` là bảng gốc 503 hàng dùng để tránh lấy đối chứng gần các vị trí sạt lở đã biết. File này nằm trong thư mục `outputs` của **thư mục môn học**, ngang hàng với repo `Landslide-WebGIS`, không nằm trong `research/`. Lệnh trên truyền rõ đường dẫn để dễ kiểm tra. Nếu chuyển máy, sửa hai biến đường dẫn cho đúng vị trí file.
+
+Nếu bỏ tham số `--known-inventory`, code dùng mặc định cùng bảng đó: `../outputs/20261201-resume/inventory_all503_geolocation_working.csv` tính từ repo, hoặc `../../outputs/20261201-resume/inventory_all503_geolocation_working.csv` tính từ `research/`.
+
+Không tự lọc bớt bảng `--known-inventory` theo ngưỡng train: các sự kiện bị loại khỏi mẫu dương vẫn cần được tránh khi lấy đối chứng. Không thay dữ liệu `raw/`, `interim/` khi chạy prepare.
+
+### Chuẩn hóa ngày được chạy tự động trong prepare
+
+Không cần lệnh riêng. `reported_time` được giữ nguyên; ba file CSV đầu ra có thêm các cột:
+
+| Cột | Ý nghĩa |
 |---|---|
-| `schema.py` | Hợp đồng 12 feature, bảng mã, preprocessing 37 thành phần |
-| `gis.py` | GDAL, CRS, AOI, NoData, đọc raster/vector, fingerprint |
-| `data.py` | Inventory, chia vùng, đối chứng, kiểm tra nhóm, checksum |
-| `model.py` | Train, chọn model, lưu/nạp, đánh giá, suy luận |
-| `cli.py` | Các lệnh, duyệt dữ liệu, nối tọa độ → GIS → model |
+| `event_date_start`, `event_date_end` | Mốc lịch `YYYY-MM-DD`, bao gồm cả hai đầu. Theo ngày địa phương Việt Nam; không tự suy ra giờ xảy ra sự kiện. |
+| `event_date_precision` | `day`, `range`, `month`, `year` hoặc `unknown`. Biên tháng/năm biểu diễn mức độ biết thời gian, không khẳng định sự kiện xảy ra ở ngày đầu/cuối. |
+| `event_date_status` | `ok`, `report_time`, `multiple_dates`, `invalid_date`, `needs_review`, `missing` hoặc `not_assigned_control`. |
+| `event_date_daily_eligible` | Chỉ `True` khi đọc được một ngày cụ thể và trạng thái `ok`. Chỉ xác nhận đủ rõ về ngày, chưa xác nhận đủ dữ liệu mưa. |
+| `event_date_note` | Lý do yêu cầu rà soát hoặc cách diễn giải thời gian. |
 
-Test dùng raster/vector tạo trong thư mục tạm để kiểm tra trọn CLI, split/buffer, preprocessing, năm model, artifact và các trường hợp từ chối. Một test đối chiếu trực tiếp GDAL trên **12 raster thật** và metadata vector; tự skip khi máy khác thiếu QGIS ngoài repo. Model trong test là mô phỏng, không lưu làm model nghiên cứu.
+Ví dụ:
 
-`reports/gis_manifest.json` là kiểm tra nguồn GIS thật; `data/interim/inventory_coordinate_template.csv` là việc cần bổ sung. Còn cần định vị/duyệt inventory và khóa protocol trước khi training/evaluation thật.
+| `reported_time` | Kết quả | Đủ rõ về ngày để ghép mưa theo ngày? |
+|---|---|---|
+| `Khoảng 15 giờ 30 ngày 24/06/2018` | `2018-06-24`, `day`, `ok` | Có |
+| `24–25/06/2018` | `2018-06-24` đến `2018-06-25`, `range` | Chưa |
+| `Đầu tháng 06/2022` | Biên tháng 06/2022, `month` | Chưa |
+| `Ghi nhận ngày 11/07/2019` | Giữ mốc `2019-07-11`, trạng thái `report_time` | Chưa; ngày ghi nhận chưa chắc là ngày khởi phát |
+| `Năm 2018 (nguồn ghi 10/1/2018)` | Biên năm 2018, `year`, `needs_review` | Chưa; không tự lấy ngày trong ngoặc |
+| `12/07/2020 và 24/07/2020` | `multiple_dates`, không gộp thành một khoảng liên tục | Chưa |
+
+**Bước này không tự loại thêm hàng theo ngày.** Hàng chỉ biết khoảng/tháng/năm vẫn có thể dùng cho mô hình GIS hiện tại. Những hàng thiếu hoặc không đọc được ngày được giữ lại kèm trạng thái; đây là parser theo các mẫu văn bản đã nhận diện, vẫn cần kiểm tra nguồn khi bị đánh dấu.
+
+Đối chứng hiện là đối chứng không gian nên các mốc ngày để trống, trạng thái `not_assigned_control`, `event_date_daily_eligible=False`. Code không sao chép ngày của mẫu dương sang đối chứng.
+
+Dataset đã tạo trước khi thêm code ngày sẽ không tự có cột mới. Nếu muốn có đầy đủ CSV và manifest theo code hiện tại, chạy lại `prepare` vào thư mục phiên bản mới; không sửa trực tiếp `dataset.csv` đã khóa vì sẽ làm sai checksum.
+
+Riêng bản `r3500_dates_reviewed_v1` đã có hiệu chỉnh từ nguồn ngoài parser: 49/95 mẫu dương đủ rõ ngày, so với 45/95 trước rà. Bản interim `data/interim/inventory_5km_dates_reviewed_20261202.csv` có đủ 423 hàng và trường căn cứ để ghép theo ID. `prepare` hiện parse lại thời gian gốc, chưa tự áp dụng các hiệu chỉnh từ bản interim này; dùng trực tiếp các cột ngày của bản reviewed khi ghép mưa. `source_published_date` là ngày đăng, `event_date_candidates` là các cách hiểu/đợt riêng, không dùng hai cột này làm ngày sự kiện mặc định.
+
+## 4. Kiểm tra kết quả process trước khi train
+
+```powershell
+$Manifest = Get-Content -LiteralPath (Join-Path $DataDir 'manifest.json') -Raw | ConvertFrom-Json
+$Manifest | Select-Object schema, analysis_radius_m, input_positives, after_uncertainty_filter, source_filter_excluded
+$Manifest.source_uncertainty_filter
+$Manifest.gis_positive_statuses
+$Manifest.event_date_normalization | Format-List
+$Manifest.summary.counts | Format-Table
+$Manifest.cross_split_shared_aoi_cells
+```
+
+Mở thêm `selected_inventory.csv` để kiểm tra các hàng qua ngưỡng nguồn, và `excluded_positives.csv` để xem lý do loại. File loại phân biệt:
+
+| `exclusion_stage` / `region_status` | Ý nghĩa |
+|---|---|
+| `source_uncertainty` / `uncertainty_at_or_above_analysis_radius` | Bất định nguồn bằng hoặc lớn hơn ngưỡng |
+| `source_uncertainty` / `invalid_source_uncertainty` | Bất định trống, lỗi, không hữu hạn hoặc không dương |
+| `regional_gis` / `crosses_split_boundary` | Vùng GIS dùng sang phần phân cho tập khác |
+| `regional_gis` / `insufficient_coverage` | Không đủ ô GIS hợp lệ theo ngưỡng coverage |
+| `regional_gis` / `outside_aoi` hoặc `invalid_coordinate` | Tọa độ ngoài vùng hoặc lỗi |
+
+Kiểm tra thêm ngày trên bảng qua lọc nguồn:
+
+```powershell
+$Selected = Import-Csv -LiteralPath (Join-Path $DataDir 'selected_inventory.csv') -Encoding UTF8
+
+# Thống kê theo trạng thái ngày.
+$Selected | Group-Object event_date_status | Select-Object Name, Count
+
+# Xem các hàng chưa đủ rõ về ngày để ghép mưa theo ngày.
+$Selected | Where-Object { $_.event_date_daily_eligible -ne 'True' } |
+    Select-Object record_id, reported_time, event_date_start, event_date_end,
+        event_date_precision, event_date_status, event_date_note | Format-Table -Wrap
+```
+
+`Import-Csv` đọc `True`/`False` thành chuỗi nên phải so sánh như trên. `selected_inventory.csv` là bảng trước lọc GIS; `dataset.csv` mới là bảng cuối có mẫu dương qua GIS và đối chứng. Số `event_date_normalization.selected_daily_eligible` trong manifest đếm trên bảng qua lọc nguồn, không phải số mẫu cuối cùng và không bao gồm đối chứng.
+
+Nếu sau lọc không đủ ba tập, thiếu một lớp hoặc không lấy đủ đối chứng, script báo lỗi và không chia hàng ngẫu nhiên thay thế. Điều chỉnh protocol có chủ đích, dùng phiên bản mới; không sửa dataset đã khóa hoặc hạ tiêu chí chỉ để tăng số lượng. Sau khi đã nhìn kết quả test, không dùng test để chọn ngưỡng nguồn, coverage hoặc cách chia tốt hơn.
+
+## 5. Train model và chấm test theo dataset đã khóa
+
+Chỉ chạy bước này khi bạn đã kiểm tra xong process:
+
+```powershell
+& $RegionalPython region_experiment.py train `
+    --dataset $DataDir `
+    --output $ModelDir `
+    --reports $ReportDir
+
+if ($LASTEXITCODE -ne 0) { throw 'Train lỗi; xem thông báo trước khi chạy bước tiếp theo.' }
+```
+
+- `--dataset`: thư mục có `dataset.csv` và `manifest.json` đã tạo ở bước 3.
+- `--output`: thư mục chỉ lưu model/bundle/schema.
+- `--reports`: thư mục riêng để lưu validation, test và dự đoán test; phải khác `--output` và chưa tồn tại.
+
+Lệnh kiểm tra schema, checksum, bán kính và điều kiện lọc đã lưu trong manifest; không lấy lại `ANALYSIS_RADIUS_M` hiện tại. Sau đó so Dummy, Logistic Regression, Random Forest; preprocessing chỉ fit train. Chọn model bằng validation AP, ngưỡng bằng validation F1, ghi lựa chọn rồi mới chấm tập test. Vì lệnh train đã chấm test sau khi khóa, **không cần một lệnh evaluate riêng**. AP không phải accuracy hoặc xác suất sạt thực tế; đọc cùng confusion matrix và kích thước mẫu.
+
+```powershell
+Get-Content -LiteralPath (Join-Path $ReportDir 'validation.json') -Raw
+Get-Content -LiteralPath (Join-Path $ReportDir 'test.json') -Raw
+```
+
+Các model/dataset cũ `regional-fixed5km-v1` và `regional-radius-v1` không đáp ứng hợp đồng lọc mới; CLI mới từ chối dùng chúng. Nếu muốn chạy quy tắc mới, cần bạn tự prepare/train ra phiên bản mới; không đổi tên schema trong artifact cũ để vượt kiểm tra.
+
+## 6. Thư mục output sau khi bạn tự chạy
+
+Với `$RunId = 'r3500_dates_v1'`, các bước bạn tự chạy sẽ tạo cấu trúc dưới đây. Bước `prepare` chỉ tạo nhánh `data/processed`; bước `train` mới tạo nhánh `models` và `reports`:
+
+```text
+research/
+├── data/processed/r3500_dates_v1/
+│   ├── selected_inventory.csv       # Qua lọc nguồn; có reported_time và 6 cột ngày
+│   ├── dataset.csv                  # Mẫu dương + đối chứng, 47 GIS, ngày và split
+│   ├── excluded_positives.csv        # Hàng bị loại theo nguồn/GIS, có thông tin ngày
+│   └── manifest.json                # Bán kính, quy tắc <, thống kê ngày, checksum, GIS
+├── models/r3500_dates_v1/
+│   ├── model.joblib                 # Model được chọn bằng validation
+│   ├── dummy.joblib
+│   ├── lr.joblib
+│   ├── rf.joblib
+│   └── feature_schema.json
+└── reports/r3500_dates_v1/
+    ├── validation.json
+    ├── test.json
+    ├── test_predictions.csv
+    └── query_predictions.csv        # Chỉ xuất sau bước predict bên dưới
+```
+
+Đầu ra sinh tự động đang được ignore khỏi Git theo quy tắc hiện có. Khi chuyển máy, bàn giao đủ dataset/manifest, model/schema và reports cùng nguồn GIS có fingerprint khớp. Giữ các thư mục lịch sử hiện tại để truy vết; hướng dẫn này không di chuyển hoặc xóa chúng.
+
+## 7. Suy luận sau khi có model
+
+Tự tạo `data/interim/query_points.csv` với các cột tối thiểu:
+
+```csv
+record_id,longitude,latitude
+query-001,103.5,22.0
+```
+
+Rồi chạy:
+
+```powershell
+& $RegionalPython region_experiment.py predict `
+    --input data/interim/query_points.csv `
+    --model (Join-Path $ModelDir 'model.joblib') `
+    --output (Join-Path $ReportDir 'query_predictions.csv')
+```
+
+Predict lấy bán kính và coverage từ model đã lưu. Nếu model học vùng 3500 m, truy vấn cũng dùng 3500 m kể cả sau đó bạn đổi biến trong code thành 5000. Nếu CSV có `analysis_radius_m`, giá trị phải khớp bán kính model. Đầu vào lỗi/ngoài AOI/thiếu GIS không trả điểm, có `prediction_status`; schema/sklearn/fingerprint GIS sai thì dừng. Chỉ nạp joblib do mình tạo hoặc tin cậy. Chưa có endpoint backend/WebGIS trong phạm vi này.
+
+## 8. Kiểm thử logic lọc mà không prepare/train dữ liệu thật
+
+```powershell
+$env:PYTHONDONTWRITEBYTECODE = '1'
+& $RegionalPython -B run.py test -q -k test_region_preparation -p no:cacheprovider
+```
+
+Nhóm test này kiểm tra ngưỡng nghiêm ngặt, dữ liệu bất định lỗi, đầu vào không bị sửa, bán kính được lưu/đọc đúng, vị trí reports và chuẩn hóa ngày. Test ngày có khoảng qua tháng/năm, năm nhuận, ngày báo cáo, nhiều sự kiện, ngày không hợp lệ và kiểm tra các cột được xuất bởi prepare với dữ liệu tạm. Các phần fit/GIS ở test được giả lập; không prepare hoặc train trên inventory thật, không tạo dataset/model trong các thư mục nghiên cứu.
+
+CLI tại điểm cũ qua `run.ps1` vẫn có schema 37 chiều và các kiểm tra duyệt tại điểm; không dùng lẫn với `region_experiment.py` ở trên.
+
+## 9. Bổ sung mưa CMORPH sau khi process và review ngày
+
+Đã có lệnh riêng `cmorph_rainfall.py`, chạy bằng QGIS Python; dùng các thư viện có sẵn trong QGIS, không cần setup thêm. Không chạy lại `prepare` trên bản reviewed vì sẽ parse lại ngày từ `reported_time` và mất lựa chọn ngày đã review.
+
+Chạy từ `research/`, sau khi đặt `$RegionalPython` như phần đầu:
+
+```powershell
+& $RegionalPython -B cmorph_rainfall.py `
+    --input data/processed/r3500_dates_reviewed_v1 `
+    --output data/processed/r3500_cmorph_v1 `
+    --cache data/raw/rainfall/cmorph `
+    --daily data/interim/cmorph_daily_regions.csv `
+    --workers 4
+```
+
+Lệnh kiểm tra checksum nguồn rồi ghép các mẫu dương có một ngày hoặc khoảng ngày đóng với đối chứng trong **cùng split**, một-một, seed cố định. Đối chứng giữ nguyên `event_date_*` để trống; các cột `rainfall_date_start/end`, `rainfall_pair_id`, `rainfall_date_method` lưu cửa sổ mưa được gán. `supp-db-013` và đối chứng dư không đi vào tập mưa nhưng có trong bảng loại. Không đổi tọa độ, bán kính hoặc split của hàng được giữ.
+
+Nguồn là CMORPH V1.0 ADJ 8 km/30 phút từ [GDEX d502002](https://gdex.ucar.edu/datasets/d502002/), DOI `10.5065/0EFN-KZ90`. Tải file giờ qua OSDF/mirror GDEX, đọc hai bước thời gian từ metadata, áp dụng scale/missing value và trích **nguyên ô lưới gốc** giao vùng nghiên cứu. Cache chỉ lưu lát `.npz` đã giải mã, không giữ toàn cầu trên đĩa; checksum file nguồn đầy đủ và checksum lát lưu trong nhật ký. Lượt tải toàn bộ có thể vài GB, cache nhỏ hơn nhiều. THREDDS NCSS đã được thử nhưng phản hồi quá chậm khi lấy nhiều giờ; không đổi sang sản phẩm mưa khác để lấp ngày thiếu.
+
+Mỗi hình tròn 3500 m lấy trung bình mưa theo diện tích giao với ô CMORPH, tính trong UTM48. Tổng hợp 48 bước nửa giờ thành ngày **UTC+7, 00:00–24:00**: cường độ `mm/giờ` nhân 0,5 giờ rồi cộng. Nếu ngày có bất kỳ bước/ô giao bị thiếu thì ngày đó để thiếu, không điền 0 hay chia lại trọng số bỏ ô thiếu. `rain_24h_mm` là tổng ngày nếu biết một ngày; nếu là khoảng ngày/tháng thì là trung bình các tổng ngày trong khoảng, tính cả hai đầu. Đây là nhãn thời gian bất định, không khẳng định ngày khởi phát chính xác.
+
+Chỉ giữ **cả cặp dương–đối chứng đầy đủ mưa** trong `dataset.csv`; cặp thiếu vẫn lưu bảng kiểm tra. Các cột `rainfall_days_expected/complete`, `rainfall_time_coverage` ghi số ngày đầy đủ trên số ngày kỳ vọng; độ phủ nửa giờ chi tiết nằm trong bảng ngày.
+
+```text
+data/raw/rainfall/cmorph/subset_<request-hash>/
+    request.json, job.json, CMORPH_*.npz
+data/interim/cmorph_daily_regions.csv
+data/processed/r3500_cmorph_v1/
+    dataset.csv                 # GIS gốc + rain_24h_mm + metadata mưa
+    paired_candidates.csv       # Mọi cặp trước kiểm tra đủ mưa
+    excluded_rows.csv           # Mẫu thời gian lỗi/dư đối chứng/cặp thiếu mưa
+    cmorph_daily_regions.csv    # Mưa từng ngày tại từng vùng + độ phủ nửa giờ
+    source_files.csv            # URL, checksum nguồn/cache, lỗi tải từng giờ
+    rainfall_report.json       # Số cặp giữ/loại và phân bố split/nhãn
+    manifest.json, README.md
+```
+
+Nếu mạng ngắt trước khi có thư mục output, chạy lại cùng lệnh để dùng cache và tải các giờ còn thiếu. Nếu output đã tồn tại, chọn **RunId mới và đường dẫn `--daily` mới**; lệnh từ chối ghi đè. Đọc `rainfall_report.json` và `source_files.csv` trước khi dùng, nhất là thời điểm mới mà nguồn chưa có dữ liệu.
+
+Schema mưa là `regional-cmorph-v1`, có **48 biến: 47 GIS + `rain_24h_mm`**. `region_experiment.py train` tự chọn đúng danh sách và thứ tự feature từ hai schema được hỗ trợ; bộ GIS `regional-fixed-radius-v2` vẫn dùng 47 biến. Với bộ CMORPH, coverage/quy tắc lọc được đọc từ manifest GIS cha, kiểm tra khớp bán kính/fingerprint/nguồn. Cột mưa phải hữu hạn và không âm; thiếu cột hoặc thiếu giá trị thì dừng trước khi fit, không điền 0. Schema và danh sách đủ 48 biến được lưu vào mọi bundle và `feature_schema.json`.
+
+Sau khi kiểm tra báo cáo mưa, **bạn tự chạy train** từ `research/`:
+
+```powershell
+& $RegionalPython -B region_experiment.py train `
+    --dataset data/processed/r3500_cmorph_v1 `
+    --output models/r3500_cmorph_v1 `
+    --reports reports/r3500_cmorph_v1
+```
+
+Lệnh vẫn fit Dummy/Logistic Regression/Random Forest chỉ trên train, chọn model và ngưỡng bằng validation rồi mới chấm test. Dùng thư mục model/reports mới nếu đã tồn tại. Đợt cập nhật trainer chỉ kiểm thử dữ liệu tạm và kiểm tra chỉ đọc trên dataset thật, **chưa chạy train trên inventory**.
+
+Model 48 biến cũng được `predict` hỗ trợ. CSV truy vấn phải có lượng mưa cho đúng vùng và kỳ 24 giờ, ví dụ:
+
+```csv
+record_id,longitude,latitude,rain_24h_mm
+query-001,103.5,22.0,50
+```
+
+```powershell
+& $RegionalPython -B region_experiment.py predict `
+    --input data/interim/query_rain.csv `
+    --model models/r3500_cmorph_v1/model.joblib `
+    --output reports/r3500_cmorph_v1/query_predictions.csv
+```
+
+Thiếu cột `rain_24h_mm` sẽ báo lỗi; giá trị trống/âm/vô hạn ở từng hàng trả `prediction_status=invalid_rainfall` và không có điểm dự đoán. Mưa 0 là hợp lệ. Predict trích lại GIS theo bán kính/coverage của model và lấy mưa từ CSV, không tự gọi API thời tiết. Model GIS 47 biến vẫn chỉ cần tọa độ như phần 7. Mưa đầu vào ứng dụng phải có cùng đơn vị, không gian và cửa sổ thời gian; cần kiểm tra theo thời gian và độ lệch giữa CMORPH quan sát với mưa API dự báo. Các cờ `user_reviewed_report_date_assumption` vẫn được giữ để có thể đánh giá riêng các ngày báo cáo dùng làm ngày sự kiện.
+
+Lần chạy đầu ngày 02/12/2026 đã xuất 186 hàng (93 cặp), train/valid/test = 130/20/36. Nguồn có 3.696/3.816 file giờ cần thiết; 120 file thiếu ứng với cửa sổ của `inventory-0307` ngày 21–25/05/2026 nên cả cặp này bị loại, không điền 0. Mẫu khối trượt tái diễn và đối chứng dư nằm trong bảng loại riêng. Các file nguồn reviewed, mọi ô dữ liệu gốc của hàng giữ/loại, split và checksum output đã đối chiếu khớp. Số hàng trên là kết quả của nguồn hiện có; khi bổ sung nguồn/chạy phiên bản mới cần đọc báo cáo mới thay vì mặc định luôn có 186 hàng.
+
+Kiểm tra các phép tính bằng dữ liệu tạm, không tải mạng:
+
+```powershell
+& $RegionalPython -B run.py test -q -k cmorph_rainfall -p no:cacheprovider
+```

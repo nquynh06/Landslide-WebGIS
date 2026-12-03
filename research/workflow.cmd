@@ -1,0 +1,6 @@
+@echo off
+chcp 65001 >nul
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0run.ps1" workflow %*
+set "WorkflowExit=%ERRORLEVEL%"
+if not "%WorkflowExit%"=="0" pause
+exit /b %WorkflowExit%

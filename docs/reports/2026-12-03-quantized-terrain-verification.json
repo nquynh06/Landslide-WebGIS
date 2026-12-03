@@ -1,0 +1,27 @@
+{
+  "source_sha256": "b431c67b2b243b91025f4868dc07abfefbbad2f9fa852214007872385f361f75",
+  "source_unchanged": true,
+  "source_size": [
+    1233,
+    1004
+  ],
+  "format": "quantized-mesh-1.0",
+  "max_zoom": 11,
+  "display_nodata_pixels_filled": 613833,
+  "tile_count": 1303,
+  "tile_bytes": 4452782,
+  "ctb_image": "ghcr.io/tum-gis/ctb-quantized-mesh@sha256:a92959a12402dd9929a7969b791d1765e2c61e8bf1bb28a1a90b079e1c6cc953",
+  "source": "QGIS/ie402/dem_4provinces_utm48_250m.tif",
+  "all_available_tiles_present": true,
+  "all_gzip_headers_checked": true,
+  "tile_minimum_height_m": 0.0,
+  "tile_maximum_height_m": 2997.26171875,
+  "http_tests_passed": 5,
+  "cesium_live_decode_passed": true,
+  "browser_check": "Chat browser: local DEM attribution, province switch to Son La, zoom and terrain point selection passed; no error-level console logs. Ground-clamped polygon outline warning remains.",
+  "gpu_performance_benchmarked": false,
+  "browser_selected_point": {
+    "latitude_display": 21.36807,
+    "longitude_display": 104.17245
+  }
+}

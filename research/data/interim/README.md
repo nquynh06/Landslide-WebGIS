@@ -2,6 +2,14 @@
 
 Lưu bản làm việc được dẫn xuất từ `../raw/`: làm sạch inventory, định vị, kiểm tra trùng và rà soát chất lượng.
 
+`cmorph_daily_regions.csv` do `cmorph_rainfall.py` xuất: lượng mưa từng ngày UTC+7 theo vùng 3500 m, cùng độ phủ 48 bước nửa giờ. Đây là bảng trung gian để lấy trung bình qua khoảng ngày, không phải bản inventory mới. Đối chứng dùng cửa sổ của mẫu dương ghép trong cùng split; ngày sự kiện gốc không bị sửa. Bản sao bảng này và manifest/nhật ký nguồn nằm trong `processed/r3500_cmorph_v1/`.
+
+## Bản bổ sung ngày đã đối chiếu nguồn
+
+[inventory_5km_dates_reviewed_20261202.csv](inventory_5km_dates_reviewed_20261202.csv) giữ 423 hàng và 64 trường của bản sạch, thêm 6 trường ngày và 7 trường căn cứ (77 cột). Mọi ID đều đối chiếu khớp thời gian/địa điểm/mô tả với raw; không có nghĩa toàn bộ nguồn web đã được mở lại. Rà riêng 50 mẫu dương chưa rõ ngày trong bộ cuối và lưu cả ngày đăng/các khả năng chưa chốt. Bản processed đi kèm là `r3500_dates_reviewed_v1`. CSV gốc được giữ nguyên. Xem [nhật ký và giới hạn](../../reports/date_review_20261202/README.md).
+
+Bản này phục vụ bàn giao và ghép ngày theo ID. `prepare` hiện parse lại `reported_time`, chưa tự giữ các hiệu chỉnh theo nguồn; không dùng nó làm đầu vào rồi bỏ qua bước rà ngày. Dùng các cột ngày trong bản reviewed khi bổ sung mưa.
+
 Sản phẩm dự kiến khi thực hiện:
 
 - `inventory.csv`: mã bản ghi/địa điểm/sự kiện, nguồn, loại quá trình và khoảng thời gian.
@@ -43,3 +51,7 @@ Các CSV sinh mới và báo cáo đang được `.gitignore` loại khỏi Git 
 [Workflow hiện hành](../../../docs/ml_training_workflow.md) dùng một classifier với 47 feature GIS trong vòng **5000 m** cho cả mẫu dương, đối chứng và suy luận. Không có model B, không dùng bán kính nguồn như feature hoặc để thay đổi phạm vi trích. `uncertainty_m` giữ nguyên làm metadata và dùng giới hạn vị trí khi loại đối chứng; `analysis_radius_m=5000` trong CSV sạch phù hợp flow này.
 
 Dataset mới `fixed5km_v1` giữ 215 mẫu dương đủ coverage/phạm vi phân tập, thêm 215 đối chứng cùng bán kính 5000 m. CSV sạch 423 hàng không bị sửa; 190/18 vùng bị tách thêm do giao ranh/coverage được lưu trong dataset mới. Pilot bán kính riêng `region_radius_v1` giữ làm lịch sử, không dùng làm model 5 km.
+
+## Bước prepare theo ngưỡng mới
+
+CSV sạch này vẫn giữ nguyên 423 hàng. Khi bạn tự chạy CLI v2, code lọc trong bộ nhớ theo `0 < uncertainty_m < ANALYSIS_RADIUS_M`, không sửa inventory. Danh sách qua ngưỡng và hàng loại nằm trong output processed theo RunId mới. Mặc định 5000 sẽ không nhận hàng đúng 5000; đặt 3500 không nhận hàng đúng 3500. Xem [hướng dẫn tự chạy](../../PIPELINE.md).

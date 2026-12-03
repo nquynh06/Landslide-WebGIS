@@ -1,0 +1,91 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import * as Cesium from "cesium";
+
+test("working local terrain stays local without loading a second provider", async (t) => {
+  const { loadTerrain } = await import("../src/map-services.ts");
+  const local = { name: "DEM" };
+  t.mock.method(Cesium.Resource, "fetchJson", async () => ({ tiles: ["{z}/{x}/{y}.terrain"] }));
+  t.mock.method(Cesium.CesiumTerrainProvider, "fromUrl", async () => local);
+  const publicLoader = t.mock.method(Cesium.ArcGISTiledElevationTerrainProvider, "fromUrl", async () => {
+    throw new Error("Should not fetch public terrain when local works.");
+  });
+  const result = await loadTerrain("http://127.0.0.1:8001/tilesets/dem");
+  assert.equal(result.provider, local);
+  assert.equal(result.source, "local");
+  assert.equal(publicLoader.mock.callCount(), 0);
+});
+
+test("terrain local unavailable falls back to Esri and reports its actual source", async (t) => {
+  const { loadTerrain } = await import("../src/map-services.ts");
+  const publicTerrain = { name: "public terrain" };
+  t.mock.method(Cesium.Resource, "fetchJson", async () => { throw new Error("404"); });
+  t.mock.method(Cesium.CesiumTerrainProvider, "fromUrl", async () => { throw new Error("8001 unavailable"); });
+  t.mock.method(Cesium.ArcGISTiledElevationTerrainProvider, "fromUrl", async () => publicTerrain);
+  const result = await loadTerrain("http://127.0.0.1:8001/tilesets/dem");
+  assert.equal(result.provider, publicTerrain);
+  assert.equal(result.source, "esri");
+});
+
+test("unavailable terrain sources return an explicit ellipsoid fallback", async (t) => {
+  const { loadTerrain } = await import("../src/map-services.ts");
+  t.mock.method(Cesium.Resource, "fetchJson", async () => { throw new Error("offline"); });
+  t.mock.method(Cesium.CesiumTerrainProvider, "fromUrl", async () => { throw new Error("offline"); });
+  t.mock.method(Cesium.ArcGISTiledElevationTerrainProvider, "fromUrl", async () => { throw new Error("offline"); });
+  const result = await loadTerrain("http://127.0.0.1:8001/tilesets/dem");
+  assert.ok(result.provider instanceof Cesium.EllipsoidTerrainProvider);
+  assert.equal(result.source, "ellipsoid");
+});
+
+test("clicks follow the visible terrain surface instead of the reference ellipsoid", async () => {
+  const { pickMapLocation } = await import("../src/map-services.ts");
+  let ellipsoidCalls = 0;
+  const ray = {};
+  const viewer = {
+    camera: { getPickRay: () => ray, pickEllipsoid: () => { ellipsoidCalls++; return Cesium.Cartesian3.fromDegrees(100, 20); } },
+    scene: { globe: { pick: (value) => { assert.equal(value, ray); return Cesium.Cartesian3.fromDegrees(103.6, 21.2, 1500); } } },
+  };
+  const result = pickMapLocation(viewer, new Cesium.Cartesian2(100, 100));
+  assert.ok(Math.abs(result.longitude - 103.6) < 1e-10);
+  assert.ok(Math.abs(result.latitude - 21.2) < 1e-10);
+  assert.equal(ellipsoidCalls, 0);
+});
+
+test("a click in the sky does not create a location", async () => {
+  const { pickMapLocation } = await import("../src/map-services.ts");
+  const viewer = { camera: { getPickRay: () => ({}) }, scene: { globe: { pick: () => undefined } } };
+  assert.equal(pickMapLocation(viewer, new Cesium.Cartesian2()), null);
+});
+
+test("map coordinates retain precision required by circle-edge model cells", async () => {
+  const { pickMapLocation } = await import("../src/map-services.ts");
+  const longitude = 103.60661588145369;
+  const latitude = 21.259596332656518;
+  const viewer = { camera: { getPickRay: () => ({}) }, scene: { globe: {
+    pick: () => Cesium.Cartesian3.fromDegrees(longitude, latitude),
+  } } };
+  const result = pickMapLocation(viewer, new Cesium.Cartesian2());
+  assert.ok(Math.abs(result.longitude - longitude) < 1e-12);
+  assert.ok(Math.abs(result.latitude - latitude) < 1e-12);
+});
+
+test("missing local layer.json never reports terrain ready through Cesium legacy fallback", async (t) => {
+  const { loadTerrain } = await import("../src/map-services.ts");
+  t.mock.method(Cesium.Resource, "fetchJson", async () => { throw new Error("404 layer.json"); });
+  const legacy = t.mock.method(Cesium.CesiumTerrainProvider, "fromUrl", async () => ({ name: "legacy without metadata" }));
+  const publicTerrain = { name: "public" };
+  t.mock.method(Cesium.ArcGISTiledElevationTerrainProvider, "fromUrl", async () => publicTerrain);
+  const result = await loadTerrain("http://127.0.0.1:8001/tilesets/missing");
+  assert.equal(result.provider, publicTerrain);
+  assert.equal(result.source, "esri");
+  assert.equal(legacy.mock.callCount(), 0);
+});
+
+test("clearing a selection requests a new frame in an idle scene", async () => {
+  const { updateSelectedLocation } = await import("../src/map-services.ts");
+  let removed, frames = 0;
+  const viewer = { entities: { removeById: id => { removed = id; } }, scene: { requestRender: () => { frames++; } } };
+  updateSelectedLocation(viewer, null);
+  assert.equal(removed, "prediction-location");
+  assert.equal(frames, 1);
+});

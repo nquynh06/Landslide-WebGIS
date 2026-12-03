@@ -1,0 +1,21 @@
+{
+  "gis_dir": "../../../../../QGIS/ie402",
+  "aoi": "study_area_4_provinces.geojson",
+  "block_size_m": 20000,
+  "seed": 42,
+  "split_fractions": [
+    0.6,
+    0.2,
+    0.2
+  ],
+  "controls": {
+    "ratio": 1,
+    "buffer_m": 500
+  },
+  "training": {
+    "epochs": 150,
+    "trees": 200,
+    "patience": 15,
+    "max_missing": 2
+  }
+}

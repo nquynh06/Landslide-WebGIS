@@ -1,5 +1,12 @@
+import pytest
+
 from app.core.feature_contract import NUMERIC_LAYERS, REGION_FEATURES
 from app.services.postgis_raster_features import extract_region_features
+
+
+@pytest.fixture(autouse=True)
+def fixed_projection(monkeypatch):
+    monkeypatch.setattr('app.services.postgis_raster_features.project_point', lambda *args: (350000, 2350000))
 
 
 class FakeResult:
@@ -66,3 +73,12 @@ def test_extract_region_features_withholds_vector_below_coverage_threshold():
     assert result["prediction_status"] == "insufficient_coverage"
     assert result["gis_coverage"] == 0.9
     assert result["features"] is None
+
+
+def test_far_outside_aoi_does_not_invoke_utm_projection(monkeypatch):
+    def unexpected(*args):
+        pytest.fail('A point far outside the AOI must be rejected before UTM projection.')
+    monkeypatch.setattr('app.services.postgis_raster_features.project_point', unexpected)
+    result = extract_region_features(FakeDatabase([], point_in_aoi=False), 15, 0)
+    assert result['prediction_status'] == 'outside_aoi'
+    assert result['features'] is None

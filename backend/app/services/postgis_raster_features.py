@@ -3,6 +3,8 @@ import math
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app.services.model_runtime import project_point
+
 from app.core.feature_contract import (
     ANALYSIS_RADIUS_M,
     CATEGORICAL_LAYERS,
@@ -13,6 +15,15 @@ from app.core.feature_contract import (
     RASTER_SRID,
 )
 
+
+# Enumerate the common grid even when raster2pgsql omits all-NoData tiles.
+_GRID_SQL = f"""
+    SELECT min(ST_UpperLeftX(rast)) AS x0, max(ST_UpperLeftY(rast)) AS y0,
+           max(ST_UpperLeftX(rast)+ST_Width(rast)*ST_ScaleX(rast)) AS xmax,
+           min(ST_UpperLeftY(rast)+ST_Height(rast)*ST_ScaleY(rast)) AS ymin,
+           min(ST_ScaleX(rast)) AS sx, min(ST_ScaleY(rast)) AS sy
+    FROM {RASTER_SCHEMA}.elevation
+"""
 
 _RASTER_METADATA_SQL = text(
     """
@@ -48,7 +59,7 @@ def postgis_rasters_ready(db: Session) -> bool:
         row.r_table_name: row
         for row in db.execute(_RASTER_METADATA_SQL, {"schema": RASTER_SCHEMA})
     }
-    if set(metadata) != set(RASTER_LAYERS):
+    if not set(RASTER_LAYERS).issubset(metadata):
         return False
     if any(
         row.srid != RASTER_SRID
@@ -57,7 +68,7 @@ def postgis_rasters_ready(db: Session) -> bool:
         or row.num_bands != 1
         or not row.same_alignment
         or any(row.out_db)
-        for row in metadata.values()
+        for name, row in metadata.items() if name in RASTER_LAYERS
     ):
         return False
 
@@ -93,78 +104,77 @@ def postgis_rasters_ready(db: Session) -> bool:
     return bool(has_raster_tiles and has_aoi)
 
 
-def _point_in_aoi(db: Session, longitude: float, latitude: float) -> bool:
-    return bool(
-        db.scalar(
-            text(
-                """
-                SELECT EXISTS (
-                    SELECT 1
-                    FROM public.study_area_4_provinces
-                    WHERE ST_Intersects(
-                        geom,
-                        ST_SetSRID(ST_MakePoint(:longitude, :latitude), 4326)
-                    )
-                )
-                """
-            ),
-            {"longitude": longitude, "latitude": latitude},
+def _point_in_aoi(db: Session, longitude: float, latitude: float,
+                  projected_point: tuple[float, float] | None = None) -> bool:
+    point_sql = (f'ST_SetSRID(ST_MakePoint(:grid_x,:grid_y),{RASTER_SRID})' if projected_point is not None
+                 else f'ST_Transform(ST_SetSRID(ST_MakePoint(:longitude,:latitude),4326),{RASTER_SRID})')
+    parameters = {'longitude': longitude, 'latitude': latitude}
+    if projected_point is not None:
+        parameters.update(grid_x=projected_point[0], grid_y=projected_point[1])
+    return bool(db.scalar(text(f"""
+        WITH point AS (
+            SELECT {point_sql} AS geom
+        ), aoi AS (
+            SELECT ST_UnaryUnion(ST_Collect(ST_Transform(geom,{RASTER_SRID}))) AS geom
+            FROM public.study_area_4_provinces
+        ), grid AS ({_GRID_SQL}), cell AS (
+            SELECT ST_SetSRID(ST_MakePoint(
+                x0+(floor((ST_X(p.geom)-x0)/sx)+0.5)*sx,
+                y0+(floor((ST_Y(p.geom)-y0)/sy)+0.5)*sy
+            ),{RASTER_SRID}) AS geom
+            FROM grid CROSS JOIN point AS p
+            WHERE ST_X(p.geom)>=x0 AND ST_X(p.geom)<xmax
+              AND ST_Y(p.geom)<=y0 AND ST_Y(p.geom)>ymin
         )
-    )
+        SELECT EXISTS (
+            SELECT 1 FROM point CROSS JOIN aoi CROSS JOIN cell
+            WHERE ST_Intersects(aoi.geom,point.geom) AND ST_Intersects(aoi.geom,cell.geom)
+        )
+    """), parameters))
 
 
-def _pixel_query():
-    sampled_values = ",\n".join(
-        f"""(
-            SELECT ST_Value(r.rast, 1, p.geom)
-            FROM {RASTER_SCHEMA}.{layer} AS r
-            WHERE ST_Intersects(r.rast, p.geom)
-            LIMIT 1
-        ) AS {layer}"""
+def _near_aoi(db: Session, longitude: float, latitude: float) -> bool:
+    # Conservative WGS84 envelope avoids projecting points outside the UTM domain.
+    return bool(db.scalar(text('''
+        SELECT EXISTS (
+            SELECT 1 FROM public.study_area_4_provinces
+            WHERE ST_Expand(geom,1) && ST_SetSRID(ST_MakePoint(:longitude,:latitude),4326)
+        )
+    '''), {'longitude':longitude, 'latitude':latitude}))
+
+
+def _pixel_query(projected: bool = False):
+    point_sql = (f'ST_SetSRID(ST_MakePoint(:grid_x,:grid_y),{RASTER_SRID})' if projected
+                 else f'ST_Transform(ST_SetSRID(ST_MakePoint(:longitude,:latitude),4326),{RASTER_SRID})')
+    sampled_values = ',\n'.join(
+        f"""(SELECT ST_Value(r.rast,1,p.geom) FROM {RASTER_SCHEMA}.{layer} AS r
+              WHERE ST_Intersects(r.rast,p.geom) LIMIT 1) AS {layer}"""
         for layer in RASTER_LAYERS
     )
-    return text(
-        f"""
+    return text(f"""
         WITH point AS (
-            SELECT ST_Transform(
-                ST_SetSRID(ST_MakePoint(:longitude, :latitude), 4326),
-                {RASTER_SRID}
-            ) AS geom
-        ),
-        aoi AS (
-            SELECT ST_UnaryUnion(ST_Collect(ST_Transform(geom, {RASTER_SRID}))) AS geom
+            SELECT {point_sql} AS geom
+        ), aoi AS (
+            SELECT ST_UnaryUnion(ST_Collect(ST_Transform(geom,{RASTER_SRID}))) AS geom
             FROM public.study_area_4_provinces
-        ),
-        region AS (
-            SELECT point.geom AS point_geom,
-                   aoi.geom AS aoi_geom,
-                   ST_Intersection(
-                       ST_Buffer(point.geom, :radius),
-                       aoi.geom
-                   ) AS clip_geom
-            FROM point CROSS JOIN aoi
-        ),
-        clipped_tiles AS (
-            SELECT ST_Clip(r.rast, region.clip_geom, true) AS rast,
-                   region.point_geom,
-                   region.aoi_geom
-            FROM {RASTER_SCHEMA}.elevation AS r
-            CROSS JOIN region
-            WHERE ST_Intersects(r.rast, region.clip_geom)
-        ),
-        pixels AS (
-            SELECT p.geom
-            FROM clipped_tiles AS t
-            CROSS JOIN LATERAL ST_PixelAsCentroids(t.rast, 1, false)
-                AS p(geom, val, x, y)
-            WHERE ST_DWithin(t.point_geom, p.geom, :radius)
-              AND ST_Intersects(t.aoi_geom, p.geom)
+        ), grid AS ({_GRID_SQL}), candidates AS (
+            SELECT ST_SetSRID(ST_MakePoint(x0+(c+0.5)*sx,y0+(r+0.5)*sy),{RASTER_SRID}) AS geom,
+                   point.geom AS point_geom, aoi.geom AS aoi_geom
+            FROM grid CROSS JOIN point CROSS JOIN aoi
+            CROSS JOIN LATERAL generate_series(
+                greatest(0,floor((ST_X(point.geom)-:radius-x0)/sx)::int),
+                least(round((xmax-x0)/sx)::int-1,floor((ST_X(point.geom)+:radius-x0)/sx)::int)
+            ) AS cols(c)
+            CROSS JOIN LATERAL generate_series(
+                greatest(0,floor((ST_Y(point.geom)+:radius-y0)/sy)::int),
+                least(round((ymin-y0)/sy)::int-1,floor((ST_Y(point.geom)-:radius-y0)/sy)::int)
+            ) AS rows(r)
+        ), pixels AS (
+            SELECT geom FROM candidates
+            WHERE ST_DWithin(point_geom,geom,:radius) AND ST_Intersects(aoi_geom,geom)
         )
-        SELECT p.geom,
-               {sampled_values}
-        FROM pixels AS p
-        """
-    )
+        SELECT p.geom, {sampled_values} FROM pixels AS p
+    """)
 
 
 def _linear_p90(values: list[float]) -> float:
@@ -184,21 +194,27 @@ def extract_region_features(
 ) -> dict:
     if not 0 < minimum_coverage <= 1:
         raise ValueError("minimum_coverage must be in (0, 1].")
-    if not _point_in_aoi(db, longitude, latitude):
-        return {
-            "prediction_status": "outside_aoi",
-            "aoi_cell_count": 0,
-            "valid_cell_count": 0,
-            "gis_coverage": None,
-            "features": None,
-        }
+    unsupported = {
+        "prediction_status": "outside_aoi",
+        "aoi_cell_count": 0,
+        "valid_cell_count": 0,
+        "gis_coverage": None,
+        "features": None,
+    }
+    if not _near_aoi(db, longitude, latitude):
+        return unsupported
+    projected_point = project_point(longitude, latitude)
+    if not _point_in_aoi(db, longitude, latitude, projected_point):
+        return unsupported
 
     rows = db.execute(
-        _pixel_query(),
+        _pixel_query(projected=True),
         {
             "longitude": longitude,
             "latitude": latitude,
             "radius": ANALYSIS_RADIUS_M,
+            "grid_x": projected_point[0],
+            "grid_y": projected_point[1],
         },
     ).mappings().all()
     valid_rows = []

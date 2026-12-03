@@ -13,6 +13,10 @@ This directory contains the technical documentation of the Landslide-WebGIS proj
 | `gis_methodology.md` | Current GIS/model workflow and status of the retired rubric draft |
 | `database_design.md` | Database schema, entities, relationships, and spatial data management |
 | `api_specification.md` | Backend API endpoints, request and response structures |
+| [qgis_postgis_setup.md](qgis_postgis_setup.md) | Hướng dẫn import ranh giới, 12 raster và bật model LR final trên BE/FE |
+| [geoserver_setup.md](geoserver_setup.md) | Cài đặt liên kết từ README, publish vector/raster, bật CORS và nối WMS với FE |
+| [terrain_setup.md](terrain_setup.md) | Tạo quantized-mesh từ DEM, bật terrain local và kiểm tra bằng Cesium |
+| [rainfall_setup.md](rainfall_setup.md) | Kết nối Open-Meteo, lấy mưa dự báo ngày và ghi nguồn mưa trên kết quả |
 
 ## Documentation Guidelines
 

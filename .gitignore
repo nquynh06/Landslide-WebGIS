@@ -8,6 +8,9 @@
 __pycache__/
 *.py[cod]
 .venv/
+.venv312/
+.deps/
+.npm-cache/
 venv/
 .pytest_cache/
 .mypy_cache/
@@ -32,6 +35,7 @@ build/
 *.qix
 *.aux.xml
 *.ovr
+data/terrain/
 
 # Temporary and backup files
 *.tmp

@@ -55,8 +55,8 @@ Responsibilities:
 - Provide REST APIs for the frontend.
 - Connect to PostgreSQL/PostGIS.
 - Return dissolved four-province boundaries as GeoJSON.
-- Read the 12 PostGIS raster tables and return a 47-feature vector for a fixed 5 km region.
-- Keep model scoring unavailable until a trained bundle and source-fingerprint validation adapter exist.
+- Read the 12 PostGIS raster tables and return a 47-feature vector for a fixed 3.5 km region.
+- Run frozen final LR with GIS and supplied rain_24h_mm after source verification.
 - Keep rainfall/event APIs separate; they currently contain no operational data.
 
 ### 2.4. Frontend Presentation Layer
@@ -69,7 +69,7 @@ Responsibilities:
 - Display the four provinces, 3D terrain, and configured GeoServer WMS layers.
 - Let users select a province, map coordinate, and display date.
 - Show static relative model scores without presenting them as event probabilities.
-- Clearly indicate that rainfall and historical-event data are not yet integrated.
+- Accept supplied daily rainfall and indicate that live rainfall providers and historical-event ingestion remain unconnected.
 
 ## 3. System Data Flow
 
@@ -78,12 +78,12 @@ Responsibilities:
 1. Geographic datasets are collected.
 2. QGIS preprocesses and standardizes the datasets.
 3. Import the 12 aligned input rasters into PostGIS Raster schema `raster_data`.
-4. FastAPI clips raster tiles to the AOI and 5 km region, applies a common valid-cell mask, and calculates 47 features.
+4. FastAPI clips raster tiles to the AOI and 3.5 km region, applies a common valid-cell mask, and calculates 47 features.
 5. `POST /api/v1/predictions/features` returns features and GIS coverage; it does not calculate a score.
-6. Model scoring remains disabled until training and PostGIS/model fingerprint validation are implemented.
+6. FastAPI appends supplied rain_24h_mm and runs the original final LR pipeline and threshold. Missing imports/runtime keep scoring unavailable.
 7. CesiumJS displays boundaries and explicitly published WMS layers.
 
-The selected date is request context only: the current model does not read rainfall, historical events, or time-dependent features. No result is described as a forecast or official warning.
+The selected date describes caller-supplied daily rainfall; the date itself and historical events are not features. Rainfall is not fetched automatically. Results are not official warnings or calibrated event probabilities.
 
 ### 3.2. Future Rainfall and Event Flow
 
@@ -117,5 +117,5 @@ GeoServer serves configured raster/vector layers using WMS. FastAPI returns stud
 
 ## 7. Current Development Status
 
-The backend and initial frontend integration are implemented. PostGIS raster feature extraction is available; runtime prediction remains unavailable until a model is trained and PostGIS source-fingerprint validation is implemented. Rainfall and event datasets remain unpopulated.
+BE/FE are wired to final LR at 3500 m with direct rainfall input. GIS import is a manual deployment step: [QGIS → PostGIS](qgis_postgis_setup.md). Operational rainfall/event ingestion remains separate.
 

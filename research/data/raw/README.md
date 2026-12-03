@@ -2,6 +2,8 @@
 
 Giữ nguyên nội dung các tệp đầu vào. Bổ sung nguồn theo đợt thu thập và tạo bản mở rộng riêng; việc định vị, xác minh vị trí và thêm nhãn model thực hiện trên bản dẫn xuất ở `../interim/`.
 
+`rainfall/cmorph/` là cache tải có thể tái tạo của lệnh `cmorph_rainfall.py`, được ignore khỏi Git. Các lát `.npz` đã giải mã giữ nguyên ô lưới CMORPH trong vùng nghiên cứu; không phải bản lưu toàn bộ file NetCDF gốc. URL và SHA256 của cả file nguồn đầy đủ lẫn lát cache nằm trong `source_files.csv` của bản processed có mưa. `request.json` và `job.json` ghi phạm vi và các ngày cần lấy.
+
 ## Bộ mở rộng hiện tại — 503 bản ghi raw
 
 Ngày 30/11/2026 đã thu thập **134 ứng viên mới**, gộp/giữ ngoài 5 trường hợp có thể trùng, giữ **129 hàng bổ sung**. Kết hợp với 374 hàng gốc thành **503 bản ghi địa điểm theo mô tả**. Chưa có tọa độ, chưa phải 503 vết sạt hoặc mẫu huấn luyện độc lập đã xác minh.

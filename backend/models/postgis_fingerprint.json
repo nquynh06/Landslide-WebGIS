@@ -1,0 +1,47 @@
+{
+  "model_sha256": "3522c30a5d453eab5bb525d0e0c3ae6bf4c44bc27fdbd449f11b0d64028772e8",
+  "gis": {
+    "crs": "EPSG:32648",
+    "grid": [
+      202053.5372,
+      250.0,
+      0.0,
+      2526140.8162,
+      0.0,
+      -250.0
+    ],
+    "width": 1233,
+    "height": 1004,
+    "sha256": {
+      "dem_4provinces_utm48_250m.tif": "b431c67b2b243b91025f4868dc07abfefbbad2f9fa852214007872385f361f75",
+      "slope_4provinces_utm48_250m.tif": "d3edfed26100028fd92eec86cd6f8413351895dad6ec1876ddbf7af277016d4c",
+      "distance_roads_250m_corrected.tif": "f1577390740fb0da2d39f2d0073c10aefd59a28fa44d28c4f84fbf8732bd2d29",
+      "distance_rivers_250m_corrected.tif": "43956d43591202cd74399b89d984bc92b079e56f252522738f8fbb897febf919",
+      "SoilGrids_clay_15-30cm_utm48_250m_v3.tif": "c01d802b7edee2e486084a244ce937415290099601ec8d491b238789c1ecde83",
+      "SoilGrids_sand_15-30cm_utm48_250m.tif": "778abeaf4bb0467aca9c7c2b917fd08f3e287892244706191f69f9ca4ff1624e",
+      "SoilGrids_silt_15-30cm_utm48_250m.tif": "91430b202b9a265fd873d343e43344f6ba23cb440800c922b46c71d4728545b8",
+      "SoilGrids_soc_15-30cm_utm48_250m.tif": "f7d4bab6284ecae5f0c7340725e6bc5cc79deb4c062ab814dc274f325395bea4",
+      "SoilGrids_bdod_15-30cm_utm48_250m.tif": "d8a5631fcb6591102dbdfea2c774c4b239d5c0181f40f4fe5a97bc742cb82fb1",
+      "SoilGrids_cfvo_15-30cm_utm48_250m.tif": "6011b28610f69616e364583c6593b8e1c9ae1f55bf786982506b6377987c2647",
+      "GLiM_4provinces_utm48_250m.tif": "e5e25f1efb4cb733cbbbf23ee343883d222e6486e15f5d536aeb03a8a9b7f319",
+      "worldcover_4provinces_utm48_250m.tif": "2cd2470d13f6d506c905947f38abcfe83d732de90ea4fa8458d9d5c2a1a9f88c",
+      "study_area_4_provinces.geojson": "a0166abbf8cf43e860d8a4620dd090aa88e167ebffb2a3f504a34d1f8e88ea37",
+      "GLiM_4provinces_utm48.gpkg": "a2e16196a9b7e4ddb82786984ba0299cde9a6374e633a5799e7231e9347565aa",
+      "district.geojson": "82ab9c0da0e881c80f3f89ec84b12e97d5bb290259ad05cd8c197b90397bd3c7"
+    }
+  },
+  "pixel_sha256": {
+    "elevation": "150f91845daaa2174aa5052c77cb57131d5c2deb57942a004d21ddc52aedcbae",
+    "slope": "c79a7f02dce7b057d4449129b6f0234d131b9a982ccd42c358bd35f2fdab7d87",
+    "distance_roads": "34f9b2c5a858a34f97795fd54867d9f1d865036d45c9a0ee49781bb496c081d7",
+    "distance_rivers": "c74ad41da2cd711d8207212de3f6de896b0cc046528e51a917b21732b79997c6",
+    "clay": "2cd5b651dbc43dfbea6de0f977e6c23d004f0891662201b7f165bfa1ca48c113",
+    "sand": "6750b1135543222211d7597acbe4ce38f470aa06bb049a5168d598dbf6bd4056",
+    "silt": "007e5d08799478a381d6ff95047eb99a7fa483a7b95b0d8e00e4dbff7f79d5d4",
+    "soc": "67690c796c2f835e0ea82d3a7af39e4f894e0fb1dfa1c5e9036e119a436d55f0",
+    "bdod": "a152fe8d5c7b6723b9b917a87ea32c5d8928ecf380a718ea08cc30d921b5235d",
+    "cfvo": "a64b17d1ebecceafe2222cefe194a3f2fa87bf61829eae418735e4dec4423345",
+    "lithology": "0827d0e75e9fc6b728956e66a9db98b83da0df5c346ca137f651bc2e5bc204c9",
+    "landcover": "2195ee087b9697f303e2f6696ddeb4340facffd5edf56f65599b84e15d467d20"
+  }
+}
