@@ -1,0 +1,6 @@
+# These release artifacts are verified by byte-level checksums, including on Windows.
+backend/models/*.joblib -text
+backend/models/*.json -text
+backend/models/*.geojson -text
+# Some original exports use CRLF; preserve those bytes and accept their CR at EOL.
+research/final/** -text whitespace=cr-at-eol

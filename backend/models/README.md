@@ -17,3 +17,5 @@ Packaging is a maintainer operation using QGIS Python, not a runtime dependency:
 ```
 
 Only use the trusted frozen release. To update GIS or model weights, create and validate a new matching release; do not edit checksums to bypass verification.
+
+The root `.gitattributes` preserves exact bytes in model metadata/AOI and `research/final`, even with Windows `core.autocrlf=true`. A checkout that converts AOI line endings changes its checksum and disables scoring. After applying these attributes to an existing clean checkout, restore the affected artifacts from Git; do not regenerate hashes to accept altered files.
