@@ -9,6 +9,7 @@ after(() => server.close());
 const { MapPointPopup } = await server.ssrLoadModule("/src/MapPointPopup.tsx");
 const { ProvincePredictionPanel, ScanProgress } = await server.ssrLoadModule("/src/ProvincePredictionPanel.tsx");
 const { MapPinMarker } = await server.ssrLoadModule("/src/MapSelectionOverlay.tsx");
+const { MapModeSwitch } = await server.ssrLoadModule("/src/MapModeSwitch.tsx");
 
 test("manual popup shows resolved province and exact coordinates before scoring", () => {
   const html = renderToStaticMarkup(createElement(MapPointPopup, {
@@ -74,4 +75,11 @@ test("map marker uses native vector geometry and a separate lightweight CSS ripp
   assert.match(html, /aria-pressed="true"/);
   assert.match(html, /<text[^>]*>12<\/text>/);
   assert.doesNotMatch(html, /<canvas|<img/);
+});
+
+test("mode switch exposes distinct 2D OSM and 3D choices with the current mode selected", () => {
+  const html = renderToStaticMarkup(createElement(MapModeSwitch, { value: "2d", onChange() {} }));
+  assert.match(html, /role="group" aria-label="Chế độ bản đồ"/);
+  assert.match(html, /aria-pressed="true"[^>]*title="Bản đồ 2D OpenStreetMap cắt theo 4 tỉnh"/);
+  assert.match(html, /aria-pressed="false"[^>]*title="Bản đồ địa hình 3D"/);
 });

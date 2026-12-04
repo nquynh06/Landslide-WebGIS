@@ -23,7 +23,7 @@ export function MapPinMarker({ pin, selected, animationVersion, onClick, element
 }
 
 function project(viewer: Cesium.Viewer, point: Cesium.Cartographic) {
-  const ground = viewer.scene.globe.getHeight(point) ?? 0;
+  const ground = viewer.scene.mode === Cesium.SceneMode.SCENE2D ? 0 : viewer.scene.globe.getHeight(point) ?? 0;
   const height = (ground - viewer.scene.verticalExaggerationRelativeHeight) * viewer.scene.verticalExaggeration + viewer.scene.verticalExaggerationRelativeHeight;
   const world = Cesium.Cartesian3.fromRadians(point.longitude, point.latitude, height);
   return { world, screen: Cesium.SceneTransforms.worldToWindowCoordinates(viewer.scene, world) };
@@ -47,17 +47,18 @@ export function MapSelectionOverlay({ viewer, pins, focus, focusedId, effectVers
     const update = () => {
       if (viewer.isDestroyed()) return;
       occluder.cameraPosition = viewer.camera.positionWC;
+      const flat = viewer.scene.mode === Cesium.SceneMode.SCENE2D;
       for (const { id, point } of locations) {
         const element = buttons.current.get(id);
         if (!element) continue;
         const { world, screen } = project(viewer, point);
-        const visible = screen && occluder.isPointVisible(world) && screen.x > -40 && screen.x < viewer.canvas.clientWidth + 40 && screen.y > -50 && screen.y < viewer.canvas.clientHeight + 50;
+        const visible = screen && (flat || occluder.isPointVisible(world)) && screen.x > -40 && screen.x < viewer.canvas.clientWidth + 40 && screen.y > -50 && screen.y < viewer.canvas.clientHeight + 50;
         element.style.visibility = visible ? "visible" : "hidden";
         if (visible) element.style.transform = `translate(${Math.round(screen.x) - 18}px, ${Math.round(screen.y) - 46}px)`;
       }
       if (ring.current && outline.length) {
         const projected = outline.map(point => project(viewer, point));
-        const visible = projected.every(p => p.screen && occluder.isPointVisible(p.world));
+        const visible = projected.every(p => p.screen && (flat || occluder.isPointVisible(p.world)));
         ring.current.style.visibility = visible ? "visible" : "hidden";
         if (visible) {
           const path = projected.map(({ screen }, index) => `${index ? "L" : "M"}${screen!.x.toFixed(1)},${screen!.y.toFixed(1)}`).join(" ") + " Z";

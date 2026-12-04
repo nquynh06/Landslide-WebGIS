@@ -21,6 +21,8 @@ import type { MapErrorSource, TerrainSource } from "./map-services";
 import type { PredictionResult, PredictionStatus, ProvinceCollection, RainfallForecast, LithologyCollection, LocationAddress, RegionPredictionPoint } from "./types";
 import { ProvincePredictionPanel } from "./ProvincePredictionPanel";
 import { defaultTerrainDisplay } from "./terrain-display";
+import { displayForView, type MapViewMode } from "./map-view";
+import { MapModeSwitch } from "./MapModeSwitch";
 import { TerrainControls, TerrainLegend } from "./TerrainControls";
 import { lastForecastDate, rainfallResultNote, vietnamDate } from "./rainfall";
 
@@ -58,6 +60,8 @@ export function App() {
   const [terrainSource, setTerrainSource] = useState<TerrainSource>("ellipsoid");
   const [mapErrors, setMapErrors] = useState<Partial<Record<MapErrorSource, string>>>({});
   const [terrainDisplay, setTerrainDisplay] = useState({ ...defaultTerrainDisplay });
+  const [mapView, setMapView] = useState<MapViewMode>("3d");
+  const viewDisplay = useMemo(() => displayForView(mapView, terrainDisplay), [mapView, terrainDisplay]);
   const [lithology, setLithology] = useState<LithologyCollection | null>(null);
   const [geologyStatus, setGeologyStatus] = useState("");
 
@@ -360,20 +364,21 @@ export function App() {
                 id="wms-layer"
                 value={activeWmsLayer}
                 onChange={(event) => setActiveWmsLayer(event.target.value)}
-                disabled={!GEOSERVER_LAYERS.length || (terrainDisplay.mode !== "osm" && terrainDisplay.mode !== "satellite")}
+                disabled={!GEOSERVER_LAYERS.length || (viewDisplay.mode !== "osm" && viewDisplay.mode !== "satellite")}
               >
                 <option value="">Ranh giới hành chính</option>
                 {GEOSERVER_LAYERS.map((layer) => <option key={layer} value={layer}>{layer}</option>)}
               </select>
               <ChevronDown size={16} aria-hidden="true" />
             </div>
-            {terrainDisplay.mode !== "osm" && terrainDisplay.mode !== "satellite" && <p className="field-note">Chuyển về OSM hoặc ảnh vệ tinh để hiển thị lớp phủ WMS.</p>}
+            {viewDisplay.mode !== "osm" && viewDisplay.mode !== "satellite" && <p className="field-note">Chuyển về OSM hoặc ảnh vệ tinh để hiển thị lớp phủ WMS.</p>}
             {!GEOSERVER_LAYERS.length && (
               <p className="field-note">Cấu hình lớp đã Publish trong <code>frontend/.env</code> để bật raster WMS.</p>
             )}
           </section>
 
-          <TerrainControls value={terrainDisplay} onChange={setTerrainDisplay} geologyStatus={geologyStatus} />
+          {mapView === "3d" ? <TerrainControls value={terrainDisplay} onChange={setTerrainDisplay} geologyStatus={geologyStatus} />
+            : <section className="form-section"><div className="section-title">BẢN ĐỒ 2D · OPENSTREETMAP</div><p className="field-note">Bản đồ phẳng cắt theo ranh giới 4 tỉnh. Vẫn có thể chọn điểm, dự đoán và xem thông tin. Chuyển 3D để xem địa hình.</p></section>}
 
           <div className="data-status">
             <div className="data-status-heading">DỮ LIỆU THEO THỜI GIAN</div>
@@ -450,8 +455,9 @@ export function App() {
           </div>
         </aside>
 
-        <section className="map-panel" aria-label="Bản đồ 3D vùng nghiên cứu">
+        <section className={`map-panel map-panel-${mapView}`} aria-label={`Bản đồ ${mapView.toUpperCase()} vùng nghiên cứu`}>
           <Map3D
+            viewMode={mapView}
             boundaries={boundaries}
             selectedProvince={selectedProvince}
             selectedLocation={selectedLocation}
@@ -473,19 +479,20 @@ export function App() {
               setMapErrors((current) => current[source] === message ? current : { ...current, [source]: message });
             }}
           />
+          <MapModeSwitch value={mapView} onChange={setMapView} />
           <div className="map-top-left">
             <div className="map-context">
               <span className="map-context-pin"><MapPin size={15} /></span>
               <span>
                 <strong>{focusedRegion?.province ?? selectedAddress?.province ?? (selectedProvince || "Tây Bắc Việt Nam")}</strong>
-                <small>EPSG:4326 · Cao độ hiển thị ×{terrainDisplay.exaggeration}</small>
+                <small>{mapView === "2d" ? "OSM · Bản đồ phẳng · Phạm vi 4 tỉnh" : `EPSG:4326 · Cao độ hiển thị ×${terrainDisplay.exaggeration}`}</small>
               </span>
             </div>
           </div>
           <div className="map-top-right">
-            <span className={`terrain-indicator ${terrainStatus}`}>
+            <span className={`terrain-indicator ${mapView === "2d" ? "ready" : terrainStatus}`}>
               <span className="terrain-dot" />
-              {terrainStatus === "ready" ? `ĐỊA HÌNH 3D · ×${terrainDisplay.exaggeration}` : terrainStatus === "loading" ? "ĐANG TẢI ĐỊA HÌNH" : "GLOBE 3D · CHƯA CÓ TERRAIN"}
+              {mapView === "2d" ? "2D · OPENSTREETMAP" : terrainStatus === "ready" ? `ĐỊA HÌNH 3D · ×${terrainDisplay.exaggeration}` : terrainStatus === "loading" ? "ĐANG TẢI ĐỊA HÌNH" : "GLOBE 3D · CHƯA CÓ TERRAIN"}
             </span>
           </div>
           <div className="map-alerts" role="status">
@@ -496,9 +503,9 @@ export function App() {
           </div>
           <div className="map-help">
             <span className="map-help-symbol"><Crosshair size={14} /></span>
-            <span>Kéo trái để di chuyển · Kéo giữa/Ctrl+trái để nghiêng · Cuộn để zoom</span>
+            <span>{mapView === "2d" ? "Kéo để di chuyển · Cuộn để zoom · Bấm để chọn điểm" : "Kéo trái để di chuyển · Kéo giữa/Ctrl+trái để nghiêng · Cuộn để zoom"}</span>
           </div>
-          <TerrainLegend display={terrainDisplay} lithology={lithology} />
+          {mapView === "3d" && <TerrainLegend display={terrainDisplay} lithology={lithology} />}
           <div className="map-legend">
             <span className="legend-swatch" />
             <span>Phạm vi nghiên cứu</span>
@@ -507,7 +514,7 @@ export function App() {
             <span>Điểm đã chọn</span>
           </div>
           <div className="map-attribution">
-            {terrainDisplay.mode === "osm" ? "© OpenStreetMap · " : terrainDisplay.mode === "satellite" ? "Nguồn ảnh: Esri World Imagery · " : terrainDisplay.mode === "geology" ? "GLiM · Hartmann & Moosdorf · " : ""}{terrainStatus === "loading" ? "Đang tải cao độ" : terrainSource === "local" ? "Địa hình: DEM địa phương" : terrainSource === "esri" ? "Địa hình © Esri WorldElevation3D" : "Chưa có dữ liệu cao độ"} · Dữ liệu ranh giới: PostGIS
+            {mapView === "2d" ? "© OpenStreetMap · " : <>{terrainDisplay.mode === "osm" ? "© OpenStreetMap · " : terrainDisplay.mode === "satellite" ? "Nguồn ảnh: Esri World Imagery · " : terrainDisplay.mode === "geology" ? "GLiM · Hartmann & Moosdorf · " : ""}{terrainStatus === "loading" ? "Đang tải cao độ" : terrainSource === "local" ? "Địa hình: DEM địa phương" : terrainSource === "esri" ? "Địa hình © Esri WorldElevation3D" : "Chưa có dữ liệu cao độ"} · </>}Dữ liệu ranh giới: PostGIS
           </div>
         </section>
       </div>

@@ -79,12 +79,12 @@ export function terrainMaterial(display: TerrainDisplay): Cesium.Material | unde
   } });
 }
 
-export function configureTerrainRendering(scene: Cesium.Scene, display: TerrainDisplay, lightMode: boolean) {
+export function configureTerrainRendering(scene: Cesium.Scene, display: TerrainDisplay, lightMode: boolean, flat = false) {
   const detail = !lightMode && display.quality === "detail";
   // Regional views need a subpixel threshold; 1px still selects coarse level 7–8 tiles.
-  scene.globe.maximumScreenSpaceError = detail ? 0.125 : 4;
-  scene.fog.enabled = !detail;
-  scene.globe.tileCacheSize = detail ? 160 : 40;
+  scene.globe.maximumScreenSpaceError = flat ? 1 : detail ? 0.125 : 4;
+  scene.fog.enabled = !flat && !detail;
+  scene.globe.tileCacheSize = flat ? 80 : detail ? 160 : 40;
   scene.globe.enableLighting = display.reliefLighting;
   const imagery = display.mode === "osm" || display.mode === "satellite";
   scene.globe.lambertDiffuseMultiplier = imagery ? 0.65 : 0.85;

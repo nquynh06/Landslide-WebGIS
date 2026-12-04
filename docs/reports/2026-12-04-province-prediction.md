@@ -53,3 +53,11 @@ Task 3: complete — bộ lọc, danh sách, trạng thái chờ/lỗi, kiểm t
 - Rà soát độc lập không phát hiện lỗi critical. Đã sửa cả phát hiện về popup sát mép trên (3 test RED→GREEN, kiểm tra browser) và hàng đợi mưa tiếp tục chạy sau hủy (test RED→GREEN). Test đóng stream xác nhận phiên DB worker được giải phóng.
 - Kiểm chứng browser thật: thanh tiến trình hiện bước kiểm tra dữ liệu ở 3%, quét Lai Chau hoàn tất 184/184 và trả 5 vùng. Popup mặc định đo 260 × 192,2 px và nằm hoàn toàn trên pin; mở chi tiết đo cao 350 px, vẫn ở trên pin. Chọn thủ công sát mép trên được reframe, popup tiếp tục ở trên icon.
 - Kiểm chứng cuối: `npm test` **54 passed**; `npm run build` **passed**; backend với cùng 3 file DB-test bị loại như trên: **71 passed, 2 skipped**; `git diff --check` sạch. Các test DB riêng vẫn bị giới hạn bởi database `postgres_test` chưa có; không tạo hoặc sửa database ứng dụng.
+
+## Chuyển chế độ 2D / 3D
+
+- Nút chuyển ở góc phải bản đồ: 2D dùng Cesium SCENE2D, phép chiếu Web Mercator, nền OpenStreetMap và mặt phẳng không cao độ. Inverse polygon clipping giữ đúng phạm vi bốn tỉnh, gồm lỗ và các phần rời; không nhận thao tác chọn điểm trên phần ngoài vùng đã cắt.
+- 3D giữ các chế độ địa hình hiện có. Thiết lập màu, nguồn nền, phóng đại và chi tiết được giữ khi chuyển qua lại. Dữ liệu dự đoán, vị trí, tỉnh/huyện và trạng thái popup thuộc lớp giao diện bên ngoài canvas nên vẫn được giữ.
+- Mỗi lần chuyển giải phóng Viewer cũ trước khi tạo Viewer mới. Chờ frame đầu tiên trước khi căn camera và popup để tránh góc nhìn bị ghi đè trong lúc khởi tạo. Chuyển 2D lần đầu mở toàn vùng; điểm đã chọn được giữ trong khung nhìn cả khi thuộc tỉnh khác với ô chọn tỉnh.
+- Browser thật: thấy OSM cắt theo cả bốn tỉnh; chọn điểm Sin Ho, Lai Chau tại 22.206827 N, 103.309565 E trên 2D, thấy pin, vòng 3,5 km và popup ở phía trên. Chuyển về 3D rồi 2D vẫn giữ đúng tọa độ. Chế độ địa hình một tông và phóng đại ×5 được khôi phục khi về 3D.
+- Kiểm thử frontend bổ sung phép chiếu 2D thật, giữ thiết lập 3D, mask gồm lỗ/multipolygon và trạng thái nút chuyển. Tổng **57 tests passed**; build TypeScript/Vite **passed**. Không sửa backend trong thay đổi này.

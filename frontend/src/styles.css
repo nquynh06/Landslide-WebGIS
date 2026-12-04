@@ -286,6 +286,16 @@ input[type="date"] { padding-right: 10px; }
 .color-field input { width: 48px; height: 28px; padding: 2px; background: white; border: 1px solid #dfe5df; border-radius: 5px; cursor: pointer; }
 .display-reset { margin-top: 10px; padding: 5px 0; color: #51725f; background: none; border: 0; text-decoration: underline; font-size: 10px; }
 .map-view-actions { position: absolute; z-index: 2; top: 62px; right: 18px; display: flex; gap: 5px; }
+.map-mode-switch { position: absolute; z-index: 6; top: 15px; right: 18px; display: flex; gap: 3px; padding: 3px; background: #fffffff5; border: 1px solid #dce5dc; border-radius: 10px; box-shadow: 0 3px 12px #193f2820; }
+.map-mode-switch button { display: flex; align-items: center; gap: 5px; padding: 7px 11px; border: 0; border-radius: 7px; color: #617366; background: transparent; font-size: 11px; font-weight: 600; }
+.map-mode-switch button[aria-pressed="true"] { color: white; background: #245a41; }
+.map-mode-switch button:focus-visible { outline: 2px solid #d88652; outline-offset: 2px; }
+.map-panel .map-top-right { top: 63px; }
+.map-panel .map-view-actions { top: 105px; }
+.map-panel .block-note { top: 146px; }
+.map-panel .map-imagery-status { top: 178px; }
+.map-panel .map-terrain-progress { top: 210px; }
+.map-panel-2d .map-terrain-progress { top: 146px; }
 .map-view-actions button { padding: 7px 9px; color: #425c4e; background: #fffffff0; border: 1px solid #dce4dc; border-radius: 6px; font-size: 10px; }
 .block-note { position: absolute; z-index: 1; top: 101px; right: 18px; max-width: 220px; padding: 5px 8px; color: #6a766e; background: #ffffffd9; border-radius: 5px; font-size: 9px; text-align: right; pointer-events: none; }
 .map-imagery-status { position: absolute; z-index: 1; top: 132px; right: 18px; max-width: 220px; padding: 5px 8px; color: #586d60; background: #ffffffdf; border-radius: 5px; font-size: 9px; text-align: right; pointer-events: none; }

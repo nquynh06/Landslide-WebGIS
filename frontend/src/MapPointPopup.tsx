@@ -20,13 +20,14 @@ function FeatureValue({ name, value }: { name: string; value: number }) {
   return <>{(name.includes("_fraction_") ? value * 100 : value).toLocaleString("vi-VN", { maximumFractionDigits: 2 })}</>;
 }
 
-export function MapPointPopup({ location, address, addressError, result, onClose, onDetailsToggle }: {
+export function MapPointPopup({ location, address, addressError, result, onClose, onDetailsToggle, detailsOpen }: {
   location: { longitude: number; latitude: number };
   address?: LocationAddress | null;
   addressError?: string;
   result?: PredictionResult | RegionPredictionPoint | null;
   onClose: () => void;
   onDetailsToggle?: (open: boolean) => void;
+  detailsOpen?: boolean;
 }) {
   const region = result && "rank" in result ? result : null;
   const province = region?.province ?? address?.province;
@@ -47,7 +48,7 @@ export function MapPointPopup({ location, address, addressError, result, onClose
         <div><span>Cao độ TB vùng</span><b>{features?.elevation_mean?.toLocaleString("vi-VN", { maximumFractionDigits: 0 }) ?? "—"} m</b></div>
       </div>
       <div className="point-popup-radius">{result.prediction_date.split("-").reverse().join("/")} · Bán kính <b>3,5 km</b></div>
-      <details className="point-popup-details" onToggle={event => onDetailsToggle?.(event.currentTarget.open)}><summary><span className="details-closed-label">Hiển thị chi tiết</span><span className="details-open-label">Thu gọn chi tiết</span></summary>
+      <details className="point-popup-details" open={detailsOpen} onToggle={event => onDetailsToggle?.(event.currentTarget.open)}><summary><span className="details-closed-label">Hiển thị chi tiết</span><span className="details-open-label">Thu gọn chi tiết</span></summary>
       <dl className="point-popup-metrics">
         <div><dt>Ngày dự đoán</dt><dd>{result.prediction_date.split("-").reverse().join("/")}</dd></div>
         <div><dt>Mưa 24 giờ</dt><dd>{result.rain_24h_mm.toLocaleString("vi-VN")} mm</dd></div>
