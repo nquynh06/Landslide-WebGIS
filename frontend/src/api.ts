@@ -6,6 +6,10 @@ import type {
   ProvinceCollection,
   RainfallForecast,
   LithologyCollection,
+  LocationAddress,
+  RegionPredictionRequest,
+  RegionPredictionResult,
+  RegionScanProgress,
 } from "./types";
 
 interface ApiErrorBody {
@@ -83,4 +87,64 @@ export function submitPrediction(payload: PredictionRequest): Promise<Prediction
     method: "POST",
     body: JSON.stringify(payload),
   });
+}
+
+export function submitRegionPrediction(payload: RegionPredictionRequest, signal?: AbortSignal): Promise<RegionPredictionResult> {
+  return request<RegionPredictionResult>("/predictions/regions", {
+    method: "POST", body: JSON.stringify(payload), signal,
+  });
+}
+
+export async function streamRegionPrediction(payload: RegionPredictionRequest,
+  onProgress: (progress: RegionScanProgress) => void, signal?: AbortSignal): Promise<RegionPredictionResult> {
+  const response = await fetch(`${API_BASE_URL}/predictions/regions/stream`, {
+    method: "POST", headers: { "Content-Type": "application/json", Accept: "application/x-ndjson" },
+    body: JSON.stringify(payload), signal,
+  }).catch(error => {
+    if (signal?.aborted) throw error;
+    throw new ApiError("Không kết nối được backend để theo dõi tiến trình quét.");
+  });
+  if (!response.ok) {
+    const body = await response.json().catch(() => null) as ApiErrorBody | null;
+    const detail = body?.detail;
+    if (typeof detail === "string") throw new ApiError(detail);
+    if (Array.isArray(detail)) throw new ApiError(detail.map(e => e.msg).join("; "));
+    throw new ApiError(detail?.message ?? `Không quét được vùng (HTTP ${response.status}).`, detail?.code);
+  }
+  if (!response.body) throw new ApiError("Backend không trả luồng tiến trình quét.");
+  const reader = response.body.getReader(), decoder = new TextDecoder();
+  let pending = "";
+  function consume(line: string): RegionPredictionResult | undefined {
+    if (!line.trim()) return;
+    let event: { type: string; data?: unknown; error?: { message?: string; code?: string } };
+    try { event = JSON.parse(line); } catch { throw new ApiError("Tiến trình quét trả dữ liệu không hợp lệ."); }
+    if (event.type === "progress") onProgress(event.data as RegionScanProgress);
+    if (event.type === "error") throw new ApiError(event.error?.message ?? "Không hoàn tất được quét vùng.", event.error?.code);
+    if (event.type === "result") return event.data as RegionPredictionResult;
+  }
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      pending += decoder.decode(value, { stream: !done });
+      const lines = pending.split("\n");
+      pending = lines.pop() ?? "";
+      for (const line of lines) {
+        const result = consume(line);
+        if (result) return result;
+      }
+      if (done) {
+        const result = consume(pending);
+        if (result) return result;
+        throw new ApiError("Kết nối quét bị gián đoạn trước khi nhận đủ kết quả. Hãy thử lại.");
+      }
+    }
+  } finally {
+    await reader.cancel().catch(() => {});
+    reader.releaseLock();
+  }
+}
+
+export function getLocationAddress(location: { longitude: number; latitude: number }, signal?: AbortSignal): Promise<LocationAddress> {
+  const query = new URLSearchParams({ longitude: String(location.longitude), latitude: String(location.latitude) });
+  return request<LocationAddress>(`/boundaries/location?${query}`, { signal });
 }

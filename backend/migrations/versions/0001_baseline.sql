@@ -38,21 +38,6 @@ CREATE TABLE gis_layers (
 
 CREATE INDEX ix_gis_layers_source_id ON gis_layers (source_id);
 
-CREATE TABLE rubric_criteria (
-    id BIGSERIAL PRIMARY KEY,
-    factor_name VARCHAR(100) NOT NULL,
-    class_name VARCHAR(150) NOT NULL,
-    min_value NUMERIC,
-    max_value NUMERIC,
-    score NUMERIC(8,3),
-    weight NUMERIC(8,5),
-    rationale TEXT,
-    reference TEXT,
-    version VARCHAR(30) NOT NULL,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-
-
 CREATE TABLE susceptibility_maps (
     id BIGSERIAL PRIMARY KEY,
     study_area_id BIGINT NOT NULL REFERENCES study_areas(id),
@@ -144,4 +129,4 @@ CREATE TABLE alert_rainfall_records (
 
 CREATE INDEX ix_alert_rainfall_records_rainfall_record_id ON alert_rainfall_records (rainfall_record_id);
 
-GRANT SELECT ON study_areas, data_sources, gis_layers, rubric_criteria, susceptibility_maps, landslide_events, rainfall_records, alerts, gis_layer_study_areas, alert_rainfall_records TO landslide_user;
+GRANT SELECT ON study_areas, data_sources, gis_layers, susceptibility_maps, landslide_events, rainfall_records, alerts, gis_layer_study_areas, alert_rainfall_records TO landslide_user;

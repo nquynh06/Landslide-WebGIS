@@ -19,7 +19,8 @@ def upgrade():
 def downgrade():
     for table in (
         "alert_rainfall_records", "gis_layer_study_areas", "alerts", "rainfall_records",
-        "landslide_events", "susceptibility_maps", "rubric_criteria", "gis_layers",
+        "landslide_events", "susceptibility_maps", "gis_layers",
         "data_sources", "study_areas",
     ):
         op.drop_table(table)
+    op.execute("DROP TABLE IF EXISTS rubric_criteria")

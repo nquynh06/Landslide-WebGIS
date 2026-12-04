@@ -70,3 +70,28 @@ class PredictionOut(BaseModel):
         "susceptibility_with_input_rainfall"
     )
     message: str
+    features: dict[str, float] | None = None
+
+
+class RegionPredictionRequest(BaseModel):
+    prediction_date: date
+    province: str | None = Field(default=None, min_length=1, max_length=100)
+    limit: int = Field(default=20, ge=1, le=20, strict=True)
+
+
+class RegionPredictionPoint(PredictionOut):
+    rank: int = Field(ge=1, le=20)
+    district: str | None = None
+
+
+class RegionPredictionOut(BaseModel):
+    prediction_date: date
+    province: str | None
+    points: list[RegionPredictionPoint]
+    candidate_count: int
+    evaluated_count: int
+    skipped_count: int
+    grid_spacing_m: int = 7000
+    min_separation_m: int = 7000
+    analysis_radius_m: Literal[3500] = 3500
+    message: str

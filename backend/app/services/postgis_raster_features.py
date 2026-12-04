@@ -143,7 +143,7 @@ def _near_aoi(db: Session, longitude: float, latitude: float) -> bool:
     '''), {'longitude':longitude, 'latitude':latitude}))
 
 
-def _pixel_query(projected: bool = False):
+def _pixel_query(projected: bool = False, windowed: bool = False):
     point_sql = (f'ST_SetSRID(ST_MakePoint(:grid_x,:grid_y),{RASTER_SRID})' if projected
                  else f'ST_Transform(ST_SetSRID(ST_MakePoint(:longitude,:latitude),4326),{RASTER_SRID})')
     sampled_values = ',\n'.join(
@@ -151,10 +151,24 @@ def _pixel_query(projected: bool = False):
               WHERE ST_Intersects(r.rast,p.geom) LIMIT 1) AS {layer}"""
         for layer in RASTER_LAYERS
     )
+    windows = ''
+    if windowed:
+        # Crop/decompress each intersecting tile once instead of once per pixel per layer.
+        # Keep the original grid/AOI enumeration so missing tiles remain coverage failures.
+        windows = ', region_window AS MATERIALIZED (SELECT ST_Expand(geom,:radius+250) AS geom FROM point)'
+        windows += ''.join(f''', {layer}_window AS MATERIALIZED (
+            SELECT ST_Union(ST_Clip(r.rast,w.geom,true)) AS rast
+            FROM {RASTER_SCHEMA}.{layer} r CROSS JOIN region_window w
+            WHERE ST_Intersects(r.rast,w.geom)
+        )''' for layer in RASTER_LAYERS)
+        sampled_values = ',\n'.join(
+            f'(SELECT ST_Value(rast,1,p.geom) FROM {layer}_window) AS {layer}'
+            for layer in RASTER_LAYERS
+        )
     return text(f"""
         WITH point AS (
             SELECT {point_sql} AS geom
-        ), aoi AS (
+        ){windows}, aoi AS (
             SELECT ST_UnaryUnion(ST_Collect(ST_Transform(geom,{RASTER_SRID}))) AS geom
             FROM public.study_area_4_provinces
         ), grid AS ({_GRID_SQL}), candidates AS (
@@ -191,6 +205,9 @@ def extract_region_features(
     longitude: float,
     latitude: float,
     minimum_coverage: float = MIN_GIS_COVERAGE,
+    *,
+    projected_point: tuple[float, float] | None = None,
+    windowed: bool = False,
 ) -> dict:
     if not 0 < minimum_coverage <= 1:
         raise ValueError("minimum_coverage must be in (0, 1].")
@@ -203,12 +220,13 @@ def extract_region_features(
     }
     if not _near_aoi(db, longitude, latitude):
         return unsupported
-    projected_point = project_point(longitude, latitude)
+    if projected_point is None:
+        projected_point = project_point(longitude, latitude)
     if not _point_in_aoi(db, longitude, latitude, projected_point):
         return unsupported
 
     rows = db.execute(
-        _pixel_query(projected=True),
+        _pixel_query(projected=True, windowed=windowed),
         {
             "longitude": longitude,
             "latitude": latitude,

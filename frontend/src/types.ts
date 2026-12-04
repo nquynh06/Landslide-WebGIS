@@ -45,6 +45,7 @@ export interface PredictionRequest {
 }
 
 export interface PredictionResult extends PredictionRequest {
+  features: Record<string, number> | null;
   rain_24h_mm: number;
   rainfall_source: "manual" | "open_meteo_forecast";
   rainfall_forecast: RainfallForecast | null;
@@ -55,6 +56,45 @@ export interface PredictionResult extends PredictionRequest {
   predicted_label: 0 | 1 | null;
   gis_coverage: number | null;
   prediction_scope: "susceptibility_with_input_rainfall";
+  message: string;
+}
+
+export interface LocationAddress {
+  longitude: number;
+  latitude: number;
+  province: string | null;
+  district: string | null;
+}
+
+export interface RegionPredictionRequest {
+  prediction_date: string;
+  province: string | null;
+  limit: number;
+}
+
+export interface RegionScanProgress {
+  stage: "preparing" | "verifying" | "gis" | "rainfall" | "model" | "ranking";
+  percent: number;
+  completed: number;
+  total: number;
+  message: string;
+}
+
+export interface RegionPredictionPoint extends PredictionResult {
+  rank: number;
+  district: string | null;
+}
+
+export interface RegionPredictionResult {
+  prediction_date: string;
+  province: string | null;
+  points: RegionPredictionPoint[];
+  candidate_count: number;
+  evaluated_count: number;
+  skipped_count: number;
+  grid_spacing_m: number;
+  min_separation_m: number;
+  analysis_radius_m: 3500;
   message: string;
 }
 

@@ -14,11 +14,12 @@ import {
   Waves,
 } from "lucide-react";
 
-import { ApiError, getPredictionStatus, getProvinceBoundaries, getRainfallForecast, submitPrediction, getLithologyGeometry } from "./api";
+import { ApiError, getPredictionStatus, getProvinceBoundaries, getRainfallForecast, submitPrediction, getLithologyGeometry, getLocationAddress } from "./api";
 import { GEOSERVER_LAYERS } from "./config";
 import { Map3D, type MapLocation } from "./Map3D";
 import type { MapErrorSource, TerrainSource } from "./map-services";
-import type { PredictionResult, PredictionStatus, ProvinceCollection, RainfallForecast, LithologyCollection } from "./types";
+import type { PredictionResult, PredictionStatus, ProvinceCollection, RainfallForecast, LithologyCollection, LocationAddress, RegionPredictionPoint } from "./types";
+import { ProvincePredictionPanel } from "./ProvincePredictionPanel";
 import { defaultTerrainDisplay } from "./terrain-display";
 import { TerrainControls, TerrainLegend } from "./TerrainControls";
 import { lastForecastDate, rainfallResultNote, vietnamDate } from "./rainfall";
@@ -39,6 +40,9 @@ export function App() {
   const [boundaryError, setBoundaryError] = useState("");
   const [selectedProvince, setSelectedProvince] = useState("");
   const [selectedLocation, setSelectedLocation] = useState<MapLocation | null>(null);
+  const [addressState, setAddressState] = useState<{ location: MapLocation; data?: LocationAddress; error?: string } | null>(null);
+  const [regionPoints, setRegionPoints] = useState<RegionPredictionPoint[]>([]);
+  const [focusedRegion, setFocusedRegion] = useState<RegionPredictionPoint | null>(null);
   const [predictionDate, setPredictionDate] = useState(vietnamDate);
   const [rainfall, setRainfall] = useState("");
   const [rainfallSource, setRainfallSource] = useState<"manual" | "open_meteo_forecast">("open_meteo_forecast");
@@ -77,6 +81,8 @@ export function App() {
     [boundaries],
   );
   const automaticRain = rainfallSource === "open_meteo_forecast";
+  const selectedAddress = addressState?.location === selectedLocation ? addressState.data : null;
+  const addressError = addressState?.location === selectedLocation ? addressState.error : undefined;
   const forecastKey = automaticRain && selectedLocation && predictionDate
     ? `${selectedLocation.longitude}/${selectedLocation.latitude}/${predictionDate}` : "";
   const currentForecast = forecastState?.key === forecastKey ? forecastState : null;
@@ -86,10 +92,23 @@ export function App() {
   const canPredict =
     predictionStatus?.status === "ready" &&
     selectedLocation !== null &&
-    selectedProvince !== "" &&
+    Boolean(selectedAddress?.province) &&
     predictionDate !== "" &&
     rainReady &&
     !isSubmitting;
+
+  useEffect(() => {
+    if (!selectedLocation) return;
+    let active = true;
+    const controller = new AbortController();
+    setAddressState({ location: selectedLocation });
+    void getLocationAddress(selectedLocation, controller.signal).then(data => {
+      if (active) setAddressState({ location: selectedLocation, data });
+    }).catch((error: unknown) => {
+      if (active) setAddressState({ location: selectedLocation, error: error instanceof Error ? error.message : "Không xác định được tỉnh của điểm." });
+    });
+    return () => { active = false; controller.abort(); };
+  }, [selectedLocation]);
 
   useEffect(() => {
     if (!forecastKey || !selectedLocation) return;
@@ -169,7 +188,7 @@ export function App() {
         prediction_date: predictionDate,
         rainfall_source: rainfallSource,
         ...(automaticRain ? {} : { rain_24h_mm: Number(rainfall) }),
-        province: selectedProvince,
+        province: selectedAddress?.province ?? "",
       });
       if (version === requestVersion.current) setPrediction(result);
     } catch (error: unknown) {
@@ -188,7 +207,14 @@ export function App() {
 
   function pickLocation(location: MapLocation): void {
     clearPrediction();
+    setFocusedRegion(null);
     setSelectedLocation(location);
+  }
+
+  function focusRegion(point: RegionPredictionPoint): void {
+    clearPrediction();
+    setSelectedLocation(null);
+    setFocusedRegion({ ...point });
   }
 
   return (
@@ -215,6 +241,11 @@ export function App() {
             <h1>Đánh giá<br /><em>vùng nhạy cảm</em></h1>
             <p>Model LR final · bán kính 3,5 km · 47 biến GIS và tổng mưa 24 giờ.</p>
           </div>
+
+          <ProvincePredictionPanel provinces={provinces} ready={predictionStatus?.status === "ready"}
+            focusedRank={focusedRegion?.rank} onFocus={focusRegion}
+            onClear={() => { setRegionPoints([]); setFocusedRegion(null); }}
+            onResult={result => { setRegionPoints(result.points); if (result.points[0]) focusRegion(result.points[0]); }} />
 
           <section className="form-section">
             <div className="section-title"><span className="section-icon"><MapPin size={15} /></span> KHU VỰC ĐÁNH GIÁ</div>
@@ -248,6 +279,7 @@ export function App() {
                 <span>
                   <small>TỌA ĐỘ ĐÃ CHỌN · WGS 84</small>
                   <strong>{selectedLocation.latitude.toFixed(5)}° N, {selectedLocation.longitude.toFixed(5)}° E</strong>
+                  <small>{selectedAddress?.province ? [selectedAddress.district, selectedAddress.province].filter(Boolean).join(", ") : addressError || (selectedAddress ? "Ngoài ranh giới 4 tỉnh nghiên cứu" : "Đang xác định tỉnh…")}</small>
                 </span>
                 <button
                   type="button"
@@ -423,6 +455,12 @@ export function App() {
             boundaries={boundaries}
             selectedProvince={selectedProvince}
             selectedLocation={selectedLocation}
+            regionPoints={regionPoints}
+            focusedRegion={focusedRegion}
+            selectedAddress={selectedAddress}
+            addressError={addressError}
+            prediction={prediction}
+            onRegionPick={focusRegion}
             activeWmsLayer={activeWmsLayer}
             display={terrainDisplay}
             lithology={lithology}
@@ -439,7 +477,7 @@ export function App() {
             <div className="map-context">
               <span className="map-context-pin"><MapPin size={15} /></span>
               <span>
-                <strong>{selectedProvince || "Tây Bắc Việt Nam"}</strong>
+                <strong>{focusedRegion?.province ?? selectedAddress?.province ?? (selectedProvince || "Tây Bắc Việt Nam")}</strong>
                 <small>EPSG:4326 · Cao độ hiển thị ×{terrainDisplay.exaggeration}</small>
               </span>
             </div>

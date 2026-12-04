@@ -74,11 +74,12 @@ def test_boundary_point_requires_its_cell_centre_in_aoi(east_offset, expected):
         assert _point_in_aoi(Database(), 103.5, 21.5) is expected
 
 
-def test_pixel_grid_counts_missing_nodata_tile():
+@pytest.mark.parametrize('windowed', [False, True])
+def test_pixel_grid_counts_missing_nodata_tile(windowed):
     with engine.connect() as connection:
         if not connection.scalar(text("SELECT EXISTS(SELECT 1 FROM pg_extension WHERE extname='postgis_raster')")):
             pytest.skip('Install postgis_raster for the synthetic missing-tile check.')
-        sql = str(_pixel_query()).replace('public.study_area_4_provinces', 'test_aoi')
+        sql = str(_pixel_query(windowed=windowed)).replace('public.study_area_4_provinces', 'test_aoi')
         from app.core.feature_contract import RASTER_LAYERS
         for layer in RASTER_LAYERS:
             sql = sql.replace('raster_data.' + layer, 'test_elevation')
@@ -121,9 +122,10 @@ def test_duplicate_tiles_are_rejected_even_if_mosaic_matches(monkeypatch, tile_c
         assert postgis_sources_match(Database(),fingerprint) is expected
 
 
-def test_projected_circle_matches_frozen_inclusive_cell_rule():
+@pytest.mark.parametrize('windowed', [False, True])
+def test_projected_circle_matches_frozen_inclusive_cell_rule(windowed):
     with engine.connect() as connection:
-        sql = str(_pixel_query(projected=True)).replace('public.study_area_4_provinces', 'test_aoi')
+        sql = str(_pixel_query(projected=True, windowed=windowed)).replace('public.study_area_4_provinces', 'test_aoi')
         from app.core.feature_contract import RASTER_LAYERS
         for layer in RASTER_LAYERS:
             sql = sql.replace('raster_data.' + layer, 'test_elevation')

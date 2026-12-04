@@ -1,9 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import * as Cesium from "cesium";
 
 import { CESIUM_TERRAIN_URL, GEOSERVER_WMS_URL } from "./config";
-import { createMapWithinBudget, loadTerrain, loadSatelliteImagery, pickMapLocation, recoverMapOnce, renderMapFrame, updateSelectedLocation, type MapErrorSource, type TerrainSource } from "./map-services";
-import type { ProvinceCollection, LithologyCollection } from "./types";
+import { pickedMarkerId, analysisOutline, analysisCircle, locationPin, createMapWithinBudget, loadTerrain, loadSatelliteImagery, pickMapLocation, recoverMapOnce, renderMapFrame, updateSelectedLocation, type MapErrorSource, type TerrainSource } from "./map-services";
+import type { ProvinceCollection, LithologyCollection, LocationAddress, PredictionResult, RegionPredictionPoint } from "./types";
+import { MapPointPopup } from "./MapPointPopup";
+import { MapSelectionOverlay, type OverlayPin } from "./MapSelectionOverlay";
+import { popupPlacement } from "./popup-placement";
 import { getStudyOutline } from "./api";
 import { defaultTerrainDisplay, terrainMaterial, configureTerrainRendering, lithologyStyle, type TerrainDisplay } from "./terrain-display";
 import { sampleBlockBoundary, createTerrainBlock } from "./terrain-block";
@@ -17,6 +20,12 @@ interface Map3DProps {
   boundaries: ProvinceCollection | null;
   selectedProvince: string;
   selectedLocation: MapLocation | null;
+  regionPoints?: RegionPredictionPoint[];
+  focusedRegion?: RegionPredictionPoint | null;
+  selectedAddress?: LocationAddress | null;
+  addressError?: string;
+  prediction?: PredictionResult | null;
+  onRegionPick?: (point: RegionPredictionPoint) => void;
   activeWmsLayer: string;
   display?: TerrainDisplay;
   lithology?: LithologyCollection | null;
@@ -24,6 +33,8 @@ interface Map3DProps {
   onTerrainStatus: (status: "loading" | "ready" | "fallback", source?: TerrainSource) => void;
   onMapError: (message: string, source?: MapErrorSource) => void;
 }
+
+const noRegionPoints: RegionPredictionPoint[] = [];
 
 function collectPositions(value: unknown, positions: Array<[number, number]>): void {
   if (!Array.isArray(value)) return;
@@ -106,6 +117,12 @@ export function Map3D({
   boundaries,
   selectedProvince,
   selectedLocation,
+  regionPoints = noRegionPoints,
+  focusedRegion = null,
+  selectedAddress,
+  addressError,
+  prediction,
+  onRegionPick,
   activeWmsLayer,
   onLocationPick,
   onTerrainStatus,
@@ -115,6 +132,7 @@ export function Map3D({
 }: Map3DProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<Cesium.Viewer | null>(null);
+  const [mapViewer, setMapViewer] = useState<Cesium.Viewer | null>(null);
   const osmRef = useRef<Cesium.ImageryLayer | null>(null);
   const [outline, setOutline] = useState<ProvinceCollection | null>(null);
   const [loadedTerrain, setLoadedTerrain] = useState<Cesium.TerrainProvider | null>(null);
@@ -132,10 +150,18 @@ export function Map3D({
   const onLocationPickRef = useRef(onLocationPick);
   const onTerrainStatusRef = useRef(onTerrainStatus);
   const onMapErrorRef = useRef(onMapError);
+  const regionPointsRef = useRef(regionPoints);
+  const onRegionPickRef = useRef(onRegionPick);
+  const popupAnchorRef = useRef<HTMLDivElement>(null);
+  const [popupOpen, setPopupOpen] = useState(true);
+  const [popupExpanded, setPopupExpanded] = useState(false);
+  const [selectionEffectVersion, setSelectionEffectVersion] = useState(0);
 
   onLocationPickRef.current = onLocationPick;
   onTerrainStatusRef.current = onTerrainStatus;
   onMapErrorRef.current = onMapError;
+  regionPointsRef.current = regionPoints;
+  onRegionPickRef.current = onRegionPick;
 
   useEffect(() => {
     const container = containerRef.current;
@@ -174,6 +200,7 @@ export function Map3D({
       return;
     }
     viewerRef.current = viewer;
+    setMapViewer(viewer);
     setLoadedTerrain(null);
     setTerrainPending(0);
     const removeTileProgress = viewer.scene.globe.tileLoadProgressEvent.addEventListener((count: number) => setTerrainPending(count));
@@ -286,6 +313,23 @@ export function Map3D({
 
     const clickHandler = new Cesium.ScreenSpaceEventHandler(viewer.scene.canvas);
     clickHandler.setInputAction((movement: Cesium.ScreenSpaceEventHandler.PositionedEvent) => {
+      const picked = viewer.scene.pick(movement.position);
+      // The temporary ripple must not hide the clickable pin beneath it.
+      const markerId = pickedMarkerId(picked) ?? (picked?.id?.id === "selection-pulse"
+        ? viewer.scene.drillPick(movement.position, 8).map(pickedMarkerId).find(id => id !== null)
+        : null);
+      if (markerId) {
+        if (markerId.startsWith("region-prediction-")) {
+          const rank = Number(markerId.slice("region-prediction-".length));
+          const point = regionPointsRef.current.find(p => p.rank === rank);
+          if (point) { setPopupOpen(true); setSelectionEffectVersion(value => value + 1); onRegionPickRef.current?.(point); return; }
+        }
+        if (markerId === "prediction-location") {
+          setPopupOpen(true);
+          setSelectionEffectVersion(value => value + 1);
+          return;
+        }
+      }
       const location = pickMapLocation(viewer, movement.position);
       if (location) onLocationPickRef.current(location);
     }, Cesium.ScreenSpaceEventType.LEFT_CLICK);
@@ -301,6 +345,7 @@ export function Map3D({
       clickHandler.destroy();
       viewer.destroy();
       viewerRef.current = null;
+      setMapViewer(null);
       osmRef.current = null;
     };
   }, [contextVersion, lightMode]);
@@ -564,14 +609,138 @@ export function Map3D({
     updateSelectedLocation(viewer, selectedLocation);
   }, [selectedLocation, contextVersion, lightMode]);
 
+  useEffect(() => {
+    const viewer = viewerRef.current;
+    if (!viewer) return;
+    const ids: string[] = [];
+    for (const point of regionPoints) {
+      const id = `region-prediction-${point.rank}`;
+      ids.push(id);
+      viewer.entities.add({ id, name: `Vùng #${point.rank} · ${point.province}`,
+        position: Cesium.Cartesian3.fromDegrees(point.longitude, point.latitude),
+        billboard: { show: false, image: locationPin("#a94932"), width: 32, height: 42,
+          verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
+          heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
+          disableDepthTestDistance: Number.POSITIVE_INFINITY },
+        label: { show: false, text: String(point.rank), font: "bold 12px sans-serif",
+          fillColor: Cesium.Color.fromCssColorString("#8f3b28"),
+          pixelOffset: new Cesium.Cartesian2(0, -26),
+          heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
+          disableDepthTestDistance: Number.POSITIVE_INFINITY },
+      });
+    }
+    viewer.scene.requestRender();
+    return () => { if (!viewer.isDestroyed()) { ids.forEach(id => viewer.entities.removeById(id)); viewer.scene.requestRender(); } };
+  }, [regionPoints, contextVersion, lightMode]);
+
+  useEffect(() => {
+    const viewer = viewerRef.current;
+    if (!viewer || !focusedRegion) return;
+    viewer.entities.add({ id: "region-highlight",
+      position: Cesium.Cartesian3.fromDegrees(focusedRegion.longitude, focusedRegion.latitude),
+      ellipse: analysisCircle("#e56c4f"),
+      polyline: analysisOutline(focusedRegion),
+    });
+    viewer.camera.flyToBoundingSphere(new Cesium.BoundingSphere(
+      Cesium.Cartesian3.fromDegrees(focusedRegion.longitude, focusedRegion.latitude), 5000), {
+      duration: 0.8, offset: new Cesium.HeadingPitchRange(0, Cesium.Math.toRadians(-65), 20000),
+    });
+    viewer.scene.requestRender();
+    return () => { if (!viewer.isDestroyed()) { viewer.entities.removeById("region-highlight"); viewer.scene.requestRender(); } };
+  }, [focusedRegion, contextVersion, lightMode]);
+
+  const popupLocation = focusedRegion ?? selectedLocation;
+  const overlayPins = useMemo<OverlayPin[]>(() => [
+    ...regionPoints.map(point => ({ ...point, id: `region-prediction-${point.rank}`, label: `Chọn vùng #${point.rank} · ${point.province}` })),
+    ...(selectedLocation ? [{ ...selectedLocation, id: "prediction-location", label: "Điểm đánh giá đang chọn" }] : []),
+  ], [regionPoints, selectedLocation]);
+
+  const popupResult = focusedRegion ?? prediction;
+  const activeProvince = focusedRegion?.province ?? selectedAddress?.province ?? selectedProvince;
+  useEffect(() => { setPopupOpen(true); }, [popupLocation]);
+  useEffect(() => { setPopupExpanded(false); }, [popupLocation?.longitude, popupLocation?.latitude]);
+
+  useEffect(() => {
+    const viewer = viewerRef.current;
+    const anchor = popupAnchorRef.current;
+    if (!viewer || !anchor || !popupLocation || !popupOpen) return;
+    const cartographic = Cesium.Cartographic.fromDegrees(popupLocation.longitude, popupLocation.latitude);
+    const occluder = new Cesium.EllipsoidalOccluder(Cesium.Ellipsoid.WGS84);
+    const worldPosition = () => {
+      const height = viewer.scene.globe.getHeight(cartographic) ?? 0;
+      const displayHeight = (height - viewer.scene.verticalExaggerationRelativeHeight) * viewer.scene.verticalExaggeration + viewer.scene.verticalExaggerationRelativeHeight;
+      return Cesium.Cartesian3.fromRadians(cartographic.longitude, cartographic.latitude, displayHeight);
+    };
+    const positionPopup = () => {
+      const world = worldPosition();
+      occluder.cameraPosition = viewer.camera.positionWC;
+      const screen = Cesium.SceneTransforms.worldToWindowCoordinates(viewer.scene, world);
+      const width = viewer.canvas.clientWidth, heightPx = viewer.canvas.clientHeight;
+      if (!screen || !occluder.isPointVisible(world) || screen.x < 0 || screen.x > width || screen.y < 0 || screen.y > heightPx) {
+        anchor.style.visibility = "hidden";
+        return;
+      }
+      const layout = popupPlacement(screen, { width: anchor.offsetWidth, height: anchor.offsetHeight }, { width, height: heightPx });
+      anchor.style.visibility = layout ? "visible" : "hidden";
+      if (!layout) return;
+      anchor.style.setProperty("--map-popup-height", `${layout.maxHeight}px`);
+      anchor.style.setProperty("--popup-tip-x", `${layout.tipX}px`);
+      anchor.style.transform = `translate(${Math.round(layout.left)}px, ${Math.round(layout.top)}px)`;
+    };
+    // Reframe a newly selected top-edge point once. Later panning hides the popup
+    // when it cannot fit above the icon, rather than obscuring the selected pin.
+    let mayReframe = true;
+    const reframe = () => {
+      if (!mayReframe || viewer.isDestroyed()) return;
+      const world = worldPosition();
+      const screen = Cesium.SceneTransforms.worldToWindowCoordinates(viewer.scene, world);
+      if (!screen || screen.x < 0 || screen.x > viewer.canvas.clientWidth) return;
+      mayReframe = false;
+      const targetY = Math.min(viewer.canvas.clientHeight - 20, (popupExpanded ? 350 : popupResult ? 195 : 115) + 62);
+      const frustum = viewer.camera.frustum;
+      if (screen.y >= targetY || !(frustum instanceof Cesium.PerspectiveFrustum)) return;
+      const fovy = frustum.fovy;
+      if (!fovy) return;
+      const relative = Cesium.Cartesian3.subtract(world, viewer.camera.positionWC, new Cesium.Cartesian3());
+      const depth = Cesium.Cartesian3.dot(relative, viewer.camera.directionWC);
+      if (depth <= 0) return;
+      const metres = (targetY - screen.y) * 2 * depth * Math.tan(fovy / 2) / viewer.canvas.clientHeight;
+      const destination = Cesium.Cartesian3.add(viewer.camera.positionWC,
+        Cesium.Cartesian3.multiplyByScalar(viewer.camera.upWC, metres, new Cesium.Cartesian3()), new Cesium.Cartesian3());
+      viewer.camera.flyTo({ destination, duration: .3, orientation: {
+        direction: Cesium.Cartesian3.clone(viewer.camera.directionWC), up: Cesium.Cartesian3.clone(viewer.camera.upWC),
+      } });
+    };
+    const removeListener = viewer.scene.preRender.addEventListener(positionPopup);
+    const removeMoveEnd = viewer.camera.moveEnd.addEventListener(reframe);
+    const reframeTimer = setTimeout(reframe, focusedRegion && !popupExpanded ? 1000 : 0);
+    const resize = new ResizeObserver(() => { positionPopup(); viewer.scene.requestRender(); });
+    resize.observe(anchor);
+    positionPopup();
+    viewer.scene.requestRender();
+    return () => { removeListener(); removeMoveEnd(); clearTimeout(reframeTimer); resize.disconnect(); };
+  }, [popupLocation, popupOpen, popupExpanded, popupResult, selectedAddress, addressError, selectionEffectVersion, contextVersion, lightMode]);
+
   return <>
     <div className="map-canvas" ref={containerRef} aria-label="Bản đồ địa hình 3D" />
+    <MapSelectionOverlay viewer={mapViewer} pins={overlayPins} focus={popupLocation}
+      focusedId={focusedRegion ? `region-prediction-${focusedRegion.rank}` : selectedLocation ? "prediction-location" : null}
+      effectVersion={selectionEffectVersion} onPick={id => {
+        setPopupOpen(true);
+        setSelectionEffectVersion(value => value + 1);
+        const point = regionPoints.find(point => id === `region-prediction-${point.rank}`);
+        if (point) onRegionPickRef.current?.(point);
+      }} />
+    {popupOpen && popupLocation && <div className="point-popup-anchor" ref={popupAnchorRef}>
+      <MapPointPopup key={`${popupLocation.longitude}/${popupLocation.latitude}`} location={popupLocation} address={selectedAddress} addressError={addressError}
+        result={popupResult} onDetailsToggle={setPopupExpanded} onClose={() => { setPopupOpen(false); setPopupExpanded(false); }} />
+    </div>}
     {terrainPending > 0 && <div className="map-terrain-progress" role="status">Đang tải {display.quality === "detail" && !lightMode ? "chi tiết " : ""}địa hình… ({terrainPending})</div>}
     {display.mode === "satellite" && <div className="map-imagery-status" role="status">{satelliteStatus === "loading" ? "Đang tải nguồn ảnh vệ tinh…" : satelliteStatus === "error" ? "Ảnh vệ tinh đang gặp lỗi tải" : "Ảnh vệ tinh Esri · ảnh ghép theo đợt chụp"}</div>}
     <div className="map-view-actions">
       <button type="button" onClick={() => { if (viewerRef.current && boundaries) flyToProvince(viewerRef.current, boundaries, null, -35); }}>Toàn vùng</button>
-      <button type="button" onClick={() => { if (viewerRef.current && boundaries) flyToProvince(viewerRef.current, boundaries, selectedProvince || null, -25); }}>Xem nghiêng</button>
-      <button type="button" onClick={() => { if (viewerRef.current && boundaries) flyToProvince(viewerRef.current, boundaries, selectedProvince || null, -90); }}>Nhìn từ trên</button>
+      <button type="button" onClick={() => { if (viewerRef.current && boundaries) flyToProvince(viewerRef.current, boundaries, activeProvince || null, -25); }}>Xem nghiêng</button>
+      <button type="button" onClick={() => { if (viewerRef.current && boundaries) flyToProvince(viewerRef.current, boundaries, activeProvince || null, -90); }}>Nhìn từ trên</button>
     </div>
     {display.showBase && <div className="block-note" role="status">{lightMode || !loadedTerrain ? "Đế tạm tắt khi chưa có cao độ" : blockLoading ? "Đang dựng đế địa hình…" : blockSamples?.outline === outline && blockSamples?.provider === loadedTerrain ? "Đế minh họa · không biểu diễn địa tầng" : "Chưa có đế địa hình"}</div>}
     {(graphicsStatus !== "ready" || lightMode) && <div className="map-recovery" role="status">

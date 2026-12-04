@@ -95,7 +95,7 @@ Nếu database đã có schema, dữ liệu GIS và raster PostGIS, cấu hình 
 $terrainDocker = (Get-Command docker -ErrorAction Stop).Source
 & 'C:/Program Files/QGIS 4.2.3/bin/python-qgis.bat' `
   backend/scripts/build_quantized_terrain.py `
-  --dem '../QGIS/ie402/dem_4provinces_utm48_250m.tif' `
+  --dem 'C:\Users\admin\Downloads\important\ds402\dem_4provinces_utm48_250m.tif' `
   --output data/terrain/dem --max-zoom 11 --docker $terrainDocker
 ```
 

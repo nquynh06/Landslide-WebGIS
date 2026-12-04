@@ -6,6 +6,15 @@ from sqlalchemy.orm import Session
 from app.models import DistrictBoundary, LithologyPolygon
 
 
+def location_address(db: Session, longitude: float, latitude: float) -> dict:
+    point = func.ST_Transform(func.ST_SetSRID(func.ST_MakePoint(longitude, latitude), 4326), 32648)
+    row = db.execute(select(DistrictBoundary.province, DistrictBoundary.district)
+        .where(func.ST_Covers(DistrictBoundary.geom, point))
+        .order_by(DistrictBoundary.province, DistrictBoundary.id).limit(1)).first()
+    return {'longitude': longitude, 'latitude': latitude,
+            'province': row[0] if row else None, 'district': row[1] if row else None}
+
+
 def province_features(db: Session) -> dict:
     merged_geometry = func.ST_Multi(
         func.ST_Transform(

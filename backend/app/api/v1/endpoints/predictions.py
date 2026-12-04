@@ -1,4 +1,5 @@
 from fastapi import APIRouter, HTTPException
+from fastapi.responses import StreamingResponse
 
 from app.api.dependencies import PredictionDatabase
 from app.schemas.predictions import (
@@ -7,7 +8,11 @@ from app.schemas.predictions import (
     PredictionOut,
     PredictionRequest,
     PredictionStatus,
+    RegionPredictionRequest,
+    RegionPredictionOut,
 )
+from app.services.province_prediction import predict_provinces
+from app.services.prediction_stream import iter_prediction_events
 from app.services.postgis_raster_features import (
     extract_region_features,
     postgis_rasters_ready,
@@ -18,10 +23,22 @@ from app.services.rainfall_forecast import get_rainfall_forecast
 router = APIRouter(prefix="/predictions", tags=["Predictions"])
 
 
+@router.post('/regions/stream')
+def stream_region_predictions(payload: RegionPredictionRequest):
+    return StreamingResponse(iter_prediction_events(payload), media_type='application/x-ndjson',
+                             headers={'Cache-Control': 'no-cache', 'X-Accel-Buffering': 'no'})
+
+
 @router.get("/status", response_model=PredictionStatus)
 def get_prediction_status(db: PredictionDatabase):
     """Report whether the model runtime and PostGIS raster inputs are ready."""
     return prediction_readiness(db)
+
+
+@router.post('/regions', response_model=RegionPredictionOut)
+def create_region_predictions(payload: RegionPredictionRequest, db: PredictionDatabase):
+    """Rank supported 3.5 km regions on the selected province grid using daily forecast rain."""
+    return predict_provinces(db, payload.prediction_date, payload.province, payload.limit)
 
 
 @router.post(
@@ -81,6 +98,7 @@ def create_prediction(payload: PredictionRequest, db: PredictionDatabase):
         "score": result["score"] if supported else None,
         "predicted_label": result["predicted_label"] if supported else None,
         "gis_coverage": result.get("gis_coverage"),
+        "features": result.get("features"),
         "prediction_scope": "susceptibility_with_input_rainfall",
         "message": (
             ("Uses forecast daily precipitation from Open-Meteo / ECMWF IFS (UTC+7); forecast-input performance is not validated."

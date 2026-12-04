@@ -9,11 +9,11 @@ from app.main import app
 def test_documented_routes():
     paths = TestClient(app).get("/openapi.json").json()["paths"]
     expected = {
-        "boundaries/provinces",
+        "boundaries/provinces", "boundaries/study-area", "boundaries/lithology", "boundaries/location",
         "health", "study-areas", "study-areas/{study_area_id}", "layers",
         "layers/{layer_id}", "lithology", "lithology/{feature_id}",
         "susceptibility-maps", "susceptibility-maps/{map_id}",
-        "predictions", "predictions/status", "predictions/features",
+        "predictions", "predictions/status", "predictions/features", "predictions/regions", "predictions/regions/stream",
         "landslide-events", "rainfall", "rainfall/forecast", "alerts", "alerts/{alert_id}",
     }
     assert set(paths) == {f"/api/v1/{route}" for route in expected}

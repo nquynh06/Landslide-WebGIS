@@ -1,10 +1,18 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Query
 
 from app.api.dependencies import Database
-from app.repositories.boundaries import province_features, study_outline, lithology_features
-from app.schemas.boundaries import ProvinceFeatureCollection, LithologyFeatureCollection
+from app.repositories.boundaries import province_features, study_outline, lithology_features, location_address
+from app.schemas.boundaries import ProvinceFeatureCollection, LithologyFeatureCollection, LocationAddress
 
 router = APIRouter(prefix="/boundaries", tags=["Boundaries"])
+
+
+@router.get('/location', response_model=LocationAddress)
+def get_location_address(db: Database,
+                         longitude: float = Query(ge=-180, le=180, allow_inf_nan=False),
+                         latitude: float = Query(ge=-90, le=90, allow_inf_nan=False)):
+    """Resolve the actual province/district against unsimplified administrative boundaries."""
+    return location_address(db, longitude, latitude)
 
 
 @router.get("/provinces", response_model=ProvinceFeatureCollection)

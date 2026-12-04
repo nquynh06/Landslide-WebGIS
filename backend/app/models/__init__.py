@@ -118,22 +118,6 @@ class GisLayer(Base):
     description = Column(Text)
     created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
 
-
-class RubricCriterion(Base):
-    __tablename__ = "rubric_criteria"
-    id = Column(BigInteger, primary_key=True)
-    factor_name = Column(String(100), nullable=False)
-    class_name = Column(String(150), nullable=False)
-    min_value = Column(Numeric)
-    max_value = Column(Numeric)
-    score = Column(Numeric(8,3))
-    weight = Column(Numeric(8,5))
-    rationale = Column(Text)
-    reference = Column(Text)
-    version = Column(String(30), nullable=False)
-    created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
-
-
 class SusceptibilityMap(Base):
     __tablename__ = "susceptibility_maps"
     id = Column(BigInteger, primary_key=True)

@@ -13,10 +13,12 @@ from app.services import rainfall_forecast as service
 @pytest.fixture(autouse=True)
 def forecast_environment(monkeypatch):
     service._fetch.cache_clear()
+    service._fetch_batch.cache_clear()
     monkeypatch.setattr(service, "vietnam_today", lambda: date(2026, 12, 3))
     monkeypatch.setattr(settings, "rainfall_provider", "open_meteo")
     yield
     service._fetch.cache_clear()
+    service._fetch_batch.cache_clear()
 
 
 def upstream(rain=None):
@@ -119,3 +121,68 @@ def test_cache_refreshes_after_time_bucket_changes(monkeypatch):
     for _ in range(3):
         service.get_rainfall_forecast(103.5, 21.5, date(2026, 12, 3))
     assert len(calls) == 2
+
+
+def test_batch_forecast_preserves_location_order_and_zero_rain(monkeypatch):
+    calls = []
+    def get(url, *, params, timeout):
+        calls.append(params)
+        assert params['longitude'] == '103.5,104.0'
+        return response([upstream(), upstream([7.0, 2.3, 5.0])])
+    monkeypatch.setattr(service.httpx, 'get', get)
+    points = [dict(longitude=103.5, latitude=21.5), dict(longitude=104.0, latitude=22.0)]
+    result = service.get_rainfall_forecasts(points, date(2026, 12, 3))
+    assert [r.rain_24h_mm for r in result] == [0.0, 7.0]
+    assert [r.longitude for r in result] == [103.5, 104.0]
+    assert len(calls) == 1
+
+
+def test_batch_forecast_rejects_incomplete_response(monkeypatch):
+    monkeypatch.setattr(service.httpx, 'get', lambda *a, **kw: response([upstream()]))
+    with pytest.raises(HTTPException) as error:
+        service.get_rainfall_forecasts([
+            dict(longitude=103.5, latitude=21.5), dict(longitude=104.0, latitude=22.0),
+        ], date(2026, 12, 3))
+    assert error.value.status_code == 503
+
+
+def test_batch_retries_transient_connection_failure_with_actual_rain(monkeypatch):
+    calls = []
+    def get(*args, **kwargs):
+        calls.append(1)
+        if len(calls) == 1:
+            raise httpx.ConnectTimeout('transient connection timeout')
+        return response([upstream([4.5, 2.3, 5.0]), upstream([8.0, 2.3, 5.0])])
+    monkeypatch.setattr(service.httpx, 'get', get)
+    result = service.get_rainfall_forecasts([
+        dict(longitude=103.5, latitude=21.5), dict(longitude=104.0, latitude=22.0),
+    ], date(2026, 12, 3))
+    assert [point.rain_24h_mm for point in result] == [4.5, 8.0]
+    assert len(calls) == 2
+
+
+def test_cancelled_rainfall_scan_does_not_start_all_queued_batches(monkeypatch):
+    from threading import Event, Timer
+    gate = Event()
+    calls = []
+    points = [dict(longitude=103 + i * 0.0001, latitude=21.5) for i in range(250)]
+    def get(*args, **kwargs):
+        longitude = float(kwargs['params']['longitude'].split(',')[0])
+        calls.append(longitude)
+        if longitude != 103:
+            gate.wait(timeout=2)
+        return response([upstream() for _ in range(50)])
+    class Cancelled(Exception):
+        pass
+    def cancel(completed, total):
+        raise Cancelled()
+    monkeypatch.setattr(service.httpx, 'get', get)
+    timer = Timer(0.25, gate.set)
+    timer.start()
+    try:
+        with pytest.raises(Cancelled):
+            service.get_rainfall_forecasts(points, date(2026, 12, 3), on_progress=cancel)
+    finally:
+        gate.set()
+        timer.cancel()
+    assert max(calls) < points[200]['longitude']

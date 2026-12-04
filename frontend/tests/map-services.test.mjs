@@ -117,3 +117,28 @@ test("clearing a selection requests a new frame in an idle scene", async () => {
   assert.equal(removed, "prediction-location");
   assert.equal(frames, 1);
 });
+
+test("selected point has a teardrop pin and an exact 3.5 km analysis circle", async () => {
+  const { updateSelectedLocation } = await import("../src/map-services.ts");
+  const entities = new Cesium.EntityCollection();
+  updateSelectedLocation({ entities, scene: { requestRender() {} } }, { longitude: 103.5, latitude: 21.5 });
+  const selected = entities.getById("prediction-location");
+  assert.ok(selected.billboard);
+  assert.equal(selected.point, undefined);
+  assert.equal(selected.ellipse.semiMajorAxis.getValue(), 3500);
+  assert.equal(selected.ellipse.semiMinorAxis.getValue(), 3500);
+  assert.equal(selected.billboard.heightReference.getValue(), Cesium.HeightReference.CLAMP_TO_GROUND);
+  assert.ok(selected.polyline, "The radius boundary should be visible on terrain");
+  assert.equal(selected.polyline.clampToGround.getValue(), true);
+});
+
+test("analysis-circle terrain clicks remain available for selecting nearby points", async () => {
+  const { pickedMarkerId } = await import("../src/map-services.ts");
+  const entity = new Cesium.Entity({ id: "prediction-location" });
+  const billboards = new Cesium.BillboardCollection();
+  const pin = billboards.add({});
+  assert.equal(pickedMarkerId({ id: entity, primitive: pin }), "prediction-location");
+  assert.equal(pickedMarkerId({ id: entity, primitive: {} }), null);
+  assert.equal(pickedMarkerId(undefined), null);
+  billboards.destroy();
+});

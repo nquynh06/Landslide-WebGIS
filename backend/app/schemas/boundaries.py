@@ -7,6 +7,13 @@ class ProvinceProperties(BaseModel):
     province: str
 
 
+class LocationAddress(BaseModel):
+    longitude: float
+    latitude: float
+    province: str | None
+    district: str | None
+
+
 class ProvinceFeature(BaseModel):
     type: Literal["Feature"]
     id: str

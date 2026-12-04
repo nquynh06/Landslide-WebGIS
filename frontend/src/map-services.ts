@@ -87,6 +87,42 @@ export function pickMapLocation(viewer: Cesium.Viewer, screen: Cesium.Cartesian2
   };
 }
 
+export function pickedMarkerId(picked: { id?: unknown; primitive?: unknown } | undefined): string | null {
+  // An entity may also own a ground circle. Intercept only the pin/label itself.
+  return picked?.id instanceof Cesium.Entity &&
+    (picked.primitive instanceof Cesium.Billboard || picked.primitive instanceof Cesium.Label)
+    ? picked.id.id : null;
+}
+
+export function locationPin(color = "#e56c4f"): string {
+  // A vector asset stays sharp on HiDPI screens; the bottom tip is the picked coordinate.
+  return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="36" height="46" viewBox="0 0 36 46"><path d="M18 44S2 27 2 18a16 16 0 1 1 32 0c0 9-16 26-16 26Z" fill="${color}" stroke="white" stroke-width="2.5"/><circle cx="18" cy="18" r="6" fill="white"/></svg>`)}`;
+}
+
+export function analysisCircle(color = "#e56c4f") {
+  return {
+    semiMajorAxis: 3500,
+    semiMinorAxis: 3500,
+    material: Cesium.Color.fromCssColorString(color).withAlpha(0.1),
+    heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
+    classificationType: Cesium.ClassificationType.TERRAIN,
+  };
+}
+
+export function analysisOutline(location: { longitude: number; latitude: number }, color = "#e56c4f") {
+  const geometry = Cesium.CircleOutlineGeometry.createGeometry(new Cesium.CircleOutlineGeometry({
+    center: Cesium.Cartesian3.fromDegrees(location.longitude, location.latitude), radius: 3500, granularity: 0.004,
+  }));
+  const values = geometry?.attributes.position?.values;
+  const positions: Cesium.Cartesian3[] = [];
+  if (values) {
+    const packed = Array.from(values);
+    for (let i = 0; i < packed.length; i += 3) positions.push(Cesium.Cartesian3.fromArray(packed, i));
+    if (positions[0]) positions.push(positions[0]);
+  }
+  return { positions, show: false, width: 2, clampToGround: true, material: Cesium.Color.fromCssColorString(color) };
+}
+
 export function updateSelectedLocation(viewer: Cesium.Viewer, location: { longitude: number; latitude: number } | null) {
   viewer.entities.removeById("prediction-location");
   if (location) {
@@ -97,21 +133,27 @@ export function updateSelectedLocation(viewer: Cesium.Viewer, location: { longit
         location.longitude,
         location.latitude,
       ),
-      point: {
-        pixelSize: 13,
-        color: Cesium.Color.fromCssColorString("#f15c43"),
-        outlineColor: Cesium.Color.WHITE,
-        outlineWidth: 2,
+      billboard: {
+        show: false,
+        image: locationPin(),
+        width: 32,
+        height: 42,
+        verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
+        disableDepthTestDistance: Number.POSITIVE_INFINITY,
         heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
       },
+      ellipse: analysisCircle(),
+      polyline: analysisOutline(location),
       label: {
+        show: false,
         text: "Điểm đánh giá",
         font: "12px sans-serif",
         fillColor: Cesium.Color.WHITE,
         outlineColor: Cesium.Color.fromCssColorString("#10231e"),
         outlineWidth: 3,
         style: Cesium.LabelStyle.FILL_AND_OUTLINE,
-        pixelOffset: new Cesium.Cartesian2(0, -22),
+        pixelOffset: new Cesium.Cartesian2(0, -52),
+        disableDepthTestDistance: Number.POSITIVE_INFINITY,
         heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
       },
     });

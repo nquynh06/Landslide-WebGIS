@@ -104,21 +104,6 @@ CREATE TABLE gis_layers (
 
 CREATE INDEX ix_gis_layers_source_id ON gis_layers (source_id);
 
-CREATE TABLE rubric_criteria (
-    id BIGSERIAL PRIMARY KEY,
-    factor_name VARCHAR(100) NOT NULL,
-    class_name VARCHAR(150) NOT NULL,
-    min_value NUMERIC,
-    max_value NUMERIC,
-    score NUMERIC(8,3),
-    weight NUMERIC(8,5),
-    rationale TEXT,
-    reference TEXT,
-    version VARCHAR(30) NOT NULL,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-
-
 CREATE TABLE susceptibility_maps (
     id BIGSERIAL PRIMARY KEY,
     study_area_id BIGINT NOT NULL REFERENCES study_areas(id),
@@ -216,7 +201,7 @@ BEGIN
     IF to_regrole('landslide_user') IS NOT NULL THEN
         GRANT SELECT ON country, districts_4_provinces, study_area_4_provinces,
             lithology_4provinces,
-            study_areas, data_sources, gis_layers, rubric_criteria,
+            study_areas, data_sources, gis_layers,
             susceptibility_maps, landslide_events, rainfall_records, alerts,
             gis_layer_study_areas, alert_rainfall_records TO landslide_user;
     END IF;
