@@ -4,3 +4,7 @@ backend/models/*.json -text
 backend/models/*.geojson -text
 # Some original exports use CRLF; preserve those bytes and accept their CR at EOL.
 research/final/** -text whitespace=cr-at-eol
+# Preserve training artifacts and manifest checksums across platforms.
+research/data/processed/r3500_cmorph_v1/** -text whitespace=cr-at-eol
+research/models/r3500_cmorph_v1/** -text whitespace=cr-at-eol
+research/reports/r3500_cmorph_v1/** -text whitespace=cr-at-eol

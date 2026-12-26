@@ -1,0 +1,115 @@
+{
+  "selected": "rf",
+  "candidates": {
+    "dummy": {
+      "n": 20,
+      "positive_fraction": 0.5,
+      "average_precision": 0.5,
+      "roc_auc": 0.5,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666,
+      "confusion_matrix": [
+        [
+          0,
+          10
+        ],
+        [
+          0,
+          10
+        ]
+      ]
+    },
+    "lr": {
+      "n": 20,
+      "positive_fraction": 0.5,
+      "average_precision": 0.635123895712131,
+      "roc_auc": 0.6699999999999999,
+      "precision": 0.5882352941176471,
+      "recall": 1.0,
+      "f1": 0.7407407407407407,
+      "confusion_matrix": [
+        [
+          3,
+          7
+        ],
+        [
+          0,
+          10
+        ]
+      ]
+    },
+    "rf": {
+      "n": 20,
+      "positive_fraction": 0.5,
+      "average_precision": 0.6822222222222222,
+      "roc_auc": 0.59,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666,
+      "confusion_matrix": [
+        [
+          0,
+          10
+        ],
+        [
+          0,
+          10
+        ]
+      ]
+    }
+  },
+  "analysis_radius_m": 3500.0,
+  "schema": "regional-cmorph-v1",
+  "input_features": [
+    "elevation_mean",
+    "elevation_p90",
+    "slope_mean",
+    "slope_p90",
+    "distance_roads_mean",
+    "distance_roads_p90",
+    "distance_rivers_mean",
+    "distance_rivers_p90",
+    "clay_mean",
+    "clay_p90",
+    "sand_mean",
+    "sand_p90",
+    "silt_mean",
+    "silt_p90",
+    "soc_mean",
+    "soc_p90",
+    "bdod_mean",
+    "bdod_p90",
+    "cfvo_mean",
+    "cfvo_p90",
+    "lithology_fraction_1",
+    "lithology_fraction_2",
+    "lithology_fraction_3",
+    "lithology_fraction_4",
+    "lithology_fraction_5",
+    "lithology_fraction_6",
+    "lithology_fraction_7",
+    "lithology_fraction_8",
+    "lithology_fraction_9",
+    "lithology_fraction_10",
+    "lithology_fraction_11",
+    "lithology_fraction_12",
+    "lithology_fraction_13",
+    "lithology_fraction_14",
+    "lithology_fraction_15",
+    "lithology_fraction_16",
+    "lithology_fraction_17",
+    "lithology_fraction_18",
+    "lithology_fraction_19",
+    "lithology_fraction_20",
+    "landcover_fraction_10",
+    "landcover_fraction_30",
+    "landcover_fraction_40",
+    "landcover_fraction_50",
+    "landcover_fraction_60",
+    "landcover_fraction_80",
+    "landcover_fraction_90",
+    "rain_24h_mm"
+  ],
+  "selection": "validation average_precision; insertion order breaks ties; fixed configured radius"
+}

@@ -1,0 +1,941 @@
+{
+  "schema": "regional-cmorph-v1",
+  "seed": 42,
+  "analysis_radius_m": 3500.0,
+  "input_features": [
+    "elevation_mean",
+    "elevation_p90",
+    "slope_mean",
+    "slope_p90",
+    "distance_roads_mean",
+    "distance_roads_p90",
+    "distance_rivers_mean",
+    "distance_rivers_p90",
+    "clay_mean",
+    "clay_p90",
+    "sand_mean",
+    "sand_p90",
+    "silt_mean",
+    "silt_p90",
+    "soc_mean",
+    "soc_p90",
+    "bdod_mean",
+    "bdod_p90",
+    "cfvo_mean",
+    "cfvo_p90",
+    "lithology_fraction_1",
+    "lithology_fraction_2",
+    "lithology_fraction_3",
+    "lithology_fraction_4",
+    "lithology_fraction_5",
+    "lithology_fraction_6",
+    "lithology_fraction_7",
+    "lithology_fraction_8",
+    "lithology_fraction_9",
+    "lithology_fraction_10",
+    "lithology_fraction_11",
+    "lithology_fraction_12",
+    "lithology_fraction_13",
+    "lithology_fraction_14",
+    "lithology_fraction_15",
+    "lithology_fraction_16",
+    "lithology_fraction_17",
+    "lithology_fraction_18",
+    "lithology_fraction_19",
+    "lithology_fraction_20",
+    "landcover_fraction_10",
+    "landcover_fraction_30",
+    "landcover_fraction_40",
+    "landcover_fraction_50",
+    "landcover_fraction_60",
+    "landcover_fraction_80",
+    "landcover_fraction_90",
+    "rain_24h_mm"
+  ],
+  "gis": {
+    "crs": "EPSG:32648",
+    "grid": [
+      202053.5372,
+      250.0,
+      0.0,
+      2526140.8162,
+      0.0,
+      -250.0
+    ],
+    "width": 1233,
+    "height": 1004,
+    "sha256": {
+      "dem_4provinces_utm48_250m.tif": "b431c67b2b243b91025f4868dc07abfefbbad2f9fa852214007872385f361f75",
+      "slope_4provinces_utm48_250m.tif": "d3edfed26100028fd92eec86cd6f8413351895dad6ec1876ddbf7af277016d4c",
+      "distance_roads_250m_corrected.tif": "f1577390740fb0da2d39f2d0073c10aefd59a28fa44d28c4f84fbf8732bd2d29",
+      "distance_rivers_250m_corrected.tif": "43956d43591202cd74399b89d984bc92b079e56f252522738f8fbb897febf919",
+      "SoilGrids_clay_15-30cm_utm48_250m_v3.tif": "c01d802b7edee2e486084a244ce937415290099601ec8d491b238789c1ecde83",
+      "SoilGrids_sand_15-30cm_utm48_250m.tif": "778abeaf4bb0467aca9c7c2b917fd08f3e287892244706191f69f9ca4ff1624e",
+      "SoilGrids_silt_15-30cm_utm48_250m.tif": "91430b202b9a265fd873d343e43344f6ba23cb440800c922b46c71d4728545b8",
+      "SoilGrids_soc_15-30cm_utm48_250m.tif": "f7d4bab6284ecae5f0c7340725e6bc5cc79deb4c062ab814dc274f325395bea4",
+      "SoilGrids_bdod_15-30cm_utm48_250m.tif": "d8a5631fcb6591102dbdfea2c774c4b239d5c0181f40f4fe5a97bc742cb82fb1",
+      "SoilGrids_cfvo_15-30cm_utm48_250m.tif": "6011b28610f69616e364583c6593b8e1c9ae1f55bf786982506b6377987c2647",
+      "GLiM_4provinces_utm48_250m.tif": "e5e25f1efb4cb733cbbbf23ee343883d222e6486e15f5d536aeb03a8a9b7f319",
+      "worldcover_4provinces_utm48_250m.tif": "2cd2470d13f6d506c905947f38abcfe83d732de90ea4fa8458d9d5c2a1a9f88c",
+      "study_area_4_provinces.geojson": "a0166abbf8cf43e860d8a4620dd090aa88e167ebffb2a3f504a34d1f8e88ea37",
+      "GLiM_4provinces_utm48.gpkg": "a2e16196a9b7e4ddb82786984ba0299cde9a6374e633a5799e7231e9347565aa",
+      "district.geojson": "82ab9c0da0e881c80f3f89ec84b12e97d5bb290259ad05cd8c197b90397bd3c7"
+    }
+  },
+  "source_dataset_path": "D:\\KHAI\\mon hoc\\năm 3\\HK1 2025-2026\\IE402 (thông tin địa lý 3 chiều)\\Landslide-WebGIS\\research\\data\\processed\\r3500_dates_reviewed_v1\\dataset.csv",
+  "source_dataset_sha256": "d2309a8764b6e5f7b9851f6bb056c6cb1cd8c089eb0c2d688fb555fb0c97be65",
+  "reviewed_source_files_sha256": {
+    "before_date_window_policy_revision.zip": "8c6dd0896ab274ecfc03111fba0016b179c6e42051f4f1d94b409f20ca42c35c",
+    "before_month_source_review.zip": "3aacd8ed6614a5b8af9bc5c36ef6dd4f338d6f9ce3049eb1a5649ca748cc6037",
+    "before_source_date_fix.zip": "691289bb3f40c9c66509fa1fadecbed76c38a5f8ef53c51d7be7e54275cc48d1",
+    "before_user_date_metadata_sync.zip": "7265643a1e13896006aa092cab6102568e599daf8b3bf3cac77d78dcbe79acd5",
+    "dataset.csv": "d2309a8764b6e5f7b9851f6bb056c6cb1cd8c089eb0c2d688fb555fb0c97be65",
+    "DATE_REVIEW.md": "4f59227cc266511f0192c80ca50ce718a6a6faa32a5697d5442da99d8289ebaf",
+    "date_window_policy_revision.json": "18d5272450c0126240ee5ff50d06c5881faa8585775727603b78cd0d07185833",
+    "excluded_positives.csv": "95caa707bf111680fca7c667b08520e8b8754baa3873bf6dad63526340288073",
+    "fix_source_dates.py": "831cabdc9a6db916af68b0565bbd0f035d03e41614a56aa71c01aae6c97289e3",
+    "manifest.json": "3c1455035b3803578b8a76e81c08211fb26f7ac5a982babddf11f17690683c36",
+    "month_source_followup_20261202.md": "8cd000cfc4e9b68c0f77df4fa4dc253ec34be29d6b1899cb99d14ccbe0e40da1",
+    "month_source_review.csv": "8275a16fc67de77914ad1bf5e555d063d1c7bf988e77a7156c1388968b7872d9",
+    "selected_inventory.csv": "0bda5dc126c63830e043f6d7ee0ecac87ec65b638b2ec943c9907c2dd88bdd2f",
+    "source_date_corrections.csv": "228989cd21107c100a43ec73e173fb532ba677f3d8c3011a580d509929d48adf",
+    "user_date_metadata_sync.json": "ff998f704891c9bba7063f0360dfd022818ab2c3fffefb45b21d53e5b000072f"
+  },
+  "source": "https://gdex.ucar.edu/datasets/d502002/",
+  "doi": "10.5065/0EFN-KZ90",
+  "source_product": "CMORPH_V1.0_ADJ_8km-30min",
+  "subset_parameters": {
+    "var": "cmorph",
+    "north": 22.8649,
+    "south": 20.5934,
+    "east": 105.0851,
+    "west": 102.1688,
+    "transport": "osdf_full_file_native_subset",
+    "subset_rule": "native_cells_intersecting_bounds"
+  },
+  "native_grid": {
+    "shape": [
+      32,
+      41
+    ],
+    "transform": [
+      102.150363276,
+      0.072756669,
+      0.0,
+      22.886597264000002,
+      0.0,
+      -0.072771376
+    ]
+  },
+  "spatial_method": "Native CMORPH cell intersections with UTM48 circle; normalized intersection-area weights; no spatial interpolation.",
+  "temporal_method": "CF 30-minute rates integrated to local UTC+7 calendar-day totals; inclusive arithmetic mean over event window; complete coverage required.",
+  "controls": "One-to-one spatial pseudo-absences assigned positive rainfall windows within original split; original control event_date columns preserved; neither pair member crosses splits.",
+  "report_date_assumption_positive_ids": [
+    "supp-yb-024",
+    "supp-yb-025",
+    "supp-yb-026",
+    "inventory-0114",
+    "inventory-0115",
+    "supp-yb-014"
+  ],
+  "dataset_sha256": "d9cb29db10ce2ee9e27b628d7cd7e9276408c545ef14fe0db8783a3d8bd87cdc",
+  "artifact_sha256": {
+    "cmorph_daily_regions.csv": "e753a7f2495bdc1268181bfc326e95ee61f5d2c5d3efa890e2732e3e46257089",
+    "dataset.csv": "d9cb29db10ce2ee9e27b628d7cd7e9276408c545ef14fe0db8783a3d8bd87cdc",
+    "excluded_rows.csv": "e7722dd519b4f4515d37eeba4139995c6016e8cf80cb6fdfaca0086324e72a01",
+    "paired_candidates.csv": "ae0ce091b844890920bafba1bab93de198f84b0de2246a8ff0a4126376452b65",
+    "source_files.csv": "6e5a054eeb259435d66d804e073d31d51072808e78a8026c474458561795fd2e"
+  },
+  "parent_spatial_manifest": {
+    "schema": "regional-fixed-radius-v2",
+    "seed": 42,
+    "min_coverage": 0.9,
+    "analysis_radius_m": 3500.0,
+    "radius_policy": "fixed_configured_radius",
+    "input_features": [
+      "elevation_mean",
+      "elevation_p90",
+      "slope_mean",
+      "slope_p90",
+      "distance_roads_mean",
+      "distance_roads_p90",
+      "distance_rivers_mean",
+      "distance_rivers_p90",
+      "clay_mean",
+      "clay_p90",
+      "sand_mean",
+      "sand_p90",
+      "silt_mean",
+      "silt_p90",
+      "soc_mean",
+      "soc_p90",
+      "bdod_mean",
+      "bdod_p90",
+      "cfvo_mean",
+      "cfvo_p90",
+      "lithology_fraction_1",
+      "lithology_fraction_2",
+      "lithology_fraction_3",
+      "lithology_fraction_4",
+      "lithology_fraction_5",
+      "lithology_fraction_6",
+      "lithology_fraction_7",
+      "lithology_fraction_8",
+      "lithology_fraction_9",
+      "lithology_fraction_10",
+      "lithology_fraction_11",
+      "lithology_fraction_12",
+      "lithology_fraction_13",
+      "lithology_fraction_14",
+      "lithology_fraction_15",
+      "lithology_fraction_16",
+      "lithology_fraction_17",
+      "lithology_fraction_18",
+      "lithology_fraction_19",
+      "lithology_fraction_20",
+      "landcover_fraction_10",
+      "landcover_fraction_30",
+      "landcover_fraction_40",
+      "landcover_fraction_50",
+      "landcover_fraction_60",
+      "landcover_fraction_80",
+      "landcover_fraction_90"
+    ],
+    "source_uncertainty_filter": {
+      "min_exclusive_m": 0,
+      "max_exclusive_m": 3500.0,
+      "operator": "lt"
+    },
+    "input_path": "D:\\KHAI\\mon hoc\\năm 3\\HK1 2025-2026\\IE402 (thông tin địa lý 3 chiều)\\Landslide-WebGIS\\research\\data\\interim\\inventory_5km_cleaned.csv",
+    "input_sha256": "dbae426811123d64dc050dc42cca2ae3d5819b3176d9f42d293da0e8b74b7ba8",
+    "known_inventory_path": "D:\\KHAI\\mon hoc\\năm 3\\HK1 2025-2026\\IE402 (thông tin địa lý 3 chiều)\\outputs\\20261201-resume\\inventory_all503_geolocation_working.csv",
+    "known_inventory_sha256": "6bde1adfc4471c97899a8033d204ab33cb64f27e9ba38dcbc6e8103f740534a2",
+    "known_exclusion_rows": 503,
+    "dataset_sha256": "d2309a8764b6e5f7b9851f6bb056c6cb1cd8c089eb0c2d688fb555fb0c97be65",
+    "input_positives": 423,
+    "after_uncertainty_filter": 177,
+    "source_filter_excluded": 246,
+    "event_date_normalization": {
+      "version": 1,
+      "timezone": "Asia/Ho_Chi_Minh",
+      "bounds": "inclusive local calendar dates; no clock time inferred",
+      "columns": [
+        "event_date_start",
+        "event_date_end",
+        "event_date_precision",
+        "event_date_status",
+        "event_date_daily_eligible",
+        "event_date_note",
+        "source_published_date",
+        "date_evidence_urls",
+        "date_evidence_locator",
+        "date_evidence_note",
+        "date_review_status",
+        "date_reviewed_on",
+        "event_date_candidates",
+        "event_date_source_text",
+        "event_date_source_format"
+      ],
+      "date_filter_applied": false,
+      "selected_statuses": {
+        "ok": 146,
+        "report_time": 15,
+        "needs_review": 11,
+        "multiple_dates": 5
+      },
+      "selected_daily_eligible": 97,
+      "retained_positive_statuses": {
+        "ok": 91,
+        "needs_review": 3,
+        "multiple_dates": 1
+      },
+      "controls": "undated spatial pseudo-absence; not ready for rainfall training",
+      "source_date_policy": "User-edited dates accepted as reviewed calendar labels; source text and source dates retained. Unedited inferred dates remain needs_review. User-selected report dates are explicitly marked as onset assumptions.",
+      "retained_positive_daily_eligible": 69,
+      "daily_eligibility_policy": "True for accepted single-day labels with status ok; does not establish independent source confirmation or rainfall availability. Filter date_review_status=user_reviewed_report_date_assumption separately for source-confirmed-onset analyses."
+    },
+    "positive_statuses": {
+      "uncertainty_at_or_above_analysis_radius": 246,
+      "ok": 95,
+      "crosses_split_boundary": 74,
+      "insufficient_coverage": 8
+    },
+    "gis_positive_statuses": {
+      "ok": 95,
+      "crosses_split_boundary": 74,
+      "insufficient_coverage": 8
+    },
+    "regions": {
+      "seed": 42,
+      "block_size": 20000,
+      "fractions": [
+        0.6,
+        0.2,
+        0.2
+      ],
+      "blocks": {
+        "10:122": "test",
+        "10:123": "valid",
+        "10:124": "train",
+        "11:122": "train",
+        "11:123": "test",
+        "11:124": "train",
+        "11:125": "test",
+        "11:126": "train",
+        "12:119": "train",
+        "12:120": "valid",
+        "12:121": "train",
+        "12:122": "train",
+        "12:123": "train",
+        "12:124": "train",
+        "12:125": "valid",
+        "12:126": "valid",
+        "13:117": "valid",
+        "13:118": "valid",
+        "13:119": "train",
+        "13:120": "train",
+        "13:121": "train",
+        "13:122": "train",
+        "13:123": "train",
+        "13:124": "train",
+        "13:125": "valid",
+        "14:116": "train",
+        "14:117": "valid",
+        "14:118": "train",
+        "14:119": "train",
+        "14:120": "valid",
+        "14:121": "valid",
+        "14:122": "train",
+        "14:123": "test",
+        "14:124": "train",
+        "14:125": "train",
+        "15:115": "train",
+        "15:116": "train",
+        "15:117": "train",
+        "15:118": "train",
+        "15:119": "train",
+        "15:120": "train",
+        "15:121": "test",
+        "15:122": "train",
+        "15:123": "train",
+        "15:124": "train",
+        "15:125": "train",
+        "16:114": "train",
+        "16:115": "train",
+        "16:116": "train",
+        "16:117": "train",
+        "16:118": "train",
+        "16:119": "train",
+        "16:120": "valid",
+        "16:121": "train",
+        "16:122": "train",
+        "16:123": "test",
+        "16:124": "test",
+        "16:125": "train",
+        "16:126": "valid",
+        "17:114": "valid",
+        "17:115": "train",
+        "17:116": "valid",
+        "17:117": "test",
+        "17:118": "train",
+        "17:119": "train",
+        "17:120": "train",
+        "17:121": "train",
+        "17:122": "valid",
+        "17:123": "train",
+        "17:124": "train",
+        "17:125": "train",
+        "18:114": "train",
+        "18:115": "train",
+        "18:116": "train",
+        "18:117": "test",
+        "18:118": "valid",
+        "18:119": "train",
+        "18:120": "test",
+        "18:121": "valid",
+        "18:122": "train",
+        "18:123": "test",
+        "19:115": "valid",
+        "19:116": "train",
+        "19:117": "valid",
+        "19:118": "train",
+        "19:119": "train",
+        "19:120": "train",
+        "19:121": "valid",
+        "19:122": "train",
+        "19:123": "valid",
+        "20:115": "train",
+        "20:116": "train",
+        "20:117": "train",
+        "20:118": "train",
+        "20:119": "train",
+        "20:120": "test",
+        "20:121": "test",
+        "21:114": "valid",
+        "21:115": "train",
+        "21:116": "train",
+        "21:117": "train",
+        "21:118": "test",
+        "21:119": "valid",
+        "21:120": "test",
+        "21:121": "valid",
+        "21:122": "valid",
+        "22:114": "train",
+        "22:115": "train",
+        "22:116": "test",
+        "22:117": "valid",
+        "22:118": "train",
+        "22:119": "train",
+        "22:120": "train",
+        "22:121": "test",
+        "22:122": "test",
+        "22:123": "train",
+        "23:113": "train",
+        "23:114": "train",
+        "23:115": "train",
+        "23:116": "train",
+        "23:117": "valid",
+        "23:118": "train",
+        "23:119": "train",
+        "23:120": "valid",
+        "23:121": "test",
+        "23:122": "test",
+        "23:123": "train",
+        "24:114": "valid",
+        "24:115": "valid",
+        "24:116": "valid",
+        "24:117": "train",
+        "24:118": "train",
+        "24:119": "valid",
+        "24:120": "test",
+        "24:121": "train",
+        "24:122": "valid",
+        "25:114": "train",
+        "25:115": "train",
+        "25:119": "train",
+        "25:120": "train",
+        "25:121": "train"
+      },
+      "strategy": "spatial blocks linked by site/event/cell; labels not used",
+      "sample_counts": {
+        "train": 98,
+        "test": 51,
+        "valid": 28
+      }
+    },
+    "summary": {
+      "counts": [
+        {
+          "split": "test",
+          "label": 0,
+          "n": 18
+        },
+        {
+          "split": "test",
+          "label": 1,
+          "n": 18
+        },
+        {
+          "split": "train",
+          "label": 0,
+          "n": 67
+        },
+        {
+          "split": "train",
+          "label": 1,
+          "n": 67
+        },
+        {
+          "split": "valid",
+          "label": 0,
+          "n": 10
+        },
+        {
+          "split": "valid",
+          "label": 1,
+          "n": 10
+        }
+      ],
+      "blocks": {
+        "test": 13,
+        "train": 49,
+        "valid": 12
+      },
+      "nearest_cross_split_m": {
+        "train-valid": 7871.296586051256,
+        "train-test": 9577.434688309639,
+        "valid-test": 14191.82176283127
+      }
+    },
+    "cross_split_shared_aoi_cells": {
+      "train-valid": 0,
+      "train-test": 0,
+      "valid-test": 0
+    },
+    "control_attempts": {
+      "train": 793,
+      "valid": 84,
+      "test": 219
+    },
+    "controls_radius_source": "fixed 3500 m for both classes",
+    "radius_by_split_label": [
+      {
+        "split": "test",
+        "label": 0,
+        "count": 18,
+        "min": 3500.0,
+        "median": 3500.0,
+        "max": 3500.0
+      },
+      {
+        "split": "test",
+        "label": 1,
+        "count": 18,
+        "min": 3500.0,
+        "median": 3500.0,
+        "max": 3500.0
+      },
+      {
+        "split": "train",
+        "label": 0,
+        "count": 67,
+        "min": 3500.0,
+        "median": 3500.0,
+        "max": 3500.0
+      },
+      {
+        "split": "train",
+        "label": 1,
+        "count": 67,
+        "min": 3500.0,
+        "median": 3500.0,
+        "max": 3500.0
+      },
+      {
+        "split": "valid",
+        "label": 0,
+        "count": 10,
+        "min": 3500.0,
+        "median": 3500.0,
+        "max": 3500.0
+      },
+      {
+        "split": "valid",
+        "label": 1,
+        "count": 10,
+        "min": 3500.0,
+        "median": 3500.0,
+        "max": 3500.0
+      }
+    ],
+    "gis": {
+      "crs": "EPSG:32648",
+      "grid": [
+        202053.5372,
+        250.0,
+        0.0,
+        2526140.8162,
+        0.0,
+        -250.0
+      ],
+      "width": 1233,
+      "height": 1004,
+      "sha256": {
+        "dem_4provinces_utm48_250m.tif": "b431c67b2b243b91025f4868dc07abfefbbad2f9fa852214007872385f361f75",
+        "slope_4provinces_utm48_250m.tif": "d3edfed26100028fd92eec86cd6f8413351895dad6ec1876ddbf7af277016d4c",
+        "distance_roads_250m_corrected.tif": "f1577390740fb0da2d39f2d0073c10aefd59a28fa44d28c4f84fbf8732bd2d29",
+        "distance_rivers_250m_corrected.tif": "43956d43591202cd74399b89d984bc92b079e56f252522738f8fbb897febf919",
+        "SoilGrids_clay_15-30cm_utm48_250m_v3.tif": "c01d802b7edee2e486084a244ce937415290099601ec8d491b238789c1ecde83",
+        "SoilGrids_sand_15-30cm_utm48_250m.tif": "778abeaf4bb0467aca9c7c2b917fd08f3e287892244706191f69f9ca4ff1624e",
+        "SoilGrids_silt_15-30cm_utm48_250m.tif": "91430b202b9a265fd873d343e43344f6ba23cb440800c922b46c71d4728545b8",
+        "SoilGrids_soc_15-30cm_utm48_250m.tif": "f7d4bab6284ecae5f0c7340725e6bc5cc79deb4c062ab814dc274f325395bea4",
+        "SoilGrids_bdod_15-30cm_utm48_250m.tif": "d8a5631fcb6591102dbdfea2c774c4b239d5c0181f40f4fe5a97bc742cb82fb1",
+        "SoilGrids_cfvo_15-30cm_utm48_250m.tif": "6011b28610f69616e364583c6593b8e1c9ae1f55bf786982506b6377987c2647",
+        "GLiM_4provinces_utm48_250m.tif": "e5e25f1efb4cb733cbbbf23ee343883d222e6486e15f5d536aeb03a8a9b7f319",
+        "worldcover_4provinces_utm48_250m.tif": "2cd2470d13f6d506c905947f38abcfe83d732de90ea4fa8458d9d5c2a1a9f88c",
+        "study_area_4_provinces.geojson": "a0166abbf8cf43e860d8a4620dd090aa88e167ebffb2a3f504a34d1f8e88ea37",
+        "GLiM_4provinces_utm48.gpkg": "a2e16196a9b7e4ddb82786984ba0299cde9a6374e633a5799e7231e9347565aa",
+        "district.geojson": "82ab9c0da0e881c80f3f89ec84b12e97d5bb290259ad05cd8c197b90397bd3c7"
+      }
+    },
+    "percentile_method": "linear",
+    "cell_rule": "centre in circle",
+    "coverage_rule": "complete-case valid cells / AOI cells within circle",
+    "scope": "Exploratory reported-inventory regions versus pseudo-absence; no rainfall; site/event IDs unresolved where absent in the original inventory.",
+    "date_review": {
+      "reviewed_on": "2026-12-02",
+      "method": "metadata_only_source_review",
+      "base_directory": "D:\\KHAI\\mon hoc\\năm 3\\HK1 2025-2026\\IE402 (thông tin địa lý 3 chiều)\\Landslide-WebGIS\\research\\data\\processed\\r3500_dates_v1",
+      "base_dataset_sha256": "ef4b9fca1635e10d89844da9597dd64cfd32e2d22a63947847607e7fc434582d",
+      "raw_path": "D:\\KHAI\\mon hoc\\năm 3\\HK1 2025-2026\\IE402 (thông tin địa lý 3 chiều)\\Landslide-WebGIS\\research\\data\\raw\\sat-lo-nui-tay-bac-expanded-2026-11-30.json",
+      "raw_sha256": "8ba8cde9556c579b2e84afda860aea4d6fb4147cca73e3cfa2219c160c350990",
+      "raw_rows_matched": 423,
+      "final_uncertain_rows_reviewed": 50,
+      "curated_inventory_path": "D:\\KHAI\\mon hoc\\năm 3\\HK1 2025-2026\\IE402 (thông tin địa lý 3 chiều)\\Landslide-WebGIS\\research\\data\\interim\\inventory_5km_dates_reviewed_20261202.csv",
+      "curated_inventory_sha256": "ee0a7e6dd5a22f89092dbf4949d807b32bc1596d950b5b650c9deb4eb0b92e0f",
+      "audit_path": "D:\\KHAI\\mon hoc\\năm 3\\HK1 2025-2026\\IE402 (thông tin địa lý 3 chiều)\\Landslide-WebGIS\\research\\reports\\date_review_20261202\\review.csv",
+      "audit_sha256": "18f1d1e4904da45d990de441bea7dbf7c38b9c2939fafbe0c131eee1b87c72df",
+      "evidence_sha256": "14c528bf6ad654342217cc2713e6f02f81972148cb137b94131b83a3bb2892d3",
+      "script_sha256": "5f732257bf8c5a725aa0ae6d13bfdec93f2d694e4333953d61aca38974c9bd3e",
+      "spatial_features_and_splits_unchanged": true,
+      "source_interpretation": "Publication dates separate; alternatives are not confirmed event labels; see row evidence.",
+      "replay": "Run review_inventory_dates.py on the stated base version; prepare alone does not apply this review.",
+      "in_place_revision": {
+        "requested_by_user": true,
+        "reviewed_on": "2026-12-02",
+        "scope": "Only this processed directory; raw/interim/other versions untouched",
+        "source_url": "https://chinhsach.dmptc.gov.vn/Uploads/Thu%20vien%20tai%20lieu/ke%20hoach%20pctt/KHPCTT%202021/S%C6%A1n%20La.pdf",
+        "source_day_rows_in_dataset": [
+          {
+            "record_id": "inventory-0183",
+            "source_text": "10/1/2018",
+            "interpreted_date": "2018-10-01"
+          },
+          {
+            "record_id": "inventory-0186",
+            "source_text": "10/1/2018",
+            "interpreted_date": "2018-10-01"
+          },
+          {
+            "record_id": "inventory-0263",
+            "source_text": "8/6/2019",
+            "interpreted_date": "2019-08-06"
+          },
+          {
+            "record_id": "inventory-0264",
+            "source_text": "8/6/2019",
+            "interpreted_date": "2019-08-06"
+          },
+          {
+            "record_id": "inventory-0266",
+            "source_text": "8/4/2019",
+            "interpreted_date": "2019-08-04"
+          },
+          {
+            "record_id": "inventory-0269",
+            "source_text": "7/10/2019",
+            "interpreted_date": "2019-07-10"
+          },
+          {
+            "record_id": "inventory-0282",
+            "source_text": "4/3/2020",
+            "interpreted_date": "2020-04-03"
+          },
+          {
+            "record_id": "inventory-0283",
+            "source_text": "8/1/2020",
+            "interpreted_date": "2020-08-01"
+          },
+          {
+            "record_id": "inventory-0287",
+            "source_text": "7/1/2021",
+            "interpreted_date": "2021-07-01"
+          }
+        ],
+        "normalization_changes_unique_ids": [
+          "inventory-0021",
+          "inventory-0022",
+          "inventory-0182",
+          "inventory-0183",
+          "inventory-0184",
+          "inventory-0185",
+          "inventory-0186",
+          "inventory-0263",
+          "inventory-0264",
+          "inventory-0265",
+          "inventory-0266",
+          "inventory-0267",
+          "inventory-0269",
+          "inventory-0281",
+          "inventory-0282",
+          "inventory-0283",
+          "inventory-0287"
+        ],
+        "daily_eligible_positives": 49,
+        "preferred_reading": "MDY inferred from numeric cells such as 8/15 and 8/30; not independent confirmation",
+        "pre_revision_hashes": {
+          "selected_inventory.csv": "d7fee362902a5550d80df66aeb7a540dde81b4330d554be1c89e33b76772691a",
+          "dataset.csv": "80f68b16bb03ae98a38cae812952556ee368f803d6910523278a2110fe99e6b1",
+          "excluded_positives.csv": "74d836d7bd3e7c4c2bdfc255088ea5a1e6e27f08a3da26e9abb52297d235ba5e",
+          "manifest.json": "61efcf9718d9811264ef3fe99b966fbbf845d2365918fb367f00ec93d97c4b5e"
+        },
+        "backup_path": "D:\\KHAI\\mon hoc\\năm 3\\HK1 2025-2026\\IE402 (thông tin địa lý 3 chiều)\\Landslide-WebGIS\\research\\data\\processed\\r3500_dates_reviewed_v1\\before_source_date_fix.zip",
+        "backup_sha256": "691289bb3f40c9c66509fa1fadecbed76c38a5f8ef53c51d7be7e54275cc48d1",
+        "audit_path": "D:\\KHAI\\mon hoc\\năm 3\\HK1 2025-2026\\IE402 (thông tin địa lý 3 chiều)\\Landslide-WebGIS\\research\\data\\processed\\r3500_dates_reviewed_v1\\source_date_corrections.csv",
+        "audit_sha256": "228989cd21107c100a43ec73e173fb532ba677f3d8c3011a580d509929d48adf",
+        "csv_sha256": {
+          "selected_inventory.csv": "f945e00e9bd914f397bde421aa555ad56778b8d419cbc3e4285f699837396dd8",
+          "dataset.csv": "88fb43123c1c8a4f45f30df563e94c9b54132c7b2b6cc8b4eafff5cb634dcb9f",
+          "excluded_positives.csv": "c506ecc12fb0ca1cd71abccb687a7d072205cc7f0767de3dcd1330b27b4dc926"
+        },
+        "previous_external_audit_and_interim_are_historical_snapshots": true,
+        "authoritative_dates": "The CSVs in this directory supersede earlier external date snapshots.",
+        "coordinates_features_labels_splits_unchanged": true,
+        "training_run": false,
+        "script_path": "D:\\KHAI\\mon hoc\\năm 3\\HK1 2025-2026\\IE402 (thông tin địa lý 3 chiều)\\Landslide-WebGIS\\research\\data\\processed\\r3500_dates_reviewed_v1\\fix_source_dates.py",
+        "script_sha256": "831cabdc9a6db916af68b0565bbd0f035d03e41614a56aa71c01aae6c97289e3",
+        "validation": {
+          "all_original_non_date_cells_unchanged": true,
+          "row_order_and_count_unchanged": true,
+          "daily_eligibility_unchanged": true,
+          "source_literals_match_provisional_iso_dates": true,
+          "no_artificial_whole_year_bounds": true,
+          "all_csv_hashes_match": true
+        }
+      },
+      "month_source_review": {
+        "reviewed_on": "2026-12-02",
+        "unique_rows_reviewed": 19,
+        "final_rows_reviewed": 7,
+        "new_exact_event_days": 0,
+        "daily_eligible_positives": 49,
+        "observation_bound_narrowed_ids": [
+          "supp-sl-013"
+        ],
+        "pre_review_hashes": {
+          "dataset.csv": "8fc9cf89d6cf7c21462968d231a8a15c03352db7f3e1092338fc7a1de7e2002d",
+          "selected_inventory.csv": "f945e00e9bd914f397bde421aa555ad56778b8d419cbc3e4285f699837396dd8",
+          "excluded_positives.csv": "c506ecc12fb0ca1cd71abccb687a7d072205cc7f0767de3dcd1330b27b4dc926",
+          "manifest.json": "d06326dc2b23b1af8d78055fbf80d9473edf3d5e3a3a7c7fa0c2864c24e6c878"
+        },
+        "prior_dataset_checksum_matched_manifest": false,
+        "existing_user_cell_values_preserved_except_listed_month_review_metadata": true,
+        "backup_path": "D:\\KHAI\\mon hoc\\năm 3\\HK1 2025-2026\\IE402 (thông tin địa lý 3 chiều)\\Landslide-WebGIS\\research\\data\\processed\\r3500_dates_reviewed_v1\\before_month_source_review.zip",
+        "backup_sha256": "3aacd8ed6614a5b8af9bc5c36ef6dd4f338d6f9ce3049eb1a5649ca748cc6037",
+        "audit_path": "D:\\KHAI\\mon hoc\\năm 3\\HK1 2025-2026\\IE402 (thông tin địa lý 3 chiều)\\Landslide-WebGIS\\research\\data\\processed\\r3500_dates_reviewed_v1\\month_source_review.csv",
+        "audit_sha256": "8275a16fc67de77914ad1bf5e555d063d1c7bf988e77a7156c1388968b7872d9",
+        "current_csv_sha256": {
+          "dataset.csv": "85f87b13434e5fac6507971231bb1ada384216f9ab35a92adae213f04a2ac52d",
+          "selected_inventory.csv": "8680d1729e6467657bfc8551d6446e71433eb40690814bff50077348b0fd60d7",
+          "excluded_positives.csv": "079164ece19d8c57a1ba04f1a799b60fd7f916341888afa7c14bd0c3ea4d7d66"
+        },
+        "coordinates_features_labels_splits_and_daily_eligibility_unchanged": true,
+        "training_run": false,
+        "note": "Original source month windows retained; boundary dates are uncertainty limits, not known onset/end days. Earlier revision hashes remain historical.",
+        "validation": {
+          "all_non_date_cells_preserved": true,
+          "daily_eligibility_preserved": true,
+          "original_row_order_preserved": true,
+          "current_checksums_match": true
+        }
+      },
+      "user_date_metadata_sync": {
+        "reviewed_on": "2026-12-02",
+        "changed_ids": [
+          "inventory-0038",
+          "inventory-0114",
+          "inventory-0115",
+          "inventory-0207",
+          "inventory-0208",
+          "inventory-0210",
+          "inventory-0212",
+          "inventory-0263",
+          "inventory-0264",
+          "inventory-0266",
+          "inventory-0269",
+          "inventory-0282",
+          "inventory-0283",
+          "inventory-0287",
+          "supp-lc-030",
+          "supp-yb-014",
+          "supp-yb-024",
+          "supp-yb-025",
+          "supp-yb-026"
+        ],
+        "changed_unique_ids": 19,
+        "rows_updated_by_file": {
+          "dataset.csv": 19,
+          "selected_inventory.csv": 19
+        },
+        "daily_eligible_positives": 67,
+        "selected_daily_eligible": 94,
+        "user_selected_report_date_assumption_ids": [
+          "inventory-0114",
+          "inventory-0115",
+          "supp-yb-014",
+          "supp-yb-024",
+          "supp-yb-025",
+          "supp-yb-026"
+        ],
+        "accepted_single_days_are_not_new_independent_source_verifications": true,
+        "unchanged_unresolved_numeric_ids": [
+          "inventory-0183",
+          "inventory-0186"
+        ],
+        "original_dataset_date_bounds_preserved": true,
+        "coordinates_features_labels_splits_unchanged": true,
+        "pre_sync_hashes": {
+          "dataset.csv": "13d93c2411567bd3b0a3b056290b683637137ad00c75f0c6fd77fea1387b6640",
+          "selected_inventory.csv": "8680d1729e6467657bfc8551d6446e71433eb40690814bff50077348b0fd60d7",
+          "excluded_positives.csv": "079164ece19d8c57a1ba04f1a799b60fd7f916341888afa7c14bd0c3ea4d7d66",
+          "manifest.json": "43fd45567a4d43f23b3bfbd6d2a53fa2f9703522cf4c860558d46eab86bc5818",
+          "DATE_REVIEW.md": "232610ec12843dce0af04e054c430eb85e070a074cede6d16f7b6c93d082d707"
+        },
+        "backup_path": "D:\\KHAI\\mon hoc\\năm 3\\HK1 2025-2026\\IE402 (thông tin địa lý 3 chiều)\\Landslide-WebGIS\\research\\data\\processed\\r3500_dates_reviewed_v1\\before_user_date_metadata_sync.zip",
+        "audit_path": "D:\\KHAI\\mon hoc\\năm 3\\HK1 2025-2026\\IE402 (thông tin địa lý 3 chiều)\\Landslide-WebGIS\\research\\data\\processed\\r3500_dates_reviewed_v1\\user_date_metadata_sync.json",
+        "audit_sha256": "ff998f704891c9bba7063f0360dfd022818ab2c3fffefb45b21d53e5b000072f",
+        "current_csv_sha256": {
+          "dataset.csv": "9c78a299bd7a03ff9126a8eb4daf859774c922f172f2e410c3b115e96430933e",
+          "selected_inventory.csv": "b1a8c196e95fae6bb0a31a76d51704b0907c3269772c622e922323b67eeb6876",
+          "excluded_positives.csv": "079164ece19d8c57a1ba04f1a799b60fd7f916341888afa7c14bd0c3ea4d7d66"
+        },
+        "earlier_reviews_and_checksums_are_historical_snapshots": true,
+        "training_run": false,
+        "backup_sha256": "7265643a1e13896006aa092cab6102568e599daf8b3bf3cac77d78dcbe79acd5"
+      },
+      "date_window_policy_revision": {
+        "reviewed_on": "2026-12-02",
+        "corrected_unique_ids": [
+          "inventory-0182",
+          "inventory-0183",
+          "inventory-0184",
+          "inventory-0185",
+          "inventory-0186"
+        ],
+        "corrected_final_ids": [
+          "inventory-0183",
+          "inventory-0186"
+        ],
+        "metadata_only_except_explicit_date_correction": true,
+        "positive_daily_eligible": 69,
+        "bounded_positive_labels": 94,
+        "window_positive_labels": 25,
+        "rows_updated_by_file": {
+          "dataset.csv": 2,
+          "selected_inventory.csv": 3,
+          "excluded_positives.csv": 3
+        },
+        "pre_revision_hashes": {
+          "dataset.csv": "9c78a299bd7a03ff9126a8eb4daf859774c922f172f2e410c3b115e96430933e",
+          "selected_inventory.csv": "b1a8c196e95fae6bb0a31a76d51704b0907c3269772c622e922323b67eeb6876",
+          "excluded_positives.csv": "079164ece19d8c57a1ba04f1a799b60fd7f916341888afa7c14bd0c3ea4d7d66",
+          "manifest.json": "a896433297bec59b67e08baf20e572860b5098b57e363ebf4d987e07d32831af",
+          "DATE_REVIEW.md": "cc91c189f7ea245823b420d3812fcddfa832fe718bad9307165819a05e697a73"
+        },
+        "backup_path": "D:\\KHAI\\mon hoc\\năm 3\\HK1 2025-2026\\IE402 (thông tin địa lý 3 chiều)\\Landslide-WebGIS\\research\\data\\processed\\r3500_dates_reviewed_v1\\before_date_window_policy_revision.zip",
+        "audit_path": "D:\\KHAI\\mon hoc\\năm 3\\HK1 2025-2026\\IE402 (thông tin địa lý 3 chiều)\\Landslide-WebGIS\\research\\data\\processed\\r3500_dates_reviewed_v1\\date_window_policy_revision.json",
+        "audit_sha256": "18d5272450c0126240ee5ff50d06c5881faa8585775727603b78cd0d07185833",
+        "current_csv_sha256": {
+          "dataset.csv": "d2309a8764b6e5f7b9851f6bb056c6cb1cd8c089eb0c2d688fb555fb0c97be65",
+          "selected_inventory.csv": "0bda5dc126c63830e043f6d7ee0ecac87ec65b638b2ec943c9907c2dd88bdd2f",
+          "excluded_positives.csv": "95caa707bf111680fca7c667b08520e8b8754baa3873bf6dad63526340288073"
+        },
+        "earlier_review_counts_and_checksums_are_historical_snapshots": true,
+        "coordinates_features_labels_splits_unchanged": true,
+        "month_source_followup_path": "D:\\KHAI\\mon hoc\\năm 3\\HK1 2025-2026\\IE402 (thông tin địa lý 3 chiều)\\Landslide-WebGIS\\research\\data\\processed\\r3500_dates_reviewed_v1\\month_source_followup_20261202.md",
+        "training_run": false,
+        "backup_sha256": "8c6dd0896ab274ecfc03111fba0016b179c6e42051f4f1d94b409f20ca42c35c",
+        "source_followup_ids": [
+          "inventory-0189",
+          "inventory-0190",
+          "inventory-0260"
+        ],
+        "source_metadata_rows_updated_by_file": {
+          "dataset.csv": 3,
+          "selected_inventory.csv": 3
+        }
+      },
+      "month_source_followup": {
+        "reviewed_on": "2026-12-02",
+        "ids": [
+          "inventory-0189",
+          "inventory-0190",
+          "inventory-0260"
+        ],
+        "result": "No exact matching event day found; retain original month windows.",
+        "source_url": "https://chinhsach.dmptc.gov.vn/Uploads/Thu%20vien%20tai%20lieu/ke%20hoach%20pctt/KHPCTT%202021/S%C6%A1n%20La.pdf#page=37",
+        "pdf_page": 37,
+        "full_page_render_visually_checked": true,
+        "note_path": "D:\\KHAI\\mon hoc\\năm 3\\HK1 2025-2026\\IE402 (thông tin địa lý 3 chiều)\\Landslide-WebGIS\\research\\data\\processed\\r3500_dates_reviewed_v1\\month_source_followup_20261202.md",
+        "note_sha256": "8cd000cfc4e9b68c0f77df4fa4dc253ec34be29d6b1899cb99d14ccbe0e40da1",
+        "independent_exact_days_added": 0
+      }
+    },
+    "rainfall_date_policy": {
+      "version": 1,
+      "recorded_on": "2026-12-02",
+      "requested_by_user": true,
+      "status": "policy_only_not_yet_executed",
+      "timezone": "Asia/Ho_Chi_Minh",
+      "date_bounds": "inclusive local calendar dates",
+      "single_day": "Use the rainfall feature at the accepted event day.",
+      "closed_window": "Arithmetic mean of daily rainfall across every day from event_date_start through event_date_end, inclusive. Keep the original event interval; do not select a representative day.",
+      "formula": "rain_mean_mm_per_day = sum(rain_mm_per_day[d] for d in inclusive_date_window) / number_of_days_in_window",
+      "units": "mm/day for daily precipitation averaged across the window; not cumulative precipitation over the full interval",
+      "other_daily_features": "For a rolling rainfall feature, compute it separately for each candidate event day before averaging those feature values across the event window.",
+      "missing_policy": "Require all expected daily values; otherwise mark the rainfall feature missing for review. Never substitute missing rainfall with zero.",
+      "interval_precision": "Preserve day/range/month precision. event_date_daily_eligible remains False for intervals; do not use that flag alone to discard valid date windows.",
+      "accepted_window_rule": "Positive row with both date bounds and either event_date_status=ok or date_review_status=source_checked_month_only, excluding explicitly listed IDs.",
+      "month_only_windows": "If no matching exact-day source is found, retain the original full source month/window and apply the same mean policy; these are coarse temporal labels, not confirmed event days.",
+      "excluded_record_ids": [
+        "supp-db-013"
+      ],
+      "exclusion_scope": "Rainfall/event-time analysis only; retain row in spatial GIS dataset.",
+      "exclusion_reason": "Recurring landslide activity since 2011 with multiple reactivations; no single coherent event interval for this inventory record.",
+      "exclusion_evidence_url": "https://baotintuc.vn/cap-thiet-di-doi-nguoi-dan-khoi-khoi-truot-dut-gay-sut-lun-nen-o-tia-dinh-dien-bien-post658005.html",
+      "exclusion_evidence_locator": "TTXVN, 2019-06-22: onset history since 2011, late August2018/early October2018/June2019; June13-14 describes one household only.",
+      "bounded_positive_labels": 94,
+      "single_day_positive_labels": 69,
+      "window_positive_labels": 25,
+      "controls": "Spatial controls remain undated. Date-window eligibility of positives does not make the complete dataset ready for rainfall model training.",
+      "rainfall_computed": false,
+      "training_run": false
+    }
+  },
+  "summary": {
+    "source_rows": 190,
+    "temporal_candidate_pairs": 94,
+    "retained_rows": 186,
+    "retained_pairs": 93,
+    "excluded_statuses": {
+      "excluded_event_time": 1,
+      "incomplete_rainfall": 2,
+      "unused_control_after_temporal_exclusion": 1
+    },
+    "source_file_statuses": {
+      "cached": 601,
+      "downloaded": 3095,
+      "unavailable": 120
+    },
+    "counts": [
+      {
+        "split": "train",
+        "label": "0",
+        "n": 65
+      },
+      {
+        "split": "train",
+        "label": "1",
+        "n": 65
+      },
+      {
+        "split": "valid",
+        "label": "0",
+        "n": 10
+      },
+      {
+        "split": "valid",
+        "label": "1",
+        "n": 10
+      },
+      {
+        "split": "test",
+        "label": "0",
+        "n": 18
+      },
+      {
+        "split": "test",
+        "label": "1",
+        "n": 18
+      }
+    ],
+    "training_run": false,
+    "trainable_splits_present": true
+  },
+  "limits": [
+    "Pseudo-absences are not verified non-events.",
+    "CMORPH observed rainfall is not an archived weather forecast.",
+    "Monthly date windows are coarse temporal labels.",
+    "GIS-only train/predict rejects this rainfall schema; no model was trained."
+  ]
+}
